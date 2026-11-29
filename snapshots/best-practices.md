@@ -473,7 +473,7 @@ When you have separate pieces of work going at once, give each its own checkout 
 
 Keep it to small files: it copies rather than links, so `node_modules` in there would mean a full copy per worktree. For large directories there’s the [`worktree.symlinkDirectories`](</docs/en/settings-reference#worktree-symlinkdirectories>) setting, or keep the install command in `CLAUDE.md` so Claude runs it whenever it starts in a new checkout. You rarely have to clean any of this up yourself:
 
-  * When you exit an unnamed worktree session, Claude Code [removes a worktree it created with git](</docs/en/worktrees#clean-up-worktrees>) if there’s nothing in it. For a named session, or one with changes, it asks what to do.
+  * When you exit an unnamed worktree session, Claude Code [can remove a worktree it created with git](</docs/en/worktrees#clean-up-worktrees>) if `git status` is clean and there are no new commits. Otherwise, or if you named the session with [`-n` or `/rename`](</docs/en/sessions#name-your-sessions>), Claude Code asks first.
   * Subagent and background-session worktrees that get left behind [can be removed automatically](</docs/en/worktrees#clean-up-subagent-and-background-session-worktrees>) once they’re older than `cleanupPeriodDays` and hold no work.
 
 A `claude -p --worktree` run is one you clean up yourself, since it exits without asking. Remove those with `git worktree remove <path>`, and if git refuses because the worktree is locked, `git worktree unlock <path>` first.

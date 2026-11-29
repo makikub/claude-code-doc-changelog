@@ -130,7 +130,7 @@ Activate your virtualenv or conda environment before launching Claude Code. To m
 
 ### Timeout and output limits
 
-Each command runs under a timeout, and Claude manages it: when it wants longer than the default for a command, it passes the `timeout` parameter with that call. You never set a per-command timeout. Two [environment variables](</docs/en/env-vars>) control what Claude gets for a command that runs in the foreground:
+Each command runs under a timeout, and Claude manages it: when it wants longer than the default for a command, it passes the `timeout` parameter with that call. Two [environment variables](</docs/en/env-vars>) control what Claude gets for a command that runs in the foreground:
 
   * `BASH_DEFAULT_TIMEOUT_MS` — the default when Claude passes no timeout; two minutes out of the box
   * `BASH_MAX_TIMEOUT_MS` — with the default, sets the ceiling that caps whatever Claude requests: the effective ceiling is the larger of the two, ten minutes out of the box
@@ -207,7 +207,7 @@ Whatever you list, these rules apply:
 
 ## Edit tool behavior
 
-The Edit tool performs exact string replacement. It takes an `old_string` and a `new_string` and replaces the first with the second. It doesn’t use regex or fuzzy matching. These checks must pass for an edit to apply. Before any of them, a path matched by a [`Read` deny rule](</docs/en/permissions#tool-specific-permission-rules>) is refused, including creating a new file there.
+The Edit tool performs exact string replacement. It takes an `old_string` and a `new_string` and replaces the first with the second. These checks must pass for an edit to apply. Before any of them, a path matched by a [`Read` deny rule](</docs/en/permissions#tool-specific-permission-rules>) is refused, including creating a new file there.
 
   * **Read-before-edit** : Claude reads the file in the current conversation before editing it, and a read cut short with a `PARTIAL view` notice doesn’t count. Claude Opus 4.6, Claude Haiku 4.5, and older models always require the read. Newer models can edit an unread file when reading it wouldn’t need a permission prompt and the Read tool is available.
   * **Match** : `old_string` must appear in the file exactly as written. A single character of whitespace or indentation difference is enough to miss.
@@ -341,7 +341,7 @@ To let these watches run, narrow the rule to the commands you mean, such as `Bas
 
 ## NotebookEdit tool behavior
 
-NotebookEdit modifies a Jupyter notebook one cell at a time, targeting cells by their `cell_id`. It doesn’t perform string replacement across the notebook the way Edit does on plain files. Three edit modes control what happens to the target cell:
+NotebookEdit modifies a Jupyter notebook one cell at a time, targeting cells by their `cell_id`. Three edit modes control what happens to the target cell:
 
   * `replace`: overwrite the cell’s source. This is the default.
   * `insert`: add a new cell after the target. With no `cell_id`, the new cell goes at the start of the notebook. Requires `cell_type` set to `code` or `markdown`.

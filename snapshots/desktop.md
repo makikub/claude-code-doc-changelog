@@ -432,7 +432,7 @@ The desktop app sends an OS notification when a Code session finishes a task and
 
 ### Ask a side question without derailing the session
 
-A side chat lets you ask Claude a question about your session. Claude’s answers in a side chat aren’t added to the main conversation automatically. Use a side chat to understand a piece of code, check an assumption, or explore an idea. Press **Cmd+;** on macOS or **Ctrl+;** on Windows to open a side chat, or type `/btw` in the prompt box. The side chat can read everything in the main thread up to that point. When you’re done, close the side chat and return to the main session. Side chats are available in local, SSH, and WSL sessions.
+A side chat lets you ask Claude a question about your session. Claude’s answers in a side chat aren’t added to the main conversation automatically. Use a side chat to understand a piece of code, check an assumption, or explore an idea. Press **Cmd+;** on macOS or **Ctrl+;** on Windows to open a side chat, or type `/btw` in the prompt box. The side chat can read everything in the main thread up to that point. When you’re done, close the side chat and return to the main session. Side chats work in local, SSH, WSL, and cloud sessions.
 
 ### Watch background tasks
 
@@ -470,10 +470,10 @@ A task in an SSH session can also keep going while Desktop is disconnected, but 
 
 ### Continue in another surface
 
-To continue a session somewhere else, open the session menu from the caret beside the session title or from the session’s row in the sidebar, then select **Open in** :
+To continue a session somewhere else, open the session menu from the caret beside the session title or from the session’s row in the sidebar:
 
-  * Select **Cloud** to continue the session as a [cloud session](</docs/en/claude-code-on-the-web>), with your conversation carried over as a summary. Before you confirm, the dialog states whether your files move too and whether this session is archived once the cloud one is ready. You can’t move a session that runs over SSH or in [WSL](</docs/en/desktop-wsl>) this way.
-  * Select an installed editor or your file manager to open the session’s folder on disk there.
+  * Select **Continue in cloud** to start a [cloud session](</docs/en/claude-code-on-the-web>) with your conversation carried over as a summary. Before you confirm, the dialog states whether your files move too and whether this session is archived once the cloud one is ready. You can’t move a session that runs over SSH or in [WSL](</docs/en/desktop-wsl>) this way.
+  * Select **Open in** , then an installed editor or your file manager, to open the session’s folder in that app
 
 ### Control which sessions appear on your other devices
 

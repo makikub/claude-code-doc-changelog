@@ -85,7 +85,7 @@ The extra time requires TypeScript Agent SDK v0.3.304 or later.
 
 #### Returns
 
-Returns a `Promise<``WarmQuery``>` that resolves once the subprocess has spawned and completed its initialize handshake. Of the `hook_progress` messages a `SessionStart` or `Setup` hook emits before the handshake completes, you get only the newest, which carries all of the hook’s output so far. `startup()` holds that message, the hook’s `hook_started` message, and anything else the subprocess emits before the handshake completes. The held messages reach you once you call `.query()` on the `WarmQuery` and iterate the result.
+Returns a `Promise<``WarmQuery``>` that resolves once the subprocess has spawned and completed its initialize handshake. If the promise rejects, check the error for an untyped `startupFailureReason` property holding a `startup_failure_reason` value. `startupFailureReason` requires Agent SDK v0.3.312 or later. Of the `hook_progress` messages a `SessionStart` or `Setup` hook emits before the handshake completes, you get only the newest, which carries all of the hook’s output so far. `startup()` holds that message, the hook’s `hook_started` message, and anything else the subprocess emits before the handshake completes. The held messages reach you once you call `.query()` on the `WarmQuery` and iterate the result.
 
 #### Example
 
@@ -976,9 +976,10 @@ Return type of `readFile()`.
       absPath: string;
       truncated?: boolean;
       encoding?: 'base64';
+      lossy?: boolean;
     };
 
-`contents` holds the file text, or base64 data when you requested `encoding: 'base64'`; the response’s `encoding` field is set to `'base64'` in that case. `absPath` is the resolved absolute path. `truncated` is set when the file was longer than the `maxBytes` cap and the contents were cut at that limit.
+`contents` holds the file text, or base64 data when you requested `encoding: 'base64'`; the response’s `encoding` field is set to `'base64'` in that case. `absPath` is the resolved absolute path. `truncated` is set when the file was longer than the `maxBytes` cap and the contents were cut at that limit. When `lossy` is `true`, the bytes read weren’t all valid UTF-8, so read the file again with `encoding: 'base64'`. `lossy` requires Claude Code v2.1.317 or later.
 
 #### What `readFile()` can read
 
@@ -1479,6 +1480,7 @@ Union type of all possible messages returned by the query.
       | SDKModelRefusalNoFallbackMessage
       | SDKMirrorErrorMessage
       | SDKInformationalMessage
+      | SDKSessionWritesLostMessage
       | SDKConversationResetMessage;
 
 Three messages in this union report control-request progress and model refusals. Each has `type: "system"`, so tell them apart by the `subtype` listed with each one:
@@ -1804,6 +1806,7 @@ The `SDKStartupFailureReason` type lists the values `startup_failure_reason` can
       | "worktree_unverified"
       | "cli_version_too_old"
       | "bypass_root"
+      | "initialize_not_first"
       | "org_config_required_unavailable"
       | "org_config_refused"
       | "sandbox_required_unavailable"
@@ -1831,6 +1834,7 @@ Value| What stopped the session
 `worktree_unverified`| The session’s worktree couldn’t be verified right now, and retrying may succeed
 `cli_version_too_old`| This Claude Code version is below the minimum Anthropic requires
 `bypass_root`| Bypass permissions mode was requested while running as root
+`initialize_not_first`| The first line on Claude Code’s stdin wasn’t the expected `initialize` control request. In a wrapper script that starts Claude Code, pass stdin through unchanged. Requires Claude Code v2.1.317 or later
 `org_config_required_unavailable`| The session needs the organization’s policies and managed settings before it can start, and they couldn’t be loaded, for example because of a network failure or an Anthropic server error. Requires Agent SDK v0.3.293 or later
 `org_config_refused`| Anthropic refused to provide the organization’s policies and managed settings for this sign-in, for example because the sign-in expired or was revoked, or the organization doesn’t allow Claude Code for this account. Requires Agent SDK v0.3.293 or later
 `sandbox_required_unavailable`| `failIfUnavailable` is on and the sandbox can’t start. The text in `errors` ends with `Set sandbox.failIfUnavailable=false to allow unsandboxed execution.` Requires Agent SDK v0.3.314 or later
@@ -1887,6 +1891,7 @@ Capability| Meaning
 ---|---
 `interrupt_receipt_v1`| `interrupt()` resolves with an `SDKControlInterruptResponse` receipt listing the messages that were pending when the interrupt arrived
 `interrupt_cancel_queued_v1`| The `interrupt` control request honors `cancel_queued: true`, cancelling the messages the receipt would otherwise list under `still_queued` and listing them under `cancelled` instead. See `SDKControlInterruptResponse`. Requires Claude Code v2.1.219 or later
+`ask_user_question_unanswered_v1`| Your application can mark a skipped `AskUserQuestion` question with `unanswered`. Claude Code advertises this capability in v2.1.312 or later
 `sdk_mcp_manifests`| The `initialize` control request accepts `sdkMcpServerManifests`, MCP handshake results captured from your in-process [SDK MCP servers](</docs/en/agent-sdk/custom-tools>). Claude Code advertises this capability in v2.1.286 or later
 `sdk_mcp_tools_list_changed`| A `tools/list_changed` notification from an [SDK MCP server](</docs/en/agent-sdk/custom-tools>) makes Claude Code list that server’s tools again, so a tool the server adds mid-session reaches Claude. Claude Code advertises this capability in v2.1.286 or later
 
@@ -1958,6 +1963,20 @@ Emitted on graceful worker teardown so remote clients can show why the worker ex
       type: "system";
       subtype: "worker_shutting_down";
       reason: string;
+      uuid: UUID;
+      session_id: string;
+    };
+
+### `SDKSessionWritesLostMessage`
+
+Claude Code couldn’t save changes to `~/.claude.json` or part of a session transcript because the disk or disk quota was full. Check `lost` for what wasn’t saved. The value `global_config` means `~/.claude.json`. [Free up space](</docs/en/errors#could-not-save-because-the-disk-is-full>) before the next run. Requires Claude Code v2.1.317 or later.
+
+    type SDKSessionWritesLostMessage = {
+      type: "system";
+      subtype: "session_writes_lost";
+      error_code: "ENOSPC" | "EDQUOT";
+      lost: ("transcript" | "global_config")[];
+      transcript_session_ids?: string[]; // the sessions whose transcripts lost lines
       uuid: UUID;
       session_id: string;
     };
@@ -2984,7 +3003,16 @@ Launches a new agent to handle complex, multi-step tasks autonomously.
       metadata?: { source?: string };
     };
 
-Asks the user clarifying questions during execution. See [Handle approvals and user input](</docs/en/agent-sdk/user-input#handle-clarifying-questions>) for usage details.
+Asks the user clarifying questions during execution. See [Handle approvals and user input](</docs/en/agent-sdk/user-input#handle-clarifying-questions>) for usage details. When a user skips a question, describe the skip in `answers`, which Claude reads. To tell a skip from an answer in `tool_use_result`, also set `unanswered` on that question’s entry in `updatedInput.annotations`. Set `unanswered` only when `SDKSystemMessage.capabilities` lists `ask_user_question_unanswered_v1`. This `canUseTool` return value sets `answers` and `unanswered`:
+
+    return {
+      behavior: "allow",
+      updatedInput: {
+        questions: input.questions,
+        answers: { "Which database should I use?": "The user skipped this question" },
+        annotations: { "Which database should I use?": { unanswered: "skipped" } }
+      }
+    };
 
 ### Bash
 
@@ -3668,11 +3696,11 @@ Returns the result from the subagent. Discriminated on the `status` field: `"com
       }>;
       answers: Record<string, string>;
       response?: string;
-      annotations?: Record<string, { preview?: string; notes?: string }>;
+      annotations?: Record<string, { preview?: string; notes?: string; unanswered?: "skipped" | "replied_in_chat" | "dismissed" }>;
       afkTimeoutMs?: number;
     };
 
-Returns the questions asked and the user’s answers. `response` is set when the user typed a freeform reply instead of answering the structured questions; when present, Claude receives “The user responded: …” instead of the per-question answer list.
+Returns the questions asked and the user’s answers. `response` is set when the user typed a freeform reply instead of answering the structured questions; when present, Claude receives “The user responded: …” instead of the per-question answer list. When your app sets `unanswered`, use `skipped` if the user skipped the question, `replied_in_chat` if they sent a chat message instead, or `dismissed` if they closed the question.
 
 ### Bash
 
@@ -3825,17 +3853,27 @@ Returns the structured diff of the edit operation.
             mediaType: "image/jpeg" | "image/png" | "image/gif" | "image/webp";
             error?: string;
           }[];
-        }
-      | {
-          type: "file_unchanged";
-          file: {
-            filePath: string;
-          };
-          /** Set when the dedup matched a startup-seeded entry (CLAUDE.md / nested memory) rather than a prior Read tool_result. */
-          source?: "seeded";
         };
 
-Returns file contents in a format appropriate to the file type. Discriminated on the `type` field.
+Returns file contents in a format appropriate to the file type. Discriminated on the `type` field. Agent SDK v0.3.317 removes `"file_unchanged"` from `FileReadOutput`, so code that checks for it stops compiling. Match your fix to the Claude Code version that produced your Read results:
+
+  * **Only v2.1.317 or later** : delete the check.
+  * **An earlier version, saved results included** : declare the removed type and cast the Read call’s `tool_use_result`.
+
+For an earlier version, pass this function the user message that carries the Read result, then check the `type` of what it returns:
+
+    import type { SDKUserMessage } from "@anthropic-ai/claude-agent-sdk";
+    import type { FileReadOutput } from "@anthropic-ai/claude-agent-sdk/sdk-tools";
+
+    type FileUnchanged = {
+      type: "file_unchanged";
+      file: { filePath: string };
+      source?: "seeded";
+    };
+
+    function readResult(message: SDKUserMessage) {
+      return message.tool_use_result as FileReadOutput | FileUnchanged;
+    }
 
 ### Write
 
@@ -4703,6 +4741,8 @@ Per-model usage statistics returned in result messages. The `costUSD` value is a
       thinkingTokens?: number;
       cacheReadInputTokens: number;
       cacheCreationInputTokens: number;
+      cacheCreationEphemeral5mInputTokens?: number;
+      cacheCreationEphemeral1hInputTokens?: number;
       webSearchRequests: number;
       costUSD: number;
       contextWindow: number;
@@ -4713,6 +4753,10 @@ Per-model usage statistics returned in result messages. The `costUSD` value is a
     };
 
 `thinkingTokens` counts the thinking tokens this model generated. `outputTokens` already includes them, so don’t add the two together. The field is absent until a turn runs on a Claude Code version that records it, so a resumed session that began on an earlier version reports a partial count. `thinkingTokens` requires Agent SDK v0.3.257 or later. The `canonicalModel` and `provider` fields require Claude Code v2.1.218 or later. `canonicalModel` is the canonical model ID that the pricing lookup uses; it can differ from the raw model string that keys the entry, for example when that string is a provider-specific ID or an alias. `provider` names the API backend that served the model, such as `firstParty`, `bedrock`, `vertex`, `foundry`, `anthropicAws`, `mantle`, or `gateway`. `costBasis` names the price table that priced the model’s latest request: `list` for list price, `managed` for a [`modelPricing`](</docs/en/settings-reference#modelpricing>) table, or `unknown` when neither matched the model ID. The field requires Claude Code v2.1.246 or later.
+
+#### Cache-write token fields
+
+`cacheCreationEphemeral5mInputTokens` and `cacheCreationEphemeral1hInputTokens` count cache-write tokens with 5-minute and 1-hour lifetimes. For the cache-write total, use `cacheCreationInputTokens`, which already includes the 5-minute and 1-hour counts and can exceed their sum. The 5-minute and 1-hour fields require Agent SDK v0.3.311 or later.
 
 ### `ConfigScope`
 

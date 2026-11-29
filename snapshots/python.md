@@ -792,7 +792,7 @@ Property| Type| Default| Description
 `stderr`| `Callable[[str], None] | None`| `None`| Callback function for stderr output from CLI
 `can_use_tool`| `CanUseTool` ` | None`| `None`| Tool permission callback, invoked only when the [permission flow](</docs/en/agent-sdk/permissions#how-permissions-are-evaluated>) falls through to a prompt. Not invoked for calls auto-approved by `allowed_tools`, allow rules, or `permission_mode`. An allow rule doesn’t pre-approve the [actions no mode auto-approves](</docs/en/permission-modes#actions-no-mode-auto-approves>). See `CanUseTool` for details
 `hooks`| `dict[HookEvent, list[HookMatcher]] | None`| `None`| Hook configurations for intercepting events
-`user`| `str | None`| `None`| On POSIX platforms, the OS user account the Claude Code subprocess runs as. Claude Code keeps the parent process’s environment, including `HOME`, and runs in `cwd`
+`user`| `str | None`| `None`| On POSIX platforms, the OS user account the Claude Code subprocess runs as. Claude Code keeps the parent process’s groups and environment, including `HOME`, and runs in `cwd`
 `include_partial_messages`| `bool`| `False`| Include partial message streaming events. When enabled, `StreamEvent` messages are yielded
 `include_hook_events`| `bool`| `False`| Include hook lifecycle events in the message stream as `HookEventMessage` objects
 `forward_subagent_text`| `bool`| `False`| Forward subagent text and thinking blocks in the message stream. Without this option, Claude Code omits the text and thinking blocks of a subagent that runs in the [foreground](</docs/en/sub-agents#run-subagents-in-foreground-or-background>). For nested subagents, skills with `context: fork`, and the Claude Code version each needs, see [Follow subagent messages](</docs/en/headless#follow-subagent-messages>). Requires Python Agent SDK 0.2.140 or later
@@ -2550,7 +2550,7 @@ The output takes one of the following shapes depending on what Claude read. Chec
         "firstPage": int | None,  # Optional document page number of the first extracted page
     }
 
-**Output (type:`"file_unchanged"`):**
+**Output (type:`"file_unchanged"`), before Claude Code v2.1.317:**
 
     {
         "type": "file_unchanged",  # The file is unchanged since Claude last read it in this session, so the content isn't repeated

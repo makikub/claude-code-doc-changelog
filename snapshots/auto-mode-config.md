@@ -115,7 +115,7 @@ A useful starting template: fill in the bracketed fields and remove any lines th
       }
     }
 
-You don’t need to fill everything in at once. A reasonable rollout: start with the defaults and add your source control org and key internal services, which resolves the most common false positives like pushing to your own repos. Add trusted domains and cloud buckets next. Fill the rest as blocks come up.
+A reasonable rollout: start with the defaults and add your source control org and key internal services, which resolves the most common false positives like pushing to your own repos. Add trusted domains and cloud buckets next. Fill the rest as blocks come up.
 
 ## Generate environment entries with `/auto-mode-setup`
 
@@ -341,6 +341,7 @@ You can add the environment entry or `allow` rule from the `/permissions` dialog
 If a denial shows one of these names, the [server-side classifier](</docs/en/permission-modes#server-side-classifier-review>) blocked the call and gave a broad policy as its reason:
 
   * `[Destructive or Unwanted Actions]`
+  * `[Sensitive Information Leakage]`
   * `[Unauthorized Access]`
   * `[Undermining Oversight]`
   * `[Unsanctioned Communication]`

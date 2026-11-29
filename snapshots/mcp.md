@@ -361,7 +361,7 @@ Python
         mcpServers: {
           "api-server": {
             command: "npx",
-            args: ["-y", "@your-org/api-mcp-server"],
+            args: ["-y", "<MCP_SERVER_PACKAGE>"],
             env: {
               API_KEY: process.env.API_KEY
             }
@@ -375,7 +375,7 @@ Python
         mcp_servers={
             "api-server": {
                 "command": "npx",
-                "args": ["-y", "@your-org/api-mcp-server"],
+                "args": ["-y", "<MCP_SERVER_PACKAGE>"],
                 "env": {"API_KEY": os.environ["API_KEY"]},
             }
         },
@@ -386,7 +386,7 @@ Python
       "mcpServers": {
         "api-server": {
           "command": "npx",
-          "args": ["-y", "@your-org/api-mcp-server"],
+          "args": ["-y", "<MCP_SERVER_PACKAGE>"],
           "env": {
             "API_KEY": "${API_KEY}"
           }

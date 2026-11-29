@@ -472,7 +472,7 @@ settings.json
 
 Cap the [effort level](</docs/en/model-config#adjust-effort-level>) a session can use, leaving lower levels available. Any higher level runs at the cap instead, including one from `/effort`, the `/model` picker, `--effort`, [`CLAUDE_CODE_EFFORT_LEVEL`](</docs/en/env-vars>), a skill’s or subagent’s `effort` frontmatter, or the model’s own default. Claude Code applies the cap itself before each request, so it holds on every provider, including Amazon Bedrock, Google Cloud’s Agent Platform, and Microsoft Foundry. Requires Claude Code v2.1.267 or later.
 
-  * **Scope** : `Any file`. Deploy it in managed settings to enforce it for an organization. When several scopes set a cap, the lowest applies, so a cap set in one scope can’t be raised from another
+  * **Scope** : `Any file`. Deploy it in managed settings to enforce it for an organization. When several scopes set a cap, the lowest applies
   * **Type** : string, one of `"low"`, `"medium"`, `"high"`, `"xhigh"`, or `"max"`. A `"max"` value sets no cap
   * **Default** : unset, so no cap applies
   * **Per-model caps** : add `maxEffortLevel` to a model’s `modelSettings` entry. That entry replaces this key for the model only within the settings source that sets both, such as your user settings or one [managed source](</docs/en/managed-settings#how-claude-code-combines-managed-sources>). Set `"max"` there to exempt the model from that source’s cap; Claude Code still applies caps from other sources
@@ -2372,11 +2372,11 @@ Before v2.1.251, project and local settings could also set the variables in this
 
 ### `fileCheckpointingEnabled`
 
-Have Claude Code snapshot files before each edit so [`/rewind`](</docs/en/checkpointing>) can restore them. Appears in `/config` as **Rewind code (checkpoints)** , and toggling it there writes this key to your user settings.
+Have Claude Code snapshot the files Claude edits so [`/rewind`](</docs/en/checkpointing>) can restore them. Appears in `/config` as **Rewind code (checkpoints)** , and toggling it there writes this key to your user settings.
 
   * **Scope** : `Any file`
   * **Type** : Boolean
-    * `true`: Claude Code snapshots files before each edit so `/rewind` can restore them
+    * `true`: Claude Code snapshots the files Claude edits so `/rewind` can restore them
     * `false`: Claude Code doesn’t snapshot files, so `/rewind` can’t restore them
   * **Default** : `true`
   * **Per-session overrides** : [`CLAUDE_CODE_DISABLE_FILE_CHECKPOINTING`](</docs/en/env-vars>) turns checkpointing off for one session; whichever of the two turns it off, the other can’t turn it back on
@@ -2628,7 +2628,7 @@ If the shell you name isn’t available, Claude Code uses the other one: `"power
 
 ### `dialogExpiry`
 
-Set the deadline for dialogs Claude Code [forwards to a remote client](</docs/en/remote-control#limitations>), such as a Remote Control or SDK host, and for the approval dialog for a [held cross-session message](</docs/en/cross-session-messaging#control-inbound-messages>). On Claude Code v2.1.236 or later, the same deadline bounds the mid-session [Fable usage-credits consent prompt](</docs/en/model-config#fable-and-usage-credits>) in a session that may have nobody at the terminal. When no answer arrives before the deadline, Claude Code cancels the dialog and continues with its no-action default. Requires Claude Code v2.1.224 or later.
+Set the deadline for dialogs Claude Code [forwards to a remote client](</docs/en/remote-control#limitations>), such as a Remote Control or SDK host, and for the approval dialog for a [held cross-session message](</docs/en/cross-session-messaging#control-inbound-messages>). Requires Claude Code v2.1.224 or later. On Claude Code v2.1.236 or later, the same deadline applies to the mid-session [Fable usage-credits consent prompt](</docs/en/model-config#fable-and-usage-credits>) in some sessions. When no answer arrives before the deadline, Claude Code cancels the dialog and continues with its no-action default, or ends the turn for the Fable prompt.
 
   * **Scope** : `User or managed`
   * **Type** : string, one of `"60s"`, `"5m"`, `"10m"`, or `"never"`, which disables the deadline
@@ -2913,7 +2913,7 @@ settings.json
 
 ### `spinnerTipsOverride`
 
-Add your own tips to the spinner tips that Claude Code shows while Claude works, or replace the built-in tips with yours. Claude Code puts your tips in the same rotation as the built-in ones. If you set `spinnerTipsEnabled` to `false`, Claude Code hides all tips, yours included.
+Add your own tips to the spinner tips that Claude Code shows while Claude works, or replace the built-in tips with yours. Claude Code puts your tips in the same rotation as the built-in ones. If you set `spinnerTipsEnabled` to `false`, Claude Code hides all tips.
 
   * **Scope** : `Any file`. Claude Code honors tip objects, `tipsFile`, `label`, and `excludeDefault` from user settings, the `--settings` flag, and managed settings; from project and local settings it reads plain string tips only.
   * **Type** : object with `tips`, `tipsFile`, `label`, and `excludeDefault` fields, each optional
@@ -3042,7 +3042,7 @@ settings.json
 
 ### `terminalTitleFromRename`
 
-Claude Code sets your terminal tab’s title. By default it uses a title it generates from the conversation, and once you give the session a [name](</docs/en/sessions#name-your-sessions>) with `/rename` or `--name`, the tab shows that name instead. Set this key to `false` to keep the generated title on the tab even after you name the session. The name itself still applies, so `/resume <name>` and the session picker find it.
+Claude Code sets your terminal tab’s title. By default it uses a title it generates from the conversation, and once you give the session a [name](</docs/en/sessions#name-your-sessions>) with `/rename` or `--name`, the tab shows that name instead. Set this key to `false` to keep the generated title on the tab after you name the session. The name itself still applies, so `/resume <name>` and the session picker find it.
 
   * **Scope** : `Any file`
   * **Type** : Boolean
@@ -4663,8 +4663,6 @@ Allow Claude to send a push notification to your phone when it decides one is wo
 
   * **Scope** : `Any file`. Claude Code also reads a value left in `~/.claude.json` by older versions.
   * **Type** : Boolean
-    * `true`: Claude can send a push notification to your phone when it decides one is worth sending
-    * `false`: Claude doesn’t send those notifications
   * **Default** : unset, so Claude Code uses the value saved to your account, or `false` if none is saved
 
 settings.json
@@ -5414,7 +5412,7 @@ In cloud sessions, Claude Code also ignores server-delivered mid-session MCP upd
 
 ### `forceRemoteSettingsRefresh`
 
-Block CLI startup until Claude Code has freshly fetched [server-managed settings](</docs/en/server-managed-settings>). If the fetch fails, Claude Code exits instead of continuing with cached or no settings. Set it when your environment can’t accept even a brief window in which a session runs without its managed policy. When the key is unset, Claude Code doesn’t block startup on the fetch, though when the developer signs in at startup it waits up to five seconds for the fetch. [Anthropic can require the settings](</docs/en/server-managed-settings#fetch-and-caching-behavior>), which does block a start without them. A Cloud gateway session waits, and exits if the gateway can’t be reached.
+Block CLI startup until Claude Code has freshly fetched [server-managed settings](</docs/en/server-managed-settings>). If the fetch fails, Claude Code exits instead of continuing with cached or no settings. Set it when your environment can’t accept even a brief window in which a session runs without its managed policy. When the key is unset, Claude Code doesn’t block startup on the fetch, though when the developer signs in at startup it waits up to five seconds for the fetch. On a saved Team or Enterprise claude.ai login, [Anthropic usually requires the settings](</docs/en/server-managed-settings#fetch-and-caching-behavior>), and then a session with no recent cached copy can’t start until they load. A Cloud gateway session waits, and exits if the gateway can’t be reached.
 
   * **Scope** : `Managed`. Claude Code honors a `true` from any admin-controlled managed source, even one that isn’t the highest-priority source.
   * **Type** : Boolean

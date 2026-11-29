@@ -137,7 +137,7 @@ hello-tabs/hooks/register.js
 
 Each hook also does something the code doesn’t make plain:
 
-  * **[`session.start`](</docs/en/plugins/mods/reference#session>)** also reads the saved count from `$.store`, a key-value store that persists between sessions.
+  * **[`session.start`](</docs/en/plugins/mods/reference#session>)** also reads the saved count from `$.store`, a key-value store that persists between sessions on your machine.
   * **[`command.run`](</docs/en/plugins/mods/api#add-a-command>)** only tells Claude Code the pane exists. Opening a pane draws nothing by itself: Claude Code then fires `ui.render` to ask what goes in it.
   * **`ui.render`** returns the element tree, a `Box` that holds other boxes, text, and buttons, and builds it again from `tab` and `count` each time it runs.
 
@@ -369,6 +369,8 @@ To try the example, put this code in a [mod](</docs/en/plugins/mods/create>) and
   * **Whether the backdrop is drawn** : `$.theme.set` resolves with `isDrawn: true` when a Desktop or mobile app connected to the session says it draws backdrops. Otherwise `isDrawn` is `false` and `reason` says why.
   * **One theme for each session** : a mod that calls `$.theme.set` replaces the session’s backdrop, colors, message style, and sound, and a mod that calls `$.theme.clear()` removes them, whichever mod set them. Call `$.theme.clear()` only when the user asks for it.
 
+If a backdrop you draw with an [`Svg`](</docs/en/plugins/mods/reference#elements>) element is blank in the Desktop app, check its markup against the [backdrop `Svg` limits](</docs/en/plugins/mods/reference#limits>).
+
 ### Animate a backdrop with a shader
 
 To make a backdrop that moves and follows the user’s pointer in the Desktop app’s Code tab, wrap an `Svg` in a [`Shader`](</docs/en/plugins/mods/reference#elements>) element. The element names a shader file, which is code that computes each pixel’s color on the GPU. The app draws the result over the `Svg`. `Shader` requires Claude Code v2.1.326 or later in the Code tab, so [check the version there](</docs/en/desktop#claude-code-version-in-the-code-tab>) first. These steps create a mod named `glow`. It draws a light under the pointer, and a click on the backdrop changes the color of the light.
@@ -468,7 +470,7 @@ This step is optional and needs [the CLI](</docs/en/quickstart>), which has its 
 
 Try the backdrop
 
-Start a new local session in the Code tab by sending a message. The background turns dark blue. If it doesn’t, turn off any other mod that sets a theme and start a new session, because a session has one theme. If the background still doesn’t change, [find out why the mod does nothing](</docs/en/plugins/mods/troubleshoot#find-out-why-a-mod-does-nothing>).Move the pointer. A blue light follows it, and fades when you stop. If no light appears, see Fix a backdrop that shows only the `Svg`. Click the empty space beside the conversation, then move the pointer again. The light is now orange. If it’s still blue, answer any permission prompt or question from Claude, then click again quickly without dragging, away from messages and buttons.
+Start a new local session in the Code tab by sending a message. The background turns dark blue. If it doesn’t, turn off any other mod that sets a theme and start a new session, because a session has one theme. If the background still doesn’t change, [find out why the mod does nothing](</docs/en/plugins/mods/troubleshoot#find-out-why-a-mod-does-nothing>).Move the pointer. A blue light follows it, and fades when you stop. If no light appears, see Fix a backdrop that shows only the `Svg`.Click the empty space beside the conversation, then move the pointer again. The light is now orange. If it’s still blue, answer any permission prompt or question from Claude, then click once away from messages and buttons, without holding or dragging, and move the pointer.
 
 To try a change, save `glow.ts` or `register.js`, and the mod reloads in the running session. If the change doesn’t show within a few seconds, send a message to load it. To turn the mod off, move `glow` out of `~/.claude/skills/` and start a new session. Follow these rules for pointer input, the shader, and the `Svg` when you build on the example:
 
@@ -1048,7 +1050,7 @@ To try the pane:
   * **Add a note** : type a line and press Enter. The line appears as a new row, and the field empties.
   * **Delete a note** : press Tab until the note’s `x` button has the focus, then press Enter. The `x` is the button’s label and not a hotkey, so typing the letter doesn’t press it.
 
-Each change follows the same render cycle as `hello-tabs`: the callback changes `notes`, calls `redraw`, and saves the list to `$.store`. If your hook draws the pane again while the user is typing a note, the field keeps their text as long as the hook passes the same `value` each time. To replace their text with your own, pass a different `value`. The example saves the notes and doesn’t load them. To bring them back in the next session, read them in a `session.start` hook, the way `hello-tabs` reads `count`. These props make up the field’s line, `Note: Type a note and press Enter ⏎ add`:
+Each change follows the same render cycle as `hello-tabs`: the callback changes `notes`, calls `redraw`, and saves the list to `$.store`. If your hook draws the pane again while the user is typing a note, the field keeps their text as long as the hook passes the same `value` each time. To replace their text with your own, pass a different `value`. The example saves the notes and doesn’t load them. To bring them back in the next local session, read them in a `session.start` hook, the way `hello-tabs` reads `count`. These props make up the field’s line, `Note: Type a note and press Enter ⏎ add`:
 
 Prop| In the example| What it is
 ---|---|---
@@ -1120,9 +1122,16 @@ Keep it in| It lasts until| Use it for
 ---|---|---
 A module-level variable| The module reloads, which happens every time you save a file during development| Values you can lose, as `tab` is in `hello-tabs`
 `$.state`| The session ends, or the user runs `/clear`, `/resume`, or `/branch`| Values a drawing depends on that should survive a reload
-`$.store`| Your mod deletes it, or no session reads or writes the store for [`cleanupPeriodDays`](</docs/en/settings-reference#cleanupperioddays>). The store is a key-value store, saved as a JSON file of your plugin’s own under `~/.claude/plugins/store/`.| Settings, history, anything the user expects to find next time
+`$.store`| Your mod deletes it, or no session reads or writes the store for [`cleanupPeriodDays`](</docs/en/settings-reference#cleanupperioddays>). In an Anthropic-hosted cloud session, values can be missing sooner.| Settings, history, anything the user expects to find next time
 
-`$.store.get(key)` resolves to the value or `undefined`, and `$.store.set(key, value)` takes any JSON value.
+`$.store` is a key-value store, saved as a JSON file of your plugin’s own under `~/.claude/plugins/store/`. `$.store.get(key)` resolves to the value or `undefined`, and `$.store.set(key, value)` takes any JSON value.
+
+### Handle missing `$.store` values in cloud sessions
+
+In an Anthropic-hosted [cloud environment](</docs/en/cloud-environments>), Claude Code saves `$.store` on the session’s VM, so `$.store.get` resolves to `undefined` for a key your mod saved only on another machine or VM. Give each value a default, as in `(await $.store.get('count')) ?? 0`, to cover cases such as these:
+
+  * **A user starts a new cloud session** : it begins without the values that earlier local or cloud sessions saved
+  * **A user reopens a session after its VM was[reclaimed](</docs/en/claude-code-on-the-web#environment-expired>)**: it runs on a fresh VM, without the values it saved itself
 
 ### Keep a value in `$.state`
 
@@ -1216,7 +1225,7 @@ With both hooks in place, the pane shows the saved count after `/clear` and not 
 
 ### Save from more than one session
 
-Every session on your machine that runs your mod shares one `$.store`. A `get` followed by a `set` isn’t atomic. When two sessions each read a value, change it, and write it back, they race, and the second write replaces the first. To make that less likely:
+Local sessions on your machine that run your mod share one `$.store`. A `get` followed by a `set` isn’t atomic. When two sessions each read a value, change it, and write it back, they race, and the second write replaces the first. To make that less likely:
 
   * **Give each item its own key** : a `set` changes only its own key, so sessions that write different keys don’t overwrite each other
   * **Read again right before you write** : for a value that several sessions change, `get` the key in the callback and build the new value from that, not from a copy you loaded at `session.start`. Another session’s write is still lost if it lands between your `get` and your `set`.

@@ -2,7 +2,7 @@ With Code Review, Claude reviews the pull requests in your GitHub repositories. 
 
 Code Review uses AI to review code and may miss bugs, security vulnerabilities, or other issues. A review with no findings doesn’t mean your code is error-free or secure.
 
-To turn on Code Review, an Owner of your Claude organization follows [Set up Code Review](</docs/en/code-review-setup>). Claude can also review code without this service. Run [`/code-review`](</docs/en/code-review-local>) in your Claude Code session on any plan, or compare all the options.
+To turn on Code Review, an Owner of your Claude organization follows [Set up Code Review](</docs/en/code-review-setup>). To get a review another way, run [`/code-review`](</docs/en/code-review-local>) in your Claude Code session on any plan, or compare all the options.
 
 ## Availability
 
@@ -40,7 +40,7 @@ See how reviews are billed, estimate spend, set the monthly spend limit, and tra
 
 ## How reviews work
 
-By default, Code Review focuses on correctness: bugs that would break production, not formatting preferences or missing test coverage. To change what it flags, [add guidance files](</docs/en/code-review-customize>) to your repository. A review runs on Anthropic infrastructure in four stages:
+By default, Code Review focuses on correctness: bugs that would break production. To change what it flags, [add guidance files](</docs/en/code-review-customize>) to your repository. A review runs on Anthropic infrastructure in four stages:
 
   1. **Find** : several agents examine the diff and the surrounding code in parallel.
   2. **Verify** : a verification step checks the candidate findings against the code and filters out false positives.
@@ -53,7 +53,7 @@ Each review leaves these on the pull request:
   * **A check run** : named **Claude Code Review** , with the findings listed in its [details](</docs/en/code-review-pull-requests#check-run-output>). The check run doesn’t conclude as a failure.
   * **A note in place of findings** : posted when the check run’s title reads **Code review found no issues**
 
-Code Review chooses the Claude models that reviews run on, and its admin settings don’t offer a model choice. To make reviews more or less thorough, change the review level. After an Owner turns on Code Review, each repository has a setting for [when reviews run](</docs/en/code-review-setup#set-when-reviews-run>): once when a pull request opens, after every push, or only on request. Whichever it is, someone with write access to the repository can comment `@claude review` on a pull request to [start a review](</docs/en/code-review-pull-requests#comment-commands>).
+Code Review chooses the Claude models that reviews run on, and its admin settings don’t offer a model choice. To make reviews more or less thorough, change the review level. After turning on Code Review, an Owner can change each repository’s setting for [when reviews run](</docs/en/code-review-setup#set-when-reviews-run>). Whichever option is set, someone with write access to the repository can comment `@claude review` on a pull request to [start a review](</docs/en/code-review-pull-requests#comment-commands>).
 
 ### Review levels
 
@@ -75,7 +75,7 @@ A review reaches your repository through the Claude GitHub App that an Owner [in
 
 ### Who controls a review
 
-  * **Who can start one** : where reviews run automatically, opening or pushing to a pull request starts a review, [except on drafts and forks](</docs/en/code-review-pull-requests#review-drafts-and-pull-requests-from-forks>). After some pushes, Code Review [keeps the earlier result](</docs/en/code-review-pull-requests#when-a-push-keeps-the-earlier-result>) instead. A [comment command](</docs/en/code-review-pull-requests#comment-commands>) starts one only when it comes from a person with write access to the repository.
+  * **Who can start one** : where reviews run automatically, opening or pushing to a pull request can start a review, [except on drafts and forks](</docs/en/code-review-pull-requests#review-drafts-and-pull-requests-from-forks>). After some pushes, Code Review [keeps the earlier result](</docs/en/code-review-pull-requests#when-a-push-keeps-the-earlier-result>) instead. Only a person with write access to the repository can start one with a [comment command](</docs/en/code-review-pull-requests#comment-commands>).
   * **Which instructions it follows** : `REVIEW.md` from the base or default branch and [never from the pull request’s own changes](</docs/en/code-review-customize#which-branch-review-md-is-read-from>).
 
 ## Compare ways to get a review
@@ -86,7 +86,7 @@ Option| What starts a review| Where it runs| Who can use it
 ---|---|---|---
 Code Review| Pull request activity, as each repository is set, or an `@claude review` comment| Anthropic infrastructure| Organizations on a Team or Enterprise plan with GitHub repositories, once an Owner turns it on
 [`/code-review`](</docs/en/code-review-local>)| You run the command on your branch| Your Claude Code session| Anyone, on any plan
-[Ultrareview](</docs/en/ultrareview>)| You start it from Claude Code| A cloud sandbox| Requires signing in with a claude.ai account. See [Ultrareview](</docs/en/ultrareview>) for where it isn’t available
+[Ultrareview](</docs/en/ultrareview>)| You start it from Claude Code| A cloud sandbox| Requires signing in with a claude.ai account. See [Ultrareview](</docs/en/ultrareview>) for availability
 Claude in your own CI, with [GitHub Actions](</docs/en/github-actions>) or [GitLab CI/CD](</docs/en/gitlab-ci-cd>)| Your pipeline’s events, such as every pull request or merge request| Your own CI runners| Anyone with a Claude API key or cloud provider credentials, on GitHub or GitLab
 Your own reviewer, as a [subagent](</docs/en/sub-agents>) or [skill](</docs/en/skills>)| You or Claude invoke it during a session| Wherever you run Claude Code| Anyone who writes one
 
