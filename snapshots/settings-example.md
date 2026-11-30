@@ -119,7 +119,7 @@ Save this as `.claude/settings.json` at the top of the repository and commit it.
             "hooks": [
               {
                 "type": "command",
-                "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/block-rm.sh"
+                "command": "\"${CLAUDE_PROJECT_DIR}\"/.claude/hooks/block-rm.sh"
               }
             ]
           }
@@ -182,7 +182,7 @@ The same file with a comment above each key. Read it here; copy from the other t
             "hooks": [
               {
                 "type": "command",
-                "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/block-rm.sh"
+                "command": "\"${CLAUDE_PROJECT_DIR}\"/.claude/hooks/block-rm.sh"
               }
             ]
           }

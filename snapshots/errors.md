@@ -507,6 +507,13 @@ Message| Section
 `A message is still queued` / `A /clear is still queued`, when you rewind code in VS Code| Stop Claude, then follow the rest of the message.
 `Couldn’t load the diff view or code colors`, in VS Code| Click a diff to try again, or reload the window.
 `Settings file is empty, and another program may still be writing it: <path>`, in VS Code| Try again in a minute. If the message repeats, put `{}` in the file.
+`Session was interrupted`, in an SSH session in the Desktop app| [SSH session stops or fails to start](</docs/en/desktop#ssh-session-stops-or-fails-to-start>)
+`Claude Code on <host> stopped when its sign-in expired`, in an SSH session in the Desktop app| [SSH session stops or fails to start](</docs/en/desktop#ssh-session-stops-or-fails-to-start>)
+`Folder not found on <host>`, in an SSH session in the Desktop app| [SSH session stops or fails to start](</docs/en/desktop#ssh-session-stops-or-fails-to-start>)
+`<host> doesn’t have this conversation` / `<host> doesn’t have this conversation right now`, in an SSH session in the Desktop app| [SSH session stops or fails to start](</docs/en/desktop#ssh-session-stops-or-fails-to-start>)
+`Claude no longer has the earlier messages`, in an SSH session in the Desktop app| [SSH session stops or fails to start](</docs/en/desktop#ssh-session-stops-or-fails-to-start>)
+`Couldn’t create a worktree on <host>`, in an SSH session in the Desktop app| [SSH session stops or fails to start](</docs/en/desktop#ssh-session-stops-or-fails-to-start>)
+`Couldn’t start Claude Code on the remote host` / `Claude Code is missing on the remote host`, in an SSH session in the Desktop app| [SSH session stops or fails to start](</docs/en/desktop#ssh-session-stops-or-fails-to-start>)
 `Could not locate the Claude CLI on PATH`| Wrapper and IDE errors
 `Claude Code could not be started from <command>: it is the <system> build, and this computer needs the <build> build`| If you set [`claudeCode.claudeProcessWrapper`](</docs/en/vs-code#extension-settings>), point it at a program built for `<build>`. Otherwise, install the VS Code extension package for `<build>`.
 `The Claude Code program for this computer, the <build> build, could not be found`| Wrapper and IDE errors
@@ -3077,7 +3084,7 @@ The tool you passed to [`--permission-prompt-tool`](</docs/en/cli-reference#cli-
 
 The list after `Available MCP tools:` names the MCP tools that were connected. **What to do:**
 
-  * Check that the server starts and stays connected: run `claude mcp list` in the same directory and confirm the server is listed as connected
+  * Check that Claude Code connects to the server: rerun your `claude -p` command with `--output-format stream-json --verbose`. In the [line with `"subtype":"init"`](</docs/en/headless#read-session-metadata>), confirm that the `mcp_servers` field lists the server as `connected`. If it doesn’t, see [the possible statuses and what to check](</docs/en/agent-sdk/mcp#error-handling>).
   * Confirm the tool name matches the `mcp__<server>__<tool>` name the server exposes
   * If the server needs longer than 30 seconds to start, raise [`MCP_TIMEOUT`](</docs/en/env-vars>)
 

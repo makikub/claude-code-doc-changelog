@@ -435,7 +435,7 @@ The shortcode must start the input or follow a space, so a `:` inside a word or 
 
 ## Check spelling as you type
 
-Claude Code can underline misspelled words in the prompt input while you type. It checks only the text in the input box, never Claude’s replies or your files. It also checks nothing while the input box is in shell mode, `Ctrl+R` history search, or [voice dictation](</docs/en/voice-dictation>). Spell checking is off by default, and Claude Code checks nothing in [screen reader mode](</docs/en/accessibility>). Requires Claude Code v2.1.235 or later.
+Claude Code can underline misspelled words in the prompt input while you type. It checks only the text in the input box, never Claude’s replies or your files. It also checks nothing while the input box is in shell mode, `Ctrl+R` history search, or [voice dictation](</docs/en/voice-dictation>). Spell checking is off by default, and Claude Code checks nothing in [screen reader mode](</docs/en/accessibility>).
 
 ### Prerequisites
 

@@ -77,7 +77,7 @@ Key| Description| Topic| Scope
 `disabledMcpjsonServers`| Reject specific servers from a project’s [`.mcp.json`](</docs/en/mcp#project-scope>)| MCP| Any file
 `disableMobileSimulatorTools`| Block Claude’s tools in the [desktop](</docs/en/desktop>) iOS Simulator pane| Tools| Managed
 `disableRemoteControl`| Turn off [Remote Control](</docs/en/remote-control>) everywhere it can start| Remote, desktop, and notifications| Any file
-`disableRemotePreviewScripts`| Turn off scripts in the Browser pane’s HTML previews in the [desktop](</docs/en/desktop#preview-html-files-in-ssh-and-wsl-sessions>) app’s SSH and WSL sessions| Remote, desktop, and notifications| Managed
+`disableRemotePreviewScripts`| Turn off scripts in HTML files that people open in the [desktop](</docs/en/desktop#preview-html-files-in-ssh-and-wsl-sessions>) app’s SSH and WSL sessions| Remote, desktop, and notifications| Managed
 `disableSideloadFlags`| Reject the CLI flags that sideload [plugins](</docs/en/plugins/overview>), [subagents](</docs/en/sub-agents>), and [MCP servers](</docs/en/mcp>)| Enterprise and managed settings| Managed
 `disableSkillShellExecution`| Stop [skills](</docs/en/skills>) and custom commands from running inline shell| Plugins and skills| Any file
 `disableWorkflows`| Turn [dynamic workflows](</docs/en/workflows>) off for everyone; use `enableWorkflows` for yourself| Hooks and automation| Any file
@@ -2883,7 +2883,7 @@ settings.json
 
 ### `spellcheck`
 
-Underline misspelled words in the prompt input as you type, using a spell checker you install. Claude Code checks only the text in the input box. [Check spelling as you type](</docs/en/interactive-mode#check-spelling-as-you-type>) covers installing aspell, hunspell, or ispell and what the checker covers. Requires Claude Code v2.1.235 or later.
+Underline misspelled words in the prompt input as you type, using a spell checker you install. Claude Code checks only the text in the input box. [Check spelling as you type](</docs/en/interactive-mode#check-spelling-as-you-type>) covers installing aspell, hunspell, or ispell and what the checker covers.
 
   * **Scope** : `User or managed`. The block from the highest tier that sets it applies as a whole.
   * **Type** : object with `enabled` (Boolean), `checker` (`"aspell"`, `"hunspell"`, `"ispell"`, or `"auto"`), `language` (string, passed to the checker as its dictionary name), and `color` (string, a terminal color name, `#rrggbb`, `rgb(r,g,b)`, `ansi256(n)`, or `ansi:<name>`)
@@ -4770,11 +4770,11 @@ settings.json
 
 ### `disableRemotePreviewScripts`
 
-Keep scripts from running when people [preview an HTML file](</docs/en/desktop#preview-html-files-in-ssh-and-wsl-sessions>) in the desktop app’s Browser pane from an SSH or WSL session. External browsing in that pane is unaffected. The desktop app reads this key; the terminal CLI ignores it. Requires Claude Desktop v5.1231.0 or later. Earlier versions ignore the key: to stop the scripts there, also set `disableBrowserExternalNavigation`, which turns off external browsing too.
+Keep scripts from running when people [open an HTML file](</docs/en/desktop#preview-html-files-in-ssh-and-wsl-sessions>) in an SSH or WSL session, in the desktop app’s Browser pane or [**Files** pane](</docs/en/desktop#open-and-edit-files>). With the key set to `true`, the file pane shows the file as code. External browsing in the Browser pane is unaffected. The desktop app reads this key; the terminal CLI ignores it. Requires Claude Desktop v5.1231.0 or later for the Browser pane, and v7.37095.0 or later for the file pane. To stop scripts in the Browser pane’s HTML previews on versions before v5.1231.0, also set `disableBrowserExternalNavigation`, which turns off external browsing too.
 
   * **Scope** : `Managed`. The desktop app doesn’t read the key from the remote machine or the WSL distribution.
   * **Type** : Boolean; only the JSON Boolean `true` takes effect
-    * `true`: in SSH and WSL sessions, HTML previews in the Browser pane don’t run scripts
+    * `true`: in SSH and WSL sessions, HTML previews in the Browser pane don’t run scripts. The file pane opens those sessions’ HTML files as code.
     * `false`: the key doesn’t turn scripts off
   * **Default** : unset, so the key has no effect
 
@@ -5068,7 +5068,7 @@ Restrict which kind of account people can log in with: `"claudeai"` for claude.a
   * **Scope** : `Any file`. Claude Code honors `"gateway"` from the same sources as `forceLoginGatewayUrl` and treats it as unset everywhere else.
   * **Type** : string, one of:
     * `"claudeai"`: claude.ai sign-in
-    * `"console"`: Claude Console sign-in
+    * `"console"`: Claude Console sign-in. For Claude Desktop’s own sign-in, see [Restrict sign-in to Claude Console](</docs/en/desktop#restrict-sign-in-to-claude-console>).
     * `"gateway"`: Claude Code sends people to a cloud gateway instead of a first-party login
   * **Default** : unset, so people pick a login method
 
@@ -5257,7 +5257,7 @@ Any other value leaves Claude’s tools on, and a non-empty string that isn’t 
 
 ### `disableBrowserExternalNavigation`
 
-Turn off external browsing in the desktop app’s [Browser pane](</docs/en/desktop#browse-external-sites>) for people and Claude alike. Localhost dev server previews keep working. The Browser pane’s HTML previews in SSH and WSL sessions still open, but they [don’t run scripts](</docs/en/desktop#turn-off-scripts-in-ssh-and-wsl-previews-for-your-organization>). The desktop app reads this key; the terminal CLI ignores it.
+Turn off external browsing in the desktop app’s [Browser pane](</docs/en/desktop#browse-external-sites>) for people and Claude alike. Localhost dev server previews keep working. The Browser pane’s HTML previews in SSH and WSL sessions still open, but they [don’t run scripts](</docs/en/desktop#turn-off-scripts-in-ssh-and-wsl-previews-for-your-organization>). The desktop app reads this key; the terminal CLI ignores it. With the key set to `true`, in SSH and WSL sessions, the [**Files** pane](</docs/en/desktop#open-and-edit-files>) opens HTML files as code, which requires Claude Desktop v7.37095.0 or later.
 
   * **Scope** : `Managed`
   * **Type** : Boolean; only the JSON Boolean `true` takes effect

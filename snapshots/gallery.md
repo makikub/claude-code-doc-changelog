@@ -1,4 +1,4 @@
-A mod draws its interface from elements: text, boxes, buttons, fields, and a few that format content for you. The samples here show the code that draws an element, and most come with a screenshot of the result in a terminal pane, so you can pick an element by how it looks. To learn how drawing works, start with [Draw in the interface](</docs/en/plugins/mods/interface>). For the main props and which apps draw each element, see the [elements reference](</docs/en/plugins/mods/reference#elements>). The [type declarations](</docs/en/plugins/mods/create#get-the-types-for-your-build>) list every prop.
+A mod draws its interface from elements: text, boxes, buttons, fields, and a few that format content for you. The samples here show the code that draws an element, and most come with a screenshot of the result in a terminal pane, so you can pick an element by how it looks. To learn how drawing works, start with [Draw in the interface](</docs/en/plugins/mods/interface>). For which apps draw each element, see [Build a tree from elements](</docs/en/plugins/mods/interface#build-a-tree-from-elements>). The [type declarations](</docs/en/plugins/mods/reference#look-up>) list every prop.
 
 ## Try a sample
 
@@ -76,7 +76,7 @@ At the Claude Code prompt, run `/gallery`. A pane opens with `Plain text` in it.
 
 Swap in a sample
 
-Copy a sample from this page. In `register.js`, paste it over `Text({ children: ['Plain text'] })`, so that it follows `return`, and save the file. Claude Code reloads the module each time you save, so run `/gallery` again to see the new sample.
+Copy a sample from this page. In `register.js`, paste it over `Text({ children: ['Plain text'] })`, so that it follows `return`, and save the file. Run `/gallery` again to see the new sample.
 
 ## Pick an element
 
@@ -285,7 +285,7 @@ In the terminal, a pane that returns only an `Svg` opens empty. To draw somethin
 
 ### `Image` and `Client`
 
-`Image` and `Client` have no sample here. `Image` draws a PNG or raw pixels in the terminal. `Client` is a region that a second file of yours draws, for animation and pointer input. The [elements reference](</docs/en/plugins/mods/reference#elements>) lists their props. An `Image` draws as a picture in these terminals:
+`Image` and `Client` have no sample here. `Image` draws a PNG or raw pixels in the terminal. `Client` is a region that a second file of yours draws, for animation and pointer input. The [type declarations](</docs/en/plugins/mods/reference#look-up>) list their props. An `Image` draws as a picture in these terminals:
 
   * kitty 0.28 or later
   * Ghostty
@@ -334,4 +334,4 @@ The samples all draw in a pane. A mod can also draw in other places, and call Cl
 
   * [Draw in the interface](</docs/en/plugins/mods/interface>): build a pane with tabs, step by step
   * [Test a drawing](</docs/en/plugins/mods/test#test-a-drawing>): press your buttons from a test
-  * [Elements reference](</docs/en/plugins/mods/reference#elements>): each element’s main props and the apps that draw it
+  * [Elements reference](</docs/en/plugins/mods/reference#elements>): border styles and the props the VS Code extension ignores

@@ -30,7 +30,7 @@ In the Proactive style, Claude starts implementing as soon as you send a task. I
 
 ### Concise
 
-In the Concise style, the first sentence of a response states what happened or what the answer is. Claude leaves out the lead-in, the step-by-step narration, and the closing recap, and answers a simple question in one to three sentences. It does the engineering work as thoroughly as in the Default style. Requires Claude Code v2.1.237 or later. Claude still writes at full length in these cases:
+In the Concise style, the first sentence of a response states what happened or what the answer is. Claude leaves out the lead-in, the step-by-step narration, and the closing recap, and answers a simple question in one to three sentences. It does the engineering work as thoroughly as in the Default style. Claude still writes at full length in these cases:
 
   * **Anything you ask for** : when you ask for an explanation or more detail, Claude answers in full.
   * **Anything you need in order to act safely** : error reports, failing test output, security warnings, and confirmations for destructive actions keep their complete content.
