@@ -13,11 +13,11 @@ A custom `/ship` or `/steward` command stopped working| A custom /ship or /stewa
 
 ## /ship or /steward is missing or doesn’t start
 
-Start here when the command isn’t offered, or when it prints a message.
+Start here when the command is missing, or when it prints a message.
 
 ### /ship isn’t available in your session
 
-`/ship` is missing from the `/` menu, typing it starts `/code-review`, or you see `Unknown command: /ship`. Cloud sessions don’t have `/ship`. On your own machine, take these steps:
+`/ship` is missing from the `/` menu, typing it starts `/code-review`, or you see `Unknown command: /ship`. If you’re in a cloud session, run `/ship` from the Claude Code CLI in your local clone instead. On your own machine, take these steps:
 
   1. Run `claude update` in your shell, then quit and start `claude` again.
   2. If `/ship` is still missing, quit and start `claude` once more, because a new feature [can take a second start](</docs/en/env-vars#first-session-after-an-install-or-upgrade>) to show.
@@ -27,7 +27,7 @@ Start here when the command isn’t offered, or when it prints a message.
 
 ### A skillOverrides entry turns off /ship or /steward
 
-`Skill "ship-local" is disabled via skillOverrides`, or the same message for `steward`, means that a [`skillOverrides`](</docs/en/skills#override-skill-visibility-from-settings>) entry in your settings turns off the command. Remove the entry. To change an entry in managed settings, ask your administrator.
+If you see `Skill "ship-local" is disabled via skillOverrides`, or the same message for `steward`, remove the command’s [`skillOverrides`](</docs/en/skills#override-skill-visibility-from-settings>) entry from your settings. To change an entry in managed settings, ask your administrator.
 
 ### /ship or /steward printed a message and didn’t start
 
@@ -58,7 +58,7 @@ Message| What to do
 
 ## /ship committed or pushed nothing
 
-In some cases, `/ship` leaves the commit or the push to you and says why. Its message can start with `Nothing committed or pushed`, `Nothing pushed`, `I didn't push anything`, `There is no pull request to watch`, or `This branch has no open pull request`. On a host other than GitHub, `/ship` doesn’t commit or push when it starts, so see [Watch a branch on another host](</docs/en/ship-command#watch-a-branch-on-another-host>). Find your case, take the step in its row, then run `/ship` again. In these cases, if nothing is pushed and the branch has no pull request, Claude reviews your change and no watch starts.
+In some cases, `/ship` leaves the commit or the push to you and says why. Its message can start with `Nothing committed or pushed`, `Nothing pushed`, `I didn't push anything`, `There is no pull request to watch`, or `This branch has no open pull request`. On a host other than GitHub, `/ship` doesn’t commit or push when it starts, so see [Watch a branch on another host](</docs/en/ship-command#watch-a-branch-on-another-host>). Find your case, take the step in its row, then run `/ship` again.
 
 ### Public repositories and files that /ship doesn’t commit
 
@@ -68,7 +68,7 @@ Case| What to do
 ---|---
 `For a public repository /ship doesn't commit anything for you`| Commit your work yourself, on a branch other than the default branch
 `By its name, this file may hold secrets` or `By their names, these files may hold secrets`, for a changed file such as `.env` or `password.txt`| If it holds no secret, commit your work yourself, on a branch other than the default branch. Otherwise, set it aside, for example with `git stash push -u -- <file>` in your shell
-The message names empty files that you didn’t create, such as `.bashrc` or `.gitconfig`| On Linux and WSL2, the [sandbox](</docs/en/sandboxing>) keeps empty files in your checkout while a sandboxed command runs. The sandbox needs them until the command ends, so don’t stash, commit, or delete them before then. Stop the command, for example from [`/tasks`](</docs/en/commands#all-commands>), or wait for it to end, and the sandbox removes them. If they stay with no sandboxed command running, [remove the leftover files](</docs/en/errors#stale-sandbox-mask-files-left-by-a-killed-session>)
+The message names empty files that you didn’t create, such as `.bashrc` or `.gitconfig`| On Linux and WSL2, the [sandbox](</docs/en/sandboxing>) keeps empty files in your checkout while a sandboxed command runs. The sandbox needs them until the command ends, so don’t stash, commit, or delete them before then. Stop the command, for example from [`/tasks`](</docs/en/commands#all-commands>), or wait for it to end, and the sandbox removes them. If they stay after every sandboxed command has ended, [remove the leftover files](</docs/en/errors#stale-sandbox-mask-files-left-by-a-killed-session>)
 You changed a file that configures git, CI, or a coding agent, such as `.gitignore`, `CLAUDE.md`, or anything under `.github/`| Commit your work yourself, on a branch other than the default branch
 
 ### Branches that /ship can’t commit to or push
@@ -136,7 +136,7 @@ Cause| What to do
 `gh` isn’t installed or signed in| See The GitHub CLI isn’t ready
 `this gh is too old for a watch`| Update the GitHub CLI to 2.63 or later, then type `/steward`
 A deny rule forbids a command that the watch needs, such as `git push`| Claude’s message names the command and the settings that hold the rule. If whoever set it agrees, remove it there. To change a rule in managed settings, ask your administrator
-The project sets a hook that could approve commands, for example a `PreToolUse` or `PermissionRequest` [hook](</docs/en/hooks>) on shell commands in the checkout’s `.claude/settings.json`| The message names the file and says what to change
+The project sets a hook that could approve commands, for example a `PreToolUse` or `PermissionRequest` [hook](</docs/en/hooks>) on shell commands in the checkout’s `.claude/settings.json`| Follow the message, which names the file and says what to change
 
 ### Cases where no watch can start
 

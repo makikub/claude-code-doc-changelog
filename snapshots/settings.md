@@ -132,11 +132,11 @@ If you remove [`permissions.blockReadsOutsideWorkingDirectories`](</docs/en/sett
 
 ### Confirm what loaded
 
-Run `/status` inside Claude Code to see which settings sources are active. The **Status** tab includes a `Setting sources` line that lists each settings file Claude Code loaded for the current session, such as `User settings` or `Project local settings`. When [managed settings](</docs/en/admin-setup#decide-how-settings-reach-devices>) are in effect, the managed settings entry shows in parentheses how they reached your machine. The line confirms which files Claude Code read; it doesn’t show which file supplied each key. To list entries Claude Code rejected, run [`claude doctor`](</docs/en/debug-your-config>); for a model that project or managed settings set, the startup header names the file that set it. `/status` and `/config` open the same dialog on different tabs, and the **Config** tab isn’t a view of your `settings.json` contents.
+Run `/status` inside Claude Code to see which settings sources are active. The **Status** tab includes a `Setting sources` line that lists each settings file Claude Code loaded for the current session, such as `User settings` or `Project local settings`. When [managed settings](</docs/en/admin-setup#decide-how-settings-reach-devices>) are in effect, the managed settings entry shows in parentheses how they reached your machine. To list settings entries Claude Code rejected, run [`claude doctor`](</docs/en/debug-your-config>).
 
 ### Fix a broken settings file
 
-If you mistype JSON or set a key to a value Claude Code doesn’t accept, Claude Code tells you at the start of an interactive session. What it shows depends on how much of the file is affected:
+Claude Code reports broken JSON and some invalid values at the start of an interactive session:
 
   * **Settings Error** : a user, project, or local file has invalid JSON or a value the schema rejects. At the start of an interactive session Claude Code shows a dialog that lets you fix the file with Claude’s help, exit, or continue without the broken settings.
   * **Settings Warning** : only individual entries fail, such as a malformed permission rule or an unknown hook event name. Claude Code skips those values and keeps the rest of the file in effect.
@@ -188,7 +188,7 @@ Your team’s `.claude/settings.json` sets it to `true`. Claude Code uses the pr
 
 #### Organization settings override everything
 
-Your organization’s managed settings set it to `true`. Nothing you put in user, project, or local settings turns tips off, and neither does `--settings`. Managed is the top level. You can’t get your value back. Run `/status` to see which managed source applies, and ask your administrator if the policy should change.
+If your organization’s managed settings set the `spinnerTipsEnabled` key to `true`, that value overrides user, project, and local settings and the `--settings` flag. To turn the tips off, ask your administrator to change the managed value. Run `/status` to see which managed source applies.
 
 #### The command line overrides your files for one session
 

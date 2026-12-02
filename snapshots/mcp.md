@@ -828,7 +828,7 @@ The SDK applies the same MCP output limits as Claude Code. When a successful too
 ## Related resources
 
   * **[Custom tools guide](</docs/en/agent-sdk/custom-tools>)** : Build your own MCP server that runs in-process with your SDK application
-  * **[Permissions](</docs/en/agent-sdk/permissions>)** : Control which MCP tools your agent can use with `allowedTools` and `disallowedTools`
+  * **[Permissions](</docs/en/agent-sdk/permissions>)** : Pre-approve MCP tools with `allowedTools` and deny them with `disallowedTools`
   * **[TypeScript SDK reference](</docs/en/agent-sdk/typescript>)** : Full API reference including MCP configuration options
   * **[Python SDK reference](</docs/en/agent-sdk/python>)** : Full API reference including MCP configuration options
   * **[MCP server directory](<https://github.com/modelcontextprotocol/servers>)** : Browse available MCP servers for databases, APIs, and more

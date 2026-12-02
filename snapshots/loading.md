@@ -42,7 +42,7 @@ ID ends in| How the plugin got there| How you turn it on or off
 `@<marketplace>`| You installed it from a marketplace you added| `"<name>@<marketplace>": true` or `false` under `enabledPlugins` in a settings file
 `@inline`| You started Claude Code with `--plugin-dir` or `--plugin-url`, set [`CLAUDE_CODE_PLUGIN_DIRS`](</docs/en/env-vars#variables>), or an Agent SDK app passed the `plugins` option. It loads for that session only| On for the session unless the manifest sets `defaultEnabled: false` or a settings file sets `"<name>@inline": false`
 `@skills-dir`| You saved a plugin directory that has a `.claude-plugin/plugin.json` under `~/.claude/skills/` or the project’s `.claude/skills/`| The manifest’s `defaultEnabled`, unless a settings file sets `"<name>@skills-dir"` to `true` or `false`
-`@synced`| You or your organization turned it on for your claude.ai account, and Claude Code downloaded it| On unless the manifest sets `defaultEnabled: false` or a settings file sets `"<name>@synced": false`. A plugin your organization marks as required loads regardless
+`@synced`| You or your organization turned it on for your claude.ai account, and Claude Code downloaded it| On unless the manifest sets `defaultEnabled: false` where that applies or a settings file sets `"<name>@synced": false`. A plugin your organization marks as required loads either way
 
 For a marketplace plugin, `<name>` is the entry name in `marketplace.json`; for `@inline` and `@skills-dir` it’s the `name` in the plugin’s manifest. The origin names in this table are reserved, so no marketplace can be named `inline`, `skills-dir`, or `synced`.
 
@@ -123,7 +123,7 @@ You can turn synced plugins off one at a time, except a plugin your organization
   * **Every synced plugin on a machine** : set [`syncClaudeAiPlugins`](</docs/en/settings-reference#syncclaudeaiplugins>) to `false` in your user settings, or your organization sets it in [managed settings](</docs/en/managed-settings>). Claude Code stops downloading, and the next time you start it, it moves the plugins it already synced to `~/.claude/plugins/.trash/` and no longer loads them. If your organization turns off Skills on claude.ai, plugins stop syncing too
   * **A plugin your organization requires** : a plugin that your organization marks as required on claude.ai loads even if you disabled it earlier. `claude plugin disable` refuses it with `Plugin "<name>@synced" is required by your organization and can't be disabled here. Contact your admin to change it.`, and `claude plugin list` marks it `required by your org`
 
-For removing a plugin on claude.ai, see [Manage installed plugins](</docs/en/plugins/install#manage-installed-plugins>).
+For removing a plugin on claude.ai, see [Manage installed plugins](</docs/en/plugins/install#manage-installed-plugins>). In a cloud Cowork session started from a claude.ai chat, Claude Code ignores [`defaultEnabled: false`](</docs/en/plugins/manifest-reference#defaultenabled>) when it loads a synced plugin. To keep the plugin off there, [turn it off for your account on claude.ai](<https://claude.com/docs/plugins/overview#manage-installed-plugins>), unless your organization requires it.
 
 ## Find where a plugin is enabled
 

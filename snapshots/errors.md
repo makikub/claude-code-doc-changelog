@@ -136,6 +136,7 @@ Message| Section
 `Couldn't read the stored credentials for MCP server "<name>", so the request didn't run`| Authentication
 `A request to MCP server "<name>" was sent without your stored credentials`| Authentication
 `This server's URL is missing or not a valid URL, so sign-in can't start`| Authentication
+`This service doesn't accept sign-ins from Claude Code` / `Incompatible auth server: does not support dynamic client registration`| [Use pre-configured OAuth credentials](</docs/en/mcp#use-pre-configured-oauth-credentials>)
 `Issuer mismatch in authorization response (RFC 9207)`| Authentication
 `Stopped an OAuth request`| Authentication
 `Refusing to send credentials to non-https token endpoint` / `<short-name> from the MCP SDK for <server-url>`| Authentication
@@ -229,6 +230,7 @@ Message| Section
 `API Error: 400 orphaned tool_result in conversation history`| Request errors
 `API Error: 400 duplicate tool_use ID in conversation history`| Request errors
 `Invalid data in redacted_thinking block`| Request errors
+`If other sessions work and this one keeps failing, start a new session`| [Retry unchanged, then without earlier thinking](</docs/en/llm-gateway-protocol#retry-unchanged-then-without-earlier-thinking>), on the LLM gateway protocol page
 `[Unsupported tool content removed]`| Request errors
 `role 'system' must precede an 'assistant' message`| Request errors
 `Invalid encrypted_content in search_result block` / `Invalid encrypted_index in text block` / `Failed to decrypt web search result content`| Request errors
@@ -449,7 +451,9 @@ Message| Section
 `The sandbox could not create <dir>, a folder it must protect from the command, because the temp disk is full`| Free space on the temp disk or repair it, then have Claude run the command again.
 `Your disk quota is full on the filesystem with Claude Code's temp directory <dir> (EDQUOT)` / `The filesystem with Claude Code's temp directory <dir>, or your disk quota on it, is full (ENOSPC)`| Tool errors
 `Command output was lost: the temp filesystem at <dir> is full` / `is out of inodes`| Tool errors
-`File is not valid UTF-8. It may use a legacy encoding such as Windows-1252, Shift-JIS or GBK, or be binary`| Tool errors
+`File is not valid UTF-8`| Tool errors
+`File has NUL bytes in its first 8 KB` / `File is UTF-16 big-endian (it starts FE FF), which these tools cannot write`| Ask Claude to make the change with a shell command that keeps the file’s encoding.
+`File starts with the UTF-16LE byte-order mark (FF FE) but has an odd number of bytes`| Ask Claude to fix the file’s length with a shell command.
 `git is not installed on this Mac. To install it, run xcode-select --install, then try again.`| Tool errors
 `Refusing to apply edits to <path>: a hook is configured for file edits in this session`| Tool errors
 `no longer leads where it did` / `Could not confirm that working directory "<cwd>" is the directory that this command was permission-checked in`| Ask Claude to try again.
@@ -547,6 +551,7 @@ Message| Section
 `Your Claude session has expired. Sign in again to continue (claude auth login).`| Configuration warnings
 `Managed settings were not approved; exiting without applying them.`| Configuration warnings
 `Your organization's managed settings need your approval, which couldn't be asked for here.`| Configuration warnings
+`Your organization may apply global configuration to Claude Code`| [Security approval dialogs](</docs/en/server-managed-settings#security-approval-dialogs>)
 `Claude Code can't start: your organization's managed settings block the default model` / `Claude Code can't start: your organization allows only the models listed in "availableModels"`| Configuration warnings
 `Your organization's managed settings allow Claude Code to use: <providers>`| Configuration warnings
 `Your organization's managed settings allow Claude Code to use no API provider at all`| Configuration warnings
@@ -610,7 +615,7 @@ Before v2.1.227, `Connection lost before a response was produced` read `Connecti
 
   * A TLS certificate validation failure, such as a TLS-inspecting proxy, a missing `NODE_EXTRA_CA_CERTS` bundle, or an expired certificate. Claude Code reports the error on the first attempt, so you can fix the certificate setup right away; see SSL certificate errors. Claude Code still retries transient TLS conditions such as a handshake timeout. Before v2.1.199, Claude Code retried certificate failures through the full retry budget before showing the error.
   * A server error, dropped connection, or stalled stream that arrives after Claude has completed a block of text or a tool call, or has started one after finishing its thinking, but before it finishes the response. Claude Code doesn’t re-run the request, because that could execute the same tool calls twice. It keeps what Claude completed, runs any tool calls Claude finished, and continues the turn from their results. For what you see in an interactive session and in a non-interactive one, read The response above may be incomplete. Before v2.1.199, Claude Code discarded the partial output and reported the whole turn as an error when a server error arrived mid-stream.
-  * A failure that arrives after Claude has finished the response: nothing needs retrying, so Claude Code keeps the complete response and ends the turn normally.
+  * A server error, dropped connection, or stalled stream after Claude has finished the response. Claude Code keeps the complete response and ends the turn normally.
   * An Amazon Bedrock streaming response with an unexpected content-type, because the gateway or proxy rewriting the response would rewrite the retry the same way. Requires Claude Code v2.1.208 or later.
   * A non-streaming retry of a failed streaming request that gets a success status but no Claude API message in the body. Claude Code ends the turn with that error.
   * A request that your organization’s policy check denied, which surfaces as an `API Error:` line carrying the denial message. Your organization’s administrators set up the check with [Inference hooks](<https://platform.claude.com/docs/en/manage-claude/inference-hooks>), a Claude Enterprise feature, and the message ends with the instructions they configured, or by default tells you to contact them. Claude Code doesn’t re-send the denied request to the same model or to a [fallback model](</docs/en/model-config#fallback-model-chains>), because the denial is about the request’s content rather than the model. Before v2.1.239, Claude Code could re-send a denied request, without streaming or on a configured fallback model, before showing you the denial.
@@ -762,8 +767,8 @@ Before v2.1.227, `Connection lost mid-response` read `Connection closed mid-resp
 In four cases, Claude Code handles the failure without showing this notice right away:
 
   * Earlier in the response, Claude Code either retries the failure or ends the turn with a different error. See Automatic retries.
-  * When one of these failures arrives after Claude has finished the response, Claude Code keeps the complete response and ends the turn normally, without this notice. Before v2.1.222, Claude Code showed this notice when the connection dropped or stalled after the response finished, and reported the turn as an error even though the response was complete.
-  * In a [non-interactive session](</docs/en/headless>), such as a `-p` run, an [Agent SDK](</docs/en/agent-sdk/overview>) run, or a [cloud session](</docs/en/claude-code-on-the-web>), you don’t have to send `continue` yourself when the cut-off response is in the main conversation and contains text but no tool calls: Claude Code keeps the partial output and prompts Claude to continue from where it stopped, up to three times in a row. You see this notice for such a response only once Claude Code has used up those continuations. Before v2.1.246, Claude Code ended a non-interactive turn with this notice on the first cut-off.
+  * When a server error, dropped connection, or stall happens after Claude has finished the response, Claude Code keeps the complete response and ends the turn normally. Before v2.1.222, Claude Code showed this notice when the connection dropped or stalled after the response finished, and reported the turn as an error.
+  * In a [non-interactive session](</docs/en/headless>), when a cut-off response in the main conversation contains text but no tool calls, the turn continues from the partial output. You see this notice for such a response only once Claude Code has used up those continuations. Non-interactive sessions include `-p` runs, [Agent SDK](</docs/en/agent-sdk/overview>) runs, and [cloud sessions](</docs/en/claude-code-on-the-web>). Before v2.1.246, Claude Code ended a non-interactive turn with this notice on the first cut-off.
   * In a [subagent](</docs/en/sub-agents#api-errors-in-subagents>), whether the session is interactive or not: when its cut-off response contains text but no tool calls, Claude Code prompts the subagent to continue. The notice becomes the subagent’s last message only once those continuations are used up. Before v2.1.257, a subagent showed this notice on the first cut-off.
 
 **What to do:**
@@ -941,14 +946,12 @@ When you dismiss the mid-session [Fable usage-credits consent prompt](</docs/en/
     Fable 5.1 now uses usage credits · the prompt to confirm went unanswered · nothing was sent · answer it where this session is running, or /model to change
     Claude stopped here because Fable 5.1 now requires usage credits.
 
-The messages name the session’s Fable model, so on Fable 5.2 you see text such as `continuing on Fable 5.2` and `Fable 5.2 now uses usage credits`. With [Remote Control](</docs/en/remote-control>) connected, the first two messages can instead end with `Claude stopped here · send a message to be asked again, or switch models`. Before v2.1.257, the first message began `Fable 5 limit reached`. For when Claude Code closes the prompt, see [Fable and usage credits](</docs/en/model-config#fable-and-usage-credits>). **What to do:**
+The messages name the session’s Fable model, so on Fable 5.2 you see text such as `continuing on Fable 5.2` and `Fable 5.2 now uses usage credits`. With [Remote Control](</docs/en/remote-control>) connected, the first two messages can instead end with `Claude stopped here · send a message to be asked again, or switch models`. Before v2.1.257, the first message began `Fable 5 limit reached`. **What to do:**
 
   * Where the session runs, at the terminal or in the application hosting it, send another prompt and answer the consent prompt when it reappears. For a background session, attach to it from the [agents view](</docs/en/agent-view>) first.
   * With Remote Control connected to a terminal session, you can also reply from your device and answer the prompt if it appears there
   * Run `/model` to switch to a model that doesn’t bill usage credits
   * To give yourself more time, set [`dialogExpiry`](</docs/en/settings-reference#dialogexpiry>) to a longer value or `"never"`
-
-Before v2.1.236, these messages didn’t appear. While a Remote Control client was connected, Claude Code waited 60 seconds for an answer and then continued the turn on your default model.
 
 ### Server is temporarily limiting requests
 
@@ -2802,9 +2805,9 @@ On macOS and Linux, Claude Code creates a private temp directory at startup, `cl
 **What to do:**
 
   * For `could not be created` followed by `is full (ENOSPC)`, free disk space on the volume the message names. When it says `your disk quota on the volume holding /tmp is used up (EDQUOT)` instead, delete your own files on that volume that you no longer need
-  * For the `Refusing to use it` forms, remove the named entry itself, not what a link points to, and start Claude Code again; for the `owned by uid` form, only an administrator or that user can remove it
+  * For `is not a directory`, remove the symlink that the error names, not its target, and start Claude Code again
   * For `is not readable`, run `chmod 0700` on the named directory, or remove it and start again
-  * In any of these cases, set [`CLAUDE_CODE_TMPDIR`](</docs/en/env-vars>) to a directory you control and start Claude Code again, leaving the refused path alone
+  * For `owned by uid`, or in any of these cases, set [`CLAUDE_CODE_TMPDIR`](</docs/en/env-vars>) to a directory you control and start Claude Code again, leaving the refused path alone
 
 Before v2.1.309, Claude Code printed only the operating system’s error text when the volume was full or your quota was used up. An example is `ENOSPC: no space left on device, mkdir '/tmp/claude-501'`, and the same steps apply.
 
@@ -2893,7 +2896,6 @@ You started [Remote Control](</docs/en/remote-control>) with a global `claude` f
 Claude Code doesn’t refuse global flags that are harmless to drop, such as `--verbose`, `--model`, or a wrapper-injected `--session-id` or `--plugin-dir`: it ignores them and Remote Control starts. Claude Code also refuses to start for a global flag it doesn’t yet recognize as harmless, so a flag added in a newer release can appear in this message until a later release marks it harmless. **What to do:**
 
   * Remove the flag from before the verb and pass [Remote Control’s own options](</docs/en/remote-control#start-a-remote-control-session>) after it; `claude remote-control --help` lists them
-  * When the refused flag is `--permission-mode`, run `claude remote-control --permission-mode <mode>` to set the permission mode for the sessions Remote Control starts
 
 Before v2.1.248, `claude remote-control` didn’t accept its own flags when a global flag came first, and the command failed with an `unknown option` error.
 
@@ -4238,16 +4240,16 @@ This message means a step in Claude Code needed git, and the git it found is App
 
 ### File is not valid UTF-8
 
-Claude used the Edit or NotebookEdit tool on a file whose bytes don’t decode as UTF-8, and Claude Code refused the change. Nothing was written, so the file is as it was. Those tools save the whole file back as UTF-8, which would have turned every byte they couldn’t decode into the replacement character `U+FFFD`. The message appears in the tool result:
+Claude used the Edit, Write, or NotebookEdit tool on a file whose bytes don’t decode as UTF-8. Claude Code refused the change. Nothing was written, so the file is as it was. The message appears in the tool result:
 
-    File is not valid UTF-8. It may use a legacy encoding such as Windows-1252, Shift-JIS or GBK, or be binary. This tool saves the whole file as UTF-8, which would replace every byte it cannot decode with U+FFFD. Nothing was written. Make the change with a shell command that reads and writes the file in its own encoding, or ask the user whether to convert the file to UTF-8 first.
+    File is not valid UTF-8: it uses a legacy encoding such as Windows-1252, Shift-JIS or GBK, or it is binary. These tools write UTF-8 (or UTF-16LE behind its byte-order mark) and never convert a file's encoding on their own, so nothing was written. If the file is text, make the change with a shell command that reads and writes it in its own encoding (iconv, or PowerShell Get-Content/Set-Content -Encoding), or ask the user whether to convert it to UTF-8 first. To replace the whole file with new UTF-8 text anyway, delete it first, then Write it.
 
 A file that is meant to be UTF-8 gets this message too when it contains even one invalid byte sequence, because the check covers the file’s bytes as a whole. **What to do:**
 
   * To keep the file in its current encoding, let Claude make the change with a shell command that reads and writes the file in that encoding, as the message tells it to
   * To keep editing the file with the Edit tool, convert it to UTF-8, or fix the invalid bytes in a file that is meant to be UTF-8, then ask Claude to make the edit again
 
-Before v2.1.296, Edit and NotebookEdit applied such an edit and saved every byte they couldn’t decode as `U+FFFD`. On those versions, update Claude Code.
+Before v2.1.299, Write could replace such a file and save it as UTF-8. Before v2.1.296, Edit and NotebookEdit applied such an edit and saved every byte they couldn’t decode as the replacement character `U+FFFD`. On those versions, update Claude Code.
 
 ### Refusing to apply edits: a hook is configured for file edits in this session
 
@@ -4649,7 +4651,7 @@ These errors come from the program that launched Claude Code for you, such as an
 
 This error means a Claude Code process that the [VS Code extension](</docs/en/vs-code>) or an Agent SDK application launched didn’t report in time that it was ready. The extension or application then stopped it. In a VS Code conversation the error starts with `Claude Code did not finish starting`, for example:
 
-    Claude Code did not finish starting: it did not answer in time. The output logs ("View output logs") show how far it got. Slow plugins, MCP servers, hooks, disks or network can each cause this.
+    Claude Code did not finish starting: it did not answer in time. The output logs ("Show logs") show how far it got. Slow plugins, MCP servers, hooks, disks or network can each cause this.
 
 In the extension’s output logs, on its sign-in screen, and in an Agent SDK application, the error reads differently. It starts with `Subprocess initialization did not complete within` and the time limit, then gives what Claude Code reported, for example:
 
@@ -4658,12 +4660,12 @@ In the extension’s output logs, on its sign-in screen, and in an Agent SDK app
 **What to do:**
 
   * To try again in VS Code, send a message. If the error appeared while you were signing in, select the sign-in method again instead.
-  * To see how far Claude Code got, click **View output logs** under a conversation’s error, or run **Claude Code: Show Logs** from the Command Palette. Include the entries around the `Subprocess initialization` line when [reporting the problem](<https://github.com/anthropics/claude-code/issues>).
+  * To see how far Claude Code got, click **Show logs** under a conversation’s error, or run **Claude Code: Show Logs** from the Command Palette. Include the entries around the `Subprocess initialization` line when [reporting the problem](<https://github.com/anthropics/claude-code/issues>).
   * To check your network, see [Network configuration](</docs/en/network-config>). If the message tells you to check your sign-in or authentication, see [Login and authentication](</docs/en/troubleshoot-install#login-and-authentication>).
   * If the message says that [SessionStart](</docs/en/hooks#sessionstart>) or [Setup](</docs/en/hooks#setup>) hooks hadn’t finished, [check how long yours run](</docs/en/hooks#debug-hooks>). In VS Code, the first 10 minutes in which Claude Code reports these hooks running don’t count toward the 60-second limit. Make a slow hook finish sooner, lower a non-async hook’s [`timeout`](</docs/en/hooks#common-fields>), or [remove the hook](</docs/en/hooks#disable-or-remove-hooks>).
   * If your Agent SDK application calls [`startup()`](</docs/en/agent-sdk/typescript#startup>), set `initializeTimeoutMs` long enough for the whole start, or leave it unset so up to 10 minutes of reported hook time doesn’t count.
 
-Before VS Code extension v2.1.304 and TypeScript Agent SDK v0.3.304, all hook time counted toward the limit. With the default limit, the message contained `Subprocess initialization did not complete within 60000ms — check authentication and network connectivity`. If you see that wording, update the extension or the SDK.
+Before VS Code extension v2.1.334, click **View output logs** under a conversation’s error to open the logs. Before VS Code extension v2.1.304 and TypeScript Agent SDK v0.3.304, all hook time counted toward the limit. With the default limit, the message contained `Subprocess initialization did not complete within 60000ms — check authentication and network connectivity`. If you see that wording, update the extension or the SDK.
 
 ### Claude Code process exited with code N
 
@@ -4673,7 +4675,7 @@ The underlying `claude` process exited with a non-zero code. The exit code alone
 
 On Windows, the native build can exit with code `4294967295` right after a turn completes. When that exit lands at a turn boundary, with no message waiting and no background task running, the [VS Code extension](</docs/en/vs-code>) closes the session quietly instead of showing this error. Your next message resumes the conversation. Before v2.1.273, the extension showed the error for that exit at every turn boundary, even though nothing was lost. **What to do:**
 
-  * In VS Code, follow the **View output logs** link shown with the error to see the underlying failure
+  * In VS Code, follow the **Show logs** link shown with the error to see the underlying failure. Before VS Code extension v2.1.334, the link was labeled **View output logs**.
   * In an Agent SDK application, catch the error around your message loop. The entries under [CLI process exit](</docs/en/agent-sdk/troubleshooting#cli-process-exit>) cover what your code receives in each SDK language.
   * Run `claude` in a terminal in the same project. The failure usually reproduces there with its real error message, which you can then look up on this page.
   * Run `claude doctor` in a terminal to check the installation and configuration
@@ -4992,7 +4994,7 @@ Your organization’s [server-managed settings](</docs/en/server-managed-setting
 
 **What to do:**
 
-  * Run `claude` in a terminal and approve the settings when the dialog appears, then run the same `claude plugin` command again. Claude Code keeps the approval and the approved settings in your [configuration directory](</docs/en/server-managed-settings#approval-memory>). If the command that stopped ran as another user or with `CLAUDE_CONFIG_DIR` set, run `claude` the same way so that both use the same directory.
+  * Run `claude` in a terminal and approve the settings if the dialog appears, then run the same `claude plugin` command again. Claude Code keeps the approval and the approved settings in your [configuration directory](</docs/en/server-managed-settings#approval-memory>). If the command that stopped ran as another user or with `CLAUDE_CONFIG_DIR` set, run `claude` the same way so that both use the same directory.
 
 ### Managed settings block the default model
 

@@ -144,7 +144,7 @@ Use `--output-format stream-json` with `--verbose` and `--include-partial-messag
 
     claude -p "Explain recursion" --output-format stream-json --verbose --include-partial-messages
 
-Find each [`result` message](</docs/en/agent-sdk/typescript#sdkresultmessage>) by `type`, because a message such as a task notification can follow a result and start another turn. A successful `result` message holds any final response text, the running cost total, and session metadata. If your consumer reads the stream slowly, Claude Code waits for the queued output to drain before exiting, scaling the wait with how much is still queued, capped at 30 seconds. The following example uses [jq](<https://jqlang.org/>) to filter for text deltas and display only the streaming text. The `-r` flag outputs raw strings (no quotes) and `-j` joins without newlines so tokens stream continuously:
+Find each [`result` message](</docs/en/agent-sdk/typescript#sdkresultmessage>) by `type`, because a message such as a task notification can follow a result and start another turn. A successful `result` message holds any final response text, the running cost total, and session metadata. If your program reads the stream slowly, Claude Code waits up to 30 seconds for queued output to drain before exiting. The following example uses [jq](<https://jqlang.org/>) to filter for text deltas and display only the streaming text. The `-r` flag outputs raw strings (no quotes) and `-j` joins without newlines so tokens stream continuously:
 
     claude -p "Write a poem" --output-format stream-json --verbose --include-partial-messages | \
       jq -rj 'select(.type == "stream_event" and .event.delta.type? == "text_delta") | .event.delta.text'
@@ -153,7 +153,7 @@ For programmatic streaming with callbacks and message objects, see [Stream respo
 
 #### Follow subagent messages
 
-Messages from [subagents](</docs/en/sub-agents>) and from skills that [run in a subagent](</docs/en/skills#run-skills-in-a-subagent>) appear in the stream as `assistant` and `user` messages. Their `parent_tool_use_id` field says which run each one belongs to. Messages from the main conversation carry `null` in that field. The first message from a forked skill, or from a subagent running in the [foreground](</docs/en/sub-agents#run-subagents-in-foreground-or-background>), is a `user` message carrying the prompt or skill content that drives it. After that first message, Claude Code emits:
+Messages from [subagents](</docs/en/sub-agents>) and from skills that [run in a subagent](</docs/en/skills#run-skills-in-a-subagent>) appear in the stream as `assistant` and `user` messages. Their `parent_tool_use_id` field says which run each one belongs to. Messages from the main conversation carry `null` in that field. The first message from a forked skill, or from a [foreground](</docs/en/sub-agents#run-subagents-in-foreground-or-background>) subagent other than a [fork](</docs/en/sub-agents#fork-the-current-conversation>), is a `user` message with the subagent’s prompt or the skill’s content. After that first message, Claude Code emits:
 
   * **By default** : the run’s `tool_use` and `tool_result` blocks.
   * **With[`--forward-subagent-text`](</docs/en/cli-reference#cli-flags>) or [`CLAUDE_CODE_FORWARD_SUBAGENT_TEXT`](</docs/en/env-vars>)**: the run’s text and thinking blocks too, so you can reconstruct each run’s transcript.

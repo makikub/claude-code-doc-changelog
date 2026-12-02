@@ -335,7 +335,7 @@ In shell mode, the key only queues your command. In terminals that don’t repor
 
   * [`/model`](</docs/en/model-config#setting-your-model>): once you confirm the [cache warning](</docs/en/prompt-caching#switching-models>), if Claude Code shows one, Claude Code uses the new model from the next request it makes in that turn
   * `/effort`: the next message you send runs at the new level. To [start it in the turn Claude is already working on](</docs/en/model-config#when-a-new-effort-level-starts>), queue a message while Claude is running tool calls
-  * [`/fast`](</docs/en/fast-mode#toggle-fast-mode>): Claude Code keeps the fast mode setting that was active when the turn started, so your speed change applies from your next turn. If your current model doesn’t support fast mode, turning it on also [switches your model](</docs/en/prompt-caching#turning-on-fast-mode>), and Claude Code uses the new model from its next request in that turn
+  * [`/fast`](</docs/en/fast-mode#toggle-fast-mode>): Claude Code keeps the fast mode setting that was active when the turn started, so your speed change applies from your next turn. If turning fast mode on also [switches your model](</docs/en/prompt-caching#turning-on-fast-mode>), Claude Code uses the new model from its next request in that turn
 
 ### Background a session with messages queued
 
@@ -415,7 +415,7 @@ Type the choice’s digit on its own into an empty prompt input. A note offers t
   * **Knew this already** : closes the note and marks the topic as known.
   * **Dismiss** : closes the note.
 
-The main agent doesn’t see a note unless you send it with **Chat in main session**. Claude Code keeps your recent notes and the topics you marked as known in a file whose name starts with `cc-plugin-you-should-know` under `~/.claude/plugins/store/`. Each check, in this session and later ones, lists them to the side agent as ones not to repeat. Claude Code deletes the file once it has gone [`cleanupPeriodDays`](</docs/en/settings-reference#cleanupperioddays>) without a session reading or writing it. To clear them sooner, delete that file while no session is running.
+The main agent doesn’t see a note unless you send it with **Chat in main session**. Claude Code keeps your recent notes and the topics you marked as known in a file whose name starts with `cc-plugin-you-should-know` under `~/.claude/plugins/store/`. Claude Code deletes the file once no session has read or written it for the number of days in the [`cleanupPeriodDays`](</docs/en/settings-reference#cleanupperioddays>) setting. To clear the notes and topics sooner, delete that file while no session is running.
 
 ### Turn off You should know
 
@@ -542,7 +542,7 @@ The diff panel lists the changed files with their added and removed line counts,
 The panel also opens on its own once Claude starts editing files, if your terminal is at least 144 columns wide. After you’ve opened it yourself with `/diff`, later sessions open it as soon as Claude edits a file in any terminal wide enough to fit it. Close the panel and it stays closed, in this session and later ones, until you run `/diff` again. While the panel is open, you can:
 
   * **Jump to a file** : click its row in the list. Scroll the panel with the mouse wheel. When the file list itself is too long to fit, scroll it with `Alt+Up` and `Alt+Down`, or `Ctrl+Up` and `Ctrl+Down`.
-  * **Ask Claude about a file’s changes** : click `ask`, at the right of the file’s name above its diff. Claude Code attaches that file’s diff to your next prompt, and the button reads `asked ✓` until you send that prompt. Asking on a second file replaces the first.
+  * **Ask Claude about a file’s changes** : in the `Current` view, click the `ask` button at the right of the file’s name above its diff. Your next prompt includes that file’s diff, and the button reads `asked ✓` until you send that prompt. If you ask about another file, that file’s diff replaces the first.
   * **Show one turn’s edits** : click the `source` picker in the panel’s header, then choose a turn with `Up` and `Down` and press `Enter`. Turns are labeled `T1`, `T2`, and so on. The picker appears once Claude has edited files, and `Current` returns you to the working tree.
   * **Show the files the panel leaves out** : the list skips test files and generated files, and collapses changes from before this session into one line at the bottom. Click either count line to expand it.
   * **Change what the panel compares against** : press `Ctrl+X B` to cycle from this session’s changes, to your uncommitted changes as one list, to everything since your branch split from the default branch. Claude Code remembers the choice for each repository.
@@ -556,7 +556,7 @@ The diff dialog opens as a bordered block above the prompt and lists your change
   * **Up and Down** : select a file.
   * **Enter** : open the selected file’s diff. Scroll it with Up and Down, or PageUp and PageDown.
   * **Esc** : return from a file’s diff to the list, or close the dialog from the list.
-  * **Tab** : move to the `source` picker, then choose `Current` or a turn view with Up and Down and press Enter. In a file’s diff, Tab moves to the `ask` button. Press Enter to attach that file’s diff to your next prompt.
+  * **Tab** : move to the `source` picker, then choose the `Current` view or a turn view with Up and Down and press Enter. In a file’s diff in the `Current` view, press Tab until the `ask` button is highlighted. Press Enter to attach that file’s diff to your next prompt.
 
 ## Side questions with /btw
 

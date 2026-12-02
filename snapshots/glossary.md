@@ -77,7 +77,7 @@ A reusable instruction you invoke by typing `/name` in the prompt. Built-in comm
 
 ### Compaction
 
-Automatic summarization of your conversation when the context window approaches its limit. Project-root CLAUDE.md and auto memory survive compaction, but instructions given only in conversation may not. Run `/compact` to trigger manually, optionally with a focus like `/compact focus on the API changes`. Learn more: [What survives compaction](</docs/en/context-window#what-survives-compaction>) · [When context fills up](</docs/en/how-claude-code-works#when-context-fills-up>) · [When Claude Code compacts a conversation you leave idle](</docs/en/settings-reference#idlecompaction>)
+Automatic summarization of your conversation when it approaches the [auto-compact window](</docs/en/model-config#context-window-and-auto-compaction>). Project-root CLAUDE.md and auto memory survive compaction, but instructions given only in conversation may not. Run `/compact` to trigger manually, optionally with a focus like `/compact focus on the API changes`. Learn more: [What survives compaction](</docs/en/context-window#what-survives-compaction>) · [When context fills up](</docs/en/how-claude-code-works#when-context-fills-up>) · [When Claude Code compacts a conversation you leave idle](</docs/en/settings-reference#idlecompaction>)
 
 ### Connector
 
@@ -91,7 +91,7 @@ The working memory for a session, holding conversation history, file contents, c
 
 ### Dispatch
 
-A phone-initiated task router that spawns a Claude Code session in the Desktop app when you send a coding task from the Claude mobile app. Your prompt routes to the right tool automatically. Not available to new users. Learn more: [Sessions from Dispatch](</docs/en/desktop#sessions-from-dispatch>)
+A phone-initiated task router that spawns a Claude Code session in the Desktop app when you send a coding task from the Claude mobile app. Your prompt routes to the right tool automatically. Being retired and not available to new users. Learn more: [Sessions from Dispatch](</docs/en/desktop#sessions-from-dispatch>)
 
 ## E
 
@@ -207,7 +207,7 @@ A `SKILL.md` file containing instructions, knowledge, or a workflow that Claude 
 
 ### Subagent
 
-A specialized AI assistant that runs in its own context window with a custom system prompt, specific tool access, and independent permissions. It works on a delegated task and returns a summary to the main conversation. Use subagents to keep large explorations out of your primary context or to run parallel research. A subagent stays inside the session that spawned it. To pass findings between separate sessions you run yourself, use [cross-session messaging](</docs/en/cross-session-messaging>). Built-in subagents include Explore, Plan, and general-purpose. Learn more: [Create custom subagents](</docs/en/sub-agents>)
+A specialized AI assistant that runs in its own context window with a custom system prompt, specific tool access, and your permission rules. It works on a delegated task and returns a summary to the main conversation. Use subagents to keep large explorations out of your primary context or run parallel research. A subagent stays inside the session that spawned it. To pass findings between separate sessions, use [cross-session messaging](</docs/en/cross-session-messaging>). Built-in subagents include Explore, Plan, and general-purpose. Learn more: [Create custom subagents](</docs/en/sub-agents>)
 
 ### Surface
 

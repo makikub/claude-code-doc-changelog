@@ -218,7 +218,7 @@ When spawning a teammate in either display mode, you can reference a [subagent](
 
 Claude Code reads the subagent definition you named and applies these parts of it to the teammate. Where a part depends on the teammate’s display mode, the entry says so:
 
-  * **`tools`** : Claude Code limits the teammate to the tools in the definition’s `tools` list. For an in-process teammate, Claude Code adds `SendMessage` to that list, and in a [session that has the Task tools](</docs/en/tools-reference#task-tool-availability>) it adds `TaskCreate`, `TaskGet`, `TaskList`, and `TaskUpdate` too.
+  * **`tools`** : Claude Code limits the teammate to the tools in the definition’s `tools` list, plus Read, Write, and Edit when the definition has [persistent memory](</docs/en/sub-agents#enable-persistent-memory>) enabled. For an in-process teammate, Claude Code adds `SendMessage` to that list, and in a [session that has the Task tools](</docs/en/tools-reference#task-tool-availability>) it adds `TaskCreate`, `TaskGet`, `TaskList`, and `TaskUpdate` too.
   * **`model`** : Claude Code uses the definition’s `model` in either display mode when your spawn prompt doesn’t name one. See how Claude Code picks a teammate’s model.
   * **`disallowedTools`** : for an in-process teammate, Claude Code removes the tools in the definition’s `disallowedTools` from the teammate’s set. `SendMessage` and the Task tools it adds stay available even when the list names them.
   * **`effort`** : for an in-process teammate, Claude Code applies the definition’s [`effort`](</docs/en/sub-agents#supported-frontmatter-fields>) under the [frontmatter effort rules](</docs/en/model-config#set-the-effort-level>).
@@ -244,7 +244,7 @@ Teammate permission prompts appear in the lead session, so approve them there yo
 
 #### Messages between agents
 
-When one agent sends another a message over `SendMessage`, Claude Code tells the receiving agent the message came from another Claude session, not from you. A teammate can’t approve a permission prompt or supply consent on your behalf, and a teammate that was denied an action can’t relay it to another teammate to bypass the check. The same rules apply to a message that arrives from [one of your other Claude Code sessions](</docs/en/cross-session-messaging#how-a-session-treats-an-incoming-message>), outside the team entirely. In [auto mode](</docs/en/permission-modes#eliminate-prompts-with-auto-mode>), the classifier applies two checks to messages between agents:
+A message that a teammate or [one of your other Claude Code sessions](</docs/en/cross-session-messaging#how-a-session-treats-an-incoming-message>) sends with `SendMessage` can’t answer a permission prompt on your behalf. In [auto mode](</docs/en/permission-modes#eliminate-prompts-with-auto-mode>), the classifier applies two checks to messages between agents:
 
   * It treats an approval claim relayed from another agent as untrusted input rather than confirmation from you.
   * It reviews `SendMessage` messages before Claude Code delivers them, including structured protocol messages such as a shutdown request. A message it blocks isn’t delivered. Before you rely on this review, check [which messages skip it](</docs/en/permission-modes#how-the-classifier-evaluates-actions>).

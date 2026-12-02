@@ -140,7 +140,7 @@ The example below blocks build artifacts and a vendored SDK. Its directory patte
       }
     }
 
-Deny rules cover Claude’s built-in file tools. In Bash, they cover the file commands Claude Code recognizes, such as `cat`, `head`, `grep`, and `find`, when a denied path appears as an argument, and the target of a [redirection](</docs/en/permissions#redirections>) such as `< file`. Claude Code also makes a best-effort attempt to leave denied paths out of the results of the built-in Grep and Glob tools. A Bash search such as `grep -r` or `find` over a directory that contains denied files still includes them in its output. Deny rules don’t cover subprocesses that open files themselves. For the full pattern syntax, see [Read and Edit permission rules](</docs/en/permissions#read-and-edit>).
+Deny rules cover Claude’s built-in file tools. In Bash, they [can cover](</docs/en/permissions#what-read-and-edit-rules-cover>) file commands Claude Code recognizes, such as `cat` and `head`, when a denied path appears as an argument, and the target of a [redirection](</docs/en/permissions#redirections>) such as `< file`. Claude Code also makes a best-effort attempt to exclude denied paths from the results of the built-in Grep and Glob tools. A Bash search such as `grep -r` or `find` over a directory that contains denied files includes them in its output. For the full pattern syntax, see [Read and Edit permission rules](</docs/en/permissions#read-and-edit>).
 
 ### Reduce file reads with code intelligence
 

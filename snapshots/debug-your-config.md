@@ -35,7 +35,7 @@ For configuration locations and scope rules, see [MCP](</docs/en/mcp>).
 
 ## Check hooks
 
-Run `/hooks` to list every hook registered for the current session, grouped by event. If a hook you defined doesn’t appear, Claude Code didn’t load it. Check for these causes:
+If a hook you defined doesn’t appear when you run `/hooks`, check for these causes:
 
   * The hook is defined in a standalone file. Hooks go under the `"hooks"` key in a [settings file](</docs/en/settings#settings-files>).
   * The `matcher` value is an array instead of a single string. Claude Code lists the entry as an invalid setting when you start an interactive session and in `claude doctor`. If the array is under `PreToolUse`, `PermissionRequest`, or `PreSkillShellCommand`, none of that file’s other hooks load either.
@@ -58,8 +58,23 @@ Start with [`claude --safe-mode`](</docs/en/cli-reference#cli-flags>), which lau
   * Custom commands and agents
   * Custom output styles
   * Custom keybindings
+  * Auto memory, workflows, custom themes, and LSP servers
+  * Status line and file-suggestion commands
 
-Authentication, model selection, built-in tools, and permissions work normally. If the problem disappears in safe mode, you’ve narrowed the cause to one of the items you turned off. To find it, use the check for that item, such as See what loaded into context, Check MCP servers, or Check hooks. Safe mode still applies managed hooks and settings policy from your organization. Managed plugins, skills, `CLAUDE.md`, and MCP servers are turned off. If the problem persists in safe mode, or your settings themselves are suspect, start a session with none of your own configuration and check whether the problem follows.
+Authentication, model selection, built-in tools, and permissions work normally. If the problem disappears in safe mode, you’ve narrowed the cause to one of the items you turned off. To find it, use the check for that item, such as See what loaded into context, Check MCP servers, or Check hooks. If your organization manages Claude Code, some managed configuration stays on in safe mode:
+
+  * The policy in managed settings
+  * Status line and file-suggestion commands set in managed settings
+  * Command, HTTP, prompt, and agent hooks set in managed settings
+  * Command, HTTP, prompt, and agent [hooks](</docs/en/plugins/components#hooks>) in [force-enabled plugins](</docs/en/plugins/loading#find-where-a-plugin-is-enabled>), in v2.1.326 or later
+  * [Your organization’s mods](</docs/en/plugins/mods/admin#install-your-organizations-mods>), in v2.1.326 or later
+
+Safe mode turns off this managed configuration:
+
+  * Managed skills, `CLAUDE.md` files, and MCP servers
+  * Skills, agents, commands, and MCP servers in force-enabled plugins
+
+If the problem persists in safe mode, or your settings themselves are suspect, start a session with none of your own configuration and check whether the problem follows.
 
 1
 

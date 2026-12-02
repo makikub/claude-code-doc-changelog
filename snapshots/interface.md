@@ -234,7 +234,7 @@ At these sites, `next(e)` returns a reference to Claude Code’s drawing, `{ typ
       return Box({ flexDirection: 'column', children: [theirs, Text({ children: ['under the spinner'] })] })
     })
 
-While Claude works, the spinner animates as before, and `under the spinner` appears below it. The permission prompt isn’t a render site, so a mod can’t change what it shows. The question dialog, `AskUserQuestion`, is one, so a mod can change that dialog when Claude asks a question. A tree for the dialog has to hold the reference exactly once, with your elements above it. Otherwise, Claude Code draws its own dialog.
+While Claude works, the spinner animates as before, and `under the spinner` appears below it. To add to the question dialog, `AskUserQuestion`, return a tree that holds the reference exactly once, with your elements above it. Otherwise, Claude Code draws its own dialog.
 
 ### Open a pane at the right time
 
@@ -776,7 +776,7 @@ If the session’s title bar shows no speaker button, check your version, whethe
   * **Old version** : if `/status` in the Code tab shows a version before v2.1.329, [update the Desktop app](</docs/en/desktop#claude-code-version-in-the-code-tab>) and start a new local session. On those versions, the call fails with an error such as `theme.set does not know the attribute "sound"`.
   * **Mod not loaded** : follow [Find out why a mod does nothing](</docs/en/plugins/mods/troubleshoot#find-out-why-a-mod-does-nothing>).
   * **Value out of range** : the call fails, so with the example’s `catch` block the theme loads without sound. Find the error that the example logs in the transcript, and fix the field it names, as in `sound.cues.done.layers[0].gain is a number, 0 to 1`.
-  * **Another`$.theme` call**: when any mod makes a later `$.theme.set` call without `sound`, or calls `$.theme.clear()`, the sound and the button disappear. In your own mod, pass `sound` in the same call as the rest of the theme. Turn off any other mod that sets a theme.
+  * **Another`$.theme` call**: when any mod makes a later `$.theme.set` call without `sound`, or calls `$.theme.clear()`, the sound disappears. The button disappears too unless the app is showing it for a [`$.audio.play` clip](</docs/en/plugins/mods/troubleshoot#an-audio-clip-doesnt-play>). In your own mod, pass `sound` in the same call as the rest of the theme. Turn off any other mod that sets a theme.
 
 ## Build a tree from elements
 
@@ -1122,7 +1122,7 @@ Where a mod keeps a value decides how long the value lasts: until the module rel
 
 Keep it in| It lasts until| Use it for
 ---|---|---
-A module-level variable| The module reloads, such as when you edit the module during development| Values you can lose, such as `tab` in `hello-tabs`
+A module-level variable| The module reloads, such as when you edit the module during development| Values you can lose, such as the `tab` variable in the `hello-tabs` mod
 `$.state`| The session ends, or the user runs `/clear`, `/resume`, or `/branch`| Values a drawing depends on that should survive a reload
 `$.store`| Your mod deletes it, or no session reads or writes the store for [`cleanupPeriodDays`](</docs/en/settings-reference#cleanupperioddays>). In an Anthropic-hosted cloud session, values can be missing sooner.| Settings, history, anything the user expects to find next time
 

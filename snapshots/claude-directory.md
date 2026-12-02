@@ -164,6 +164,7 @@ Path under `~/.claude/`| Contents
 `history.jsonl`| Prompts you’ve typed, with timestamp and project path. Used for up-arrow recall, `Ctrl+R` history search, and `!` shell-command completion. Each sweep removes the entries older than `cleanupPeriodDays` when the [HIPAA configuration applies to your sessions](</docs/en/hipaa-setup#check-how-developers-sign-in-and-connect>).
 `stats-cache.json`| Aggregated token and cost counts shown by `/usage`
 `remote-settings.json`| Cached copy of [server-managed settings](</docs/en/server-managed-settings>) for your organization, or `{}` when your organization has configured none. Only present when the session [fetches them](</docs/en/server-managed-settings#platform-availability>). Claude Code checks for updates at startup and hourly during a session. Claude Code deletes it when you log out.
+`remote-settings-consent.json`| Per-organization or per-gateway hash of the server-managed settings that need approval, such as hooks, that you [approved](</docs/en/server-managed-settings#approval-memory>) or Claude Code [applied without asking](</docs/en/server-managed-settings#security-approval-dialogs>)
 `cache/changelog.md`| Cached copy of the Claude Code changelog, shown by `/release-notes`. Refreshed in the background.
 `policy-limits.json`| Cached feature policy settings for your organization. Only present for some account types. Refreshed automatically. A `policy-limits.json.stamp.json` sidecar records which account or API key the cache belongs to. Claude Code deletes both files when you log out.
 

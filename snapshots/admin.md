@@ -78,7 +78,7 @@ None of these covers a program the mod starts with `$.process.run`, which reache
   * **Plugin controls cover mods.** A mod is a plugin, so the [settings that restrict what users can install](</docs/en/plugins/org#restrict-what-users-can-install>), such as `strictKnownMarketplaces`, decide whether it can be installed at all.
   * **The permission prompt appears as Claude Code draws it.** For what a mod can redraw, see [Change what Claude Code already draws](</docs/en/plugins/mods/interface#change-what-claude-code-already-draws>).
   * **Trust prompts come first.** In an interactive session in a directory the user hasn’t trusted yet, no mod loads until they answer the trust prompt.
-  * **`--safe-mode` turns installed mods off, yours included.** Start a session with `claude --safe-mode` to check whether a mod caused a problem.
+  * **Your organization’s mods stay on in safe mode from v2.1.326.** Users’ mods are off, so start a session with `claude --safe-mode` to check whether one caused a problem.
 
 None of these controls sandboxes a mod. A mod you allow runs as the user, with the user’s access to files, processes, and the network.
 
@@ -387,7 +387,11 @@ When a user installs a mod that calls `$.process.run`, the mod doesn’t load, a
 
 When you return `{ refuse }` on v2.1.326 or later, the whole plugin stays out, including its MCP servers and the hooks in its `hooks/hooks.json`. If you wrote a policy mod for an earlier version, add the example’s `if (e.provides)` line ahead of each refusal that should stop only the mod. For a `.catch` handler, see Refuse mods when your check fails.
 
-To block a call without refusing the whole mod, return `{ deny: 'your reason' }` from a hook on that call’s name, after you [check who made the call](</docs/en/plugins/mods/reference#mods-api-calls>). To send the audit lines somewhere other than the debug log, call `$.http.fetch` from the same hooks. A session can run without your mod. If the worker thread that runs installed mods [crashes three times](</docs/en/plugins/mods/troubleshoot#mods-that-run-in-the-hooks-worker-are-off-for-this-session>), Claude Code unloads every mod that isn’t built in, including yours, until the user runs `/reload-plugins` or starts a new session. And a user who starts Claude Code with `--safe-mode` runs without installed mods, yours included. [Create a mod](</docs/en/plugins/mods/create>) covers the files a mod needs. [Test a policy mod](</docs/en/plugins/mods/test#test-a-mod-that-judges-other-mods>) has a test file for this policy mod.
+To block a call without refusing the whole mod, return `{ deny: 'your reason' }` from a hook on that call’s name, after you [check who made the call](</docs/en/plugins/mods/reference#mods-api-calls>). To send the audit lines somewhere other than the debug log, call `$.http.fetch` from the same hooks.
+
+A session can run without your mod. If the worker thread that runs installed mods [crashes three times](</docs/en/plugins/mods/troubleshoot#mods-that-run-in-the-hooks-worker-are-off-for-this-session>), Claude Code can unload every mod that isn’t built in, including yours. Those mods stay off until the user runs `/reload-plugins` or starts a new session. For safe mode, see Know which controls still apply.
+
+[Create a mod](</docs/en/plugins/mods/create>) covers the files a mod needs. [Test a policy mod](</docs/en/plugins/mods/test#test-a-mod-that-judges-other-mods>) has a test file for this policy mod.
 
 #### Refuse mods when your check fails
 

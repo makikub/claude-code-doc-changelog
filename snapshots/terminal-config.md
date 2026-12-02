@@ -101,7 +101,7 @@ If your terminal implements the OSC 7501 Program Status Protocol, it can show wh
 
   * **Claude Code version** : status reporting requires Claude Code v2.1.295 or later. Run `claude --version` in your shell to check.
   * **tmux** : inside tmux, Claude Code checks tmux for support instead of your terminal, and `allow-passthrough` has no effect on that. Start the session outside tmux.
-  * **Background session** : a [background session](</docs/en/agent-view>) doesn’t report its status to your terminal, even while you’re attached to it. Agent view shows its status instead.
+  * **Background session** : [attach to the session](</docs/en/agent-view#attach-to-a-session>) to see its status in your terminal, or check its row in [agent view](</docs/en/agent-view>). Status reporting while you’re attached requires Claude Code v2.1.326 or later. If the session still runs an earlier version after you update, run [`claude respawn <id>`](</docs/en/agent-view#manage-sessions-from-the-shell>) in your shell to restart it.
   * **[`CLAUDE_CODE_DISABLE_TERMINAL_TITLE`](</docs/en/env-vars#variables>)** : if you set this variable to `1`, Claude Code doesn’t check for support or report status. Unset it.
 
 The tab title doesn’t start with a status glyph in a terminal that reports support for the protocol. The terminal shows the session’s state itself, so Claude Code leaves out the glyph it puts in front of the title in other terminals.

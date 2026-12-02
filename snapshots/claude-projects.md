@@ -16,7 +16,7 @@ If you already know the work you want a project to run, go straight to Create a 
   * **Set context once** : every new thread starts with the project’s instructions, so a rule you state once, such as which branch to target, reaches all of them.
   * **Walk away and come back to finished work** : the Overview pane shows which threads finished, which pull requests are ready for review, and which thread is waiting for your answer.
 
-Projects you already use in claude.ai chat or Cowork are classic projects, an earlier kind of project that groups conversations and reference files but has no threads.
+Classic projects are the earlier kind of project in claude.ai chat and Cowork. They group conversations and reference files but have no threads.
 
 ## When to use a project
 
@@ -70,7 +70,7 @@ Before you create a project, check your plan, your GitHub setup, and what the wo
 
   * **Plan** : you’re on a Pro, Max, Ultra, or Team plan, or you have an Enterprise seat other than **Lite**. Then check that you see a **New project** button:
     * **Pro, Max, and Ultra** : at claude.ai/code or in the desktop app’s Code tab, select **Projects** in the sidebar and look for the button. If you don’t see the **Projects** item there or in the sidebar’s **More** menu, [join the waitlist](<https://claude.com/form/projects>).
-    * **Team and Enterprise** : an Owner has to turn Projects on for your organization first. On the **Projects** page in claude.ai chat or Cowork, a **New project** button isn’t a sign that Projects are on, because it also creates classic projects. To check, open [claude.ai/code/projects/browse](<https://claude.ai/code/projects/browse>) in a browser. That page opens on Enterprise **Standard** and **Chat** seats too. If you don’t see the **New project** button there, ask an Owner.
+    * **Team and Enterprise** : Projects must be on for your organization. On the **Projects** page in claude.ai chat or Cowork, a **New project** button isn’t a sign that Projects are on, because it also creates classic projects. To check, open [claude.ai/code/projects/browse](<https://claude.ai/code/projects/browse>) in a browser. That page opens on Enterprise **Standard** and **Chat** seats too. If you don’t see the **New project** button there, ask an Owner.
   * **GitHub, if the project will work on code** : your code is on github.com rather than GitHub Enterprise Server, GitLab, or Bitbucket. Your connected GitHub account has push access to the repository, and the Claude GitHub App is installed on it. Set up GitHub access has the steps.
   * **Network access, secrets, and tools** : for cloud threads, these come from the project’s cloud environment. The default environment already reaches [common package registries](</docs/en/cloud-environments#default-allowed-domains>), so check this only if the work needs other domains, a secret, or a tool that isn’t preinstalled. If the work needs an MCP server, check that it shows as connected in your [claude.ai connectors](<https://claude.ai/customize/connectors>).
 
@@ -104,7 +104,7 @@ Create the project
 Click **Create project**. The project’s conversation opens with a message box at the bottom, where you describe work for Claude.On your first project, Claude takes a turn of its own as soon as the project is created, unless you send a message first. That turn uses your plan. In it, Claude may:
 
   * Start one thread that explores the repository and proposes next steps, if the project has a repository it can read.
-  * Post **Setup recommendations** : repositories to add, scheduled tasks to create, and threads it could start. Each recommended repository and scheduled task is on by default. Turn off the ones you don’t want, then click **Update setup** to add the rest, or ignore the recommendations and describe work yourself.
+  * Post **Setup recommendations** : repositories to add and scheduled tasks to create. Each recommended repository and scheduled task is on by default. Turn off the ones you don’t want, then click **Update setup** to add the rest, or ignore the recommendations and describe work yourself.
 
 The project is now in the sidebar, and its conversation is open. Your first batch covers what to set up before you send it work.
 
@@ -218,7 +218,7 @@ Set the model and [effort level](</docs/en/model-config#adjust-effort-level>) fo
   * **Threads** : the model and effort for new threads. To use a different model for one task, ask for it in the task; for a thread already running, use that thread’s model picker.
   * **Coordinator** : the model for Claude in the project conversation.
 
-You don’t manage context windows in a project. Threads compact automatically, and the conversation works from recent messages, recent threads, and project memory rather than its full history. Put anything Claude should remember in project memory. If one thread outgrows its context, it shows Claude ran out of context on this turn.
+Threads [compact](</docs/en/glossary#compaction>) automatically, and the conversation works from recent messages, recent threads, and project memory rather than its full history. Put anything Claude should remember in project memory. If one thread outgrows its context, it shows Claude ran out of context on this turn.
 
 ### Tune how Claude runs a project
 
@@ -371,18 +371,17 @@ Name, icon, and goal| General| The project’s name and icon in the sidebar, and
 Coordinator| General| The model for Claude in the project conversation
 Threads| General| The model and [effort level](</docs/en/model-config#adjust-effort-level>) for new threads
 Project instructions| Memory| Standing rules every new thread receives
-Project repositories| Environment| The repositories new cloud threads clone
+Repositories in every thread| Environment| The repositories new cloud threads clone
 Cloud environment| Environment| The cloud environment new cloud threads run in
 Usage| Usage| Token use by thread
 Memory| Memory| The project’s memory files
 Continue threads automatically when usage limits reset| General| Whether a thread or the project conversation that stops at a usage limit continues on its own when the limit resets. On by default.
 Restart Claude| Advanced| Restarts the project conversation when Claude stops responding there
 Pause| Advanced| Pauses the project; see Pause, archive, or delete a project
-Archive, Delete| General| Hides or removes the project; see Pause, archive, or delete a project
 
 ### Pause, archive, or delete a project
 
-**Pause** is in **Project settings > Advanced**. **Archive** and **Delete** are at the bottom of **General** :
+Use the **Pause** button in **Project settings > Advanced**, and the **Archive** and **Delete** options in the project’s sidebar menu:
 
   * **Pause** : interrupts the project conversation and every running cloud thread, and blocks new threads, scheduled task runs, and messages until you resume it. Click **Resume** in the same place or on the banner that replaces the project’s message box; a paused thread continues when you send it a message after that.
   * **Archive** : hides the project from the sidebar and archives its cloud threads, which stops any that were running or watching a pull request. Scheduled tasks in the project don’t run while it’s archived. To bring the project back, open it from the Projects page and click **Unarchive** , then tell Claude in the project conversation which work to pick up.
@@ -412,7 +411,7 @@ Turn on Project coordinator
 
 Go to [**Organization settings > Projects**](<https://claude.ai/admin-settings/projects>) and turn on the **Project coordinator** setting. Project coordinator is the role Claude takes in a project.
 
-To confirm Projects are on, go to [claude.ai/code/projects/browse](<https://claude.ai/code/projects/browse>) and check that it has a **New project** button.
+To confirm Projects are on, go to [claude.ai/code/projects/browse](<https://claude.ai/code/projects/browse>) and check that it has a **New project** button. For billing and data exports, see the Help Center article [Turn on the new version of projects for your Team or Enterprise organization](<https://support.claude.com/en/articles/18672918-turn-on-the-new-version-of-projects-for-your-team-or-enterprise-organization>).
 
 ### Organization and seat requirements
 
