@@ -54,7 +54,7 @@ You can drag the Claude panel to reposition it anywhere in VS Code. See Customiz
 
 Sign in
 
-The first time you open the panel, a sign-in screen appears. Click **Sign in** and complete authorization in your browser.If you see **Not logged in · Please run /login** later, the extension reopens the sign-in screen automatically. If it doesn’t appear, reload the window from the Command Palette with **Developer: Reload Window**.If you have `ANTHROPIC_API_KEY` set in your shell but still see the sign-in prompt, VS Code may not have inherited your shell environment. Launch VS Code from a terminal with `code .` so it inherits your environment variables, or sign in with your Claude account instead.After you sign in, a **Learn Claude Code** checklist appears. Work through each item by clicking **Show me** , or dismiss it with the X. To reopen it later, uncheck **Hide Onboarding** in VS Code settings under **Extensions > Claude Code**.
+The first time you open the panel, a sign-in screen appears. Choose a sign-in method and complete authorization in your browser.To use your Console account [without creating an API key](</docs/en/authentication#sign-in-without-an-api-key>), select the **Anthropic Console (no API key)** button if the sign-in screen offers it. Requires Claude Code v2.1.324 or later.If you see **Not logged in · Please run /login** later, the extension reopens the sign-in screen automatically. If it doesn’t appear, reload the window from the Command Palette with **Developer: Reload Window**.If you have `ANTHROPIC_API_KEY` set in your shell but still see the sign-in prompt, VS Code may not have inherited your shell environment. Launch VS Code from a terminal with `code .` so it inherits your environment variables, or sign in with your Claude account instead.After you sign in, a **Learn Claude Code** checklist appears. Work through each item by clicking **Show me** , or dismiss it with the X. To reopen it later, uncheck **Hide Onboarding** in VS Code settings under **Extensions > Claude Code**.
 
 3
 
@@ -72,7 +72,7 @@ Review changes
 
 Check the [permission mode](</docs/en/permission-modes#which-mode-a-session-starts-in>) shown at the bottom of the prompt box:
 
-  * In Auto or Edit automatically mode, Claude edits [most files](</docs/en/permission-modes#protected-paths>) in your workspace without asking.
+  * In Auto or Accept edits mode, Claude edits [most files](</docs/en/permission-modes#protected-paths>) in your workspace without asking.
   * In Manual mode, when Claude wants to edit a file, it shows a side-by-side comparison of the original and proposed changes, then asks for permission. You can accept, reject, or tell Claude what to do instead. If you edit the proposed content directly in the diff view before accepting, Claude is told that you modified it so it doesn’t assume the file matches its original proposal.
 
 To review a proposed edit one change at a time, use the **Accept this change** and **Reject this change** buttons under each change in the diff. Rejecting a change reverts it in the proposed content; accepting marks it as reviewed. Per-change review requires Claude Code v2.1.275 or later.Accepting or rejecting the whole file still finishes the review. A diff with more than 100 changes opens without the per-change buttons, so review it as a whole file.The same actions are available at the cursor from the editor’s context menu and from the Command Palette as **Claude Code: Accept Change at Cursor** and **Claude Code: Reject Change at Cursor**.
@@ -92,7 +92,7 @@ The prompt box supports several features:
       * `/plan`: switches to plan mode. If you’re already in plan mode, shows the current plan instead.
       * `/plan` with a task, such as `/plan fix the auth bug`: switches to plan mode and starts planning that task.
       * `/plan open`: when you’re already in plan mode, opens the plan file in the editor.
-    * **Edit automatically** : Claude makes edits without asking.
+    * **Accept edits** : Claude edits [most files](</docs/en/permission-modes#protected-paths>) in your workspace without asking.
   * **Model** : select **Switch model** from the command menu to change the model mid-session. You can also click the model name at the bottom of the prompt box to open the same picker. With Claude Code v2.1.284 or later, typing `/model` on its own in the prompt box opens the picker too. When the current model supports [effort levels](</docs/en/model-config#adjust-effort-level>), the picker also shows an **Effort** row and the model name button shows the selected level. When you pick a level other than `max`, Claude Code saves it for the current model as your default, under [`modelSettings`](</docs/en/settings-reference#modelsettings>) in your user settings; `max` applies to the current session only. The model name button and the **Effort** row require Claude Code v2.1.257 or later. When [dynamic workflows](</docs/en/workflows>) are enabled and the current model supports it, an **Ultracode** switch appears under the **Effort** row. Turn it on to have Claude plan a [workflow](</docs/en/workflows#let-claude-decide-with-ultracode>) for each substantive task in this session, at the selected effort level. While it’s on, the model name button shows `· Ultracode` after the level. The switch requires Claude Code v2.1.284 or later.
   * **Command menu** : click `/` or type `/` to open the command menu. Options include attaching files and switching models. The Customize section includes entries such as MCP servers, commands, output styles, hooks, memory, instructions, permissions, and plugins. Items with a terminal icon open in the integrated terminal.
     * To browse commands such as `/usage` or [`/remote-control`](</docs/en/remote-control>), select **Slash commands** in the Customize section. A dialog lists them with a filter box. Pick one to run it. Typing `/` in the prompt box still suggests commands inline. Requires Claude Code v2.1.257 or later. Typing `/skills` also opens this dialog. Each [skill](</docs/en/skills>) row shows its [visibility](</docs/en/skills#override-skill-visibility-from-settings>), such as **On** or **Name only**. Click the visibility to change it, except on rows marked **locked** , such as plugin skills. The `/skills` shortcut and the visibility controls require Claude Code v2.1.280 or later.
@@ -116,7 +116,7 @@ The prompt box supports several features:
   * **Context indicator** : the prompt box shows how much of Claude’s context window you’re using once usage exceeds `contextUsageThreshold`, 50% by default. Claude automatically compacts when needed, or you can run `/compact` manually.
   * **Prompt cache clock** : a clock icon in the prompt box estimates how much time the conversation’s [prompt cache](</docs/en/prompt-caching>) has left before it expires. It counts down from the cache’s five-minute or one-hour [lifetime](</docs/en/prompt-caching#cache-lifetime>), and each response that uses the cache restarts the countdown. Apart from compaction, the [actions that invalidate the cache](</docs/en/prompt-caching#actions-that-invalidate-the-cache>) don’t reset the clock, so it can still show minutes left after you switch models.
     * Until the countdown runs out, the icon shows the minutes left, such as **12m**.
-    * When the countdown runs out, the minutes disappear and the icon turns red, or your theme’s error color, until the next response. The cache has likely expired, so expect a slower, more expensive response to your next message while the cache rebuilds. If the five-minute lifetime keeps running out between your messages, see [Choose the TTL yourself](</docs/en/prompt-caching#choose-the-ttl-yourself>).
+    * When the countdown runs out, the minutes disappear and the icon turns red, or your theme’s error color, until the next response. The cache has likely expired, so the response to your next message can be slower and more expensive while the cache rebuilds. If the five-minute lifetime keeps running out between your messages, see [Choose the TTL yourself](</docs/en/prompt-caching#choose-the-ttl-yourself>).
     * Right after the conversation is [compacted](</docs/en/prompt-caching#compacting-the-conversation>), the icon also turns red without minutes until the next response, because the cache doesn’t cover the compacted conversation yet.
   * **Agent map** : when the conversation includes [subagents](</docs/en/sub-agents>), an agent count such as **2 agents** appears at the bottom of the prompt box. Its dot shows whether any subagent is working or waiting for your permission. Click the agent count to open the agent map, which draws the conversation’s subagents as a tree under the main agent, each with its status, elapsed time, and token count. Click a subagent to see its prompt and tool calls, open its read-only transcript, or stop it while it runs. Requires Claude Code v2.1.269 or later. The map also lists the session’s other [background tasks](</docs/en/tools-reference#background-commands>), such as background shell commands and [monitors](</docs/en/tools-reference#monitor-tool>), below the agents. Click a row to open the task’s card and stop it there. To open the map when no agent count is showing, such as when Claude has started a background shell but no subagents, type `/tasks` or `/workflows` in the prompt box. Background tasks in the map and the typed `/tasks` require Claude Code v2.1.277 or later. The typed `/workflows` requires Claude Code v2.1.330 or later. With Claude Code v2.1.286 or later, when you stop Claude, the current turn ends. Background agents keep running until they finish or you stop them from the map.
   * **Extended thinking** : lets Claude spend more time reasoning through complex problems. To turn it off or back on, use the **Thinking** switch in the Model section of the command menu (`/`). On models where [thinking can’t be turned off](</docs/en/model-config#extended-thinking>), the menu has no **Thinking** switch and thinking stays on. A thinking block that shows only a label, such as `Thought for 12s`, has no text and doesn’t open when you click it. To see thinking summaries, set [`showThinkingSummaries`](</docs/en/settings-reference#showthinkingsummaries>) to `true` in `~/.claude/settings.json`, then run **Developer: Reload Window** from the Command Palette. Thinking blocks you already have stay empty. In responses after the reload, click a block or press `Ctrl+O` to expand them all.
@@ -192,6 +192,10 @@ The chat panel shows LaTeX math in Claude’s responses as typeset formulas. Mat
 
 The panel tries to tell math apart from other uses of the same characters, so text such as `$HOME`, a price like `$5`, or `sed 's/\(foo\)/\1/'` isn’t typeset. Neither is text inside a code span or inside any code block other than a fenced `math` block. If a formula shows as written when you expected it typeset, see A formula shows as raw LaTeX. When you select and copy text that includes a typeset formula, you get the formula’s TeX source in `$…$` or `$$…$$` delimiters rather than the drawn symbols. **Copy response** and `/copy` give you the response as Claude wrote it, TeX source included.
 
+### Mermaid diagrams in responses
+
+To see `mermaid` code blocks in Claude’s responses as diagrams in the chat panel, turn on the new look, which is off by default. Diagrams require version 2.1.334 or later of the extension. If you see `This diagram couldn’t be drawn. Showing its source.`, ask Claude to fix or shorten the diagram, or to use another diagram type, such as a flowchart. In VS Code’s screen reader mode, a `mermaid` code block shows its source until you click **Show diagram**.
+
 ### Resume past conversations
 
 Click the **Session history** button at the top of the Claude Code panel to access your conversation history. You can search by keyword or browse by time. Click any conversation to resume it. If the conversation is already open in another tab of the current window, clicking it switches to that tab. When a notice says the session is still open somewhere else, see how to continue it in this window. If the conversation opens with no messages showing, see why a resumed conversation is blank at first. For more on resuming sessions, see [Manage sessions](</docs/en/sessions>).
@@ -200,12 +204,12 @@ Click the **Session history** button at the top of the Claude Code panel to acce
   * **Rename and archive** : hover over a session to reveal these actions. Rename to give it a descriptive title, or archive to move it to the **Archived sessions** group at the bottom of the list.
   * **Conversations missing with`claudeProcessWrapper` set**: update the extension to version 2.1.304 or later. The list then includes the conversations that were missing, along with sessions that `claude -p` or the [Agent SDK](</docs/en/agent-sdk/overview>) started in this workspace.
 
-By default, a session with no activity for 14 days moves to **Archived sessions** automatically, unless it is open, unread, or in a group. Automatic archiving requires Claude Code v2.1.265 or later. To change the period or turn it off, open the [Archive Inactive Sessions setting](<vscode://settings/claudeCode.archiveInactiveSessions>) and select a number of days or **Never**. To restore archived sessions:
+By default, a session with no activity for 14 days moves to **Archived sessions** automatically, unless it is open, unread, or in a group. Automatic archiving requires Claude Code v2.1.265 or later. To change the period or turn it off, open the [Archive Inactive Sessions setting](<vscode://settings/claudeCode.archiveInactiveSessions>) and select a number of days or **Never**. You can restore one archived session or all of them at once:
 
   * **One session** : expand **Archived sessions** and click **Unarchive session**.
   * **Every archived session at once** : hover over the **Archived sessions** header in the sessions list in the Activity Bar and click its unarchive icon. Requires Claude Code v2.1.277 or later.
 
-Before v2.1.257, the action was **Delete session** , which hid a session with no way to restore it. Sessions you deleted then appear under **Archived sessions** after you upgrade. When the conversation you resume ended in plan mode, Claude Code restores plan mode. Requires Claude Code v2.1.246 or later. Claude Code doesn’t restore it in these cases:
+Before v2.1.257, the action was **Delete session** , which hid a session with no way to restore it. Sessions you deleted then appear under **Archived sessions** after you upgrade. When the conversation you resume ended in plan mode, Claude Code restores plan mode. Requires Claude Code v2.1.246 or later. In the following cases, Claude Code restores plan mode only if you switched to plan mode in version 2.1.335 or later of the extension:
 
   * The extension [chooses the starting permission mode](</docs/en/permission-modes#switch-permission-modes>) from `claudeCode.initialPermissionMode` or a pick that carries over from an earlier conversation
   * You have `claudeCode.claudeProcessWrapper` configured
@@ -303,6 +307,28 @@ Setting| Applies to
 
 To scale all of VS Code along with the Claude panel, zoom the window with `Cmd+=` on Mac or `Ctrl+=` on Windows and Linux.
 
+### Turn the new look on or off
+
+To use the new look of Claude Code in VS Code, or to go back to the previous look, change the New Look setting and reload the window. Requires Claude Code v2.1.333 or later.
+
+1
+
+Open the setting on the User tab
+
+Open the [New Look setting](<vscode://settings/claudeCode.newLook>), or search VS Code settings for `claudeCode.newLook`. Select the **User** tab, because the extension ignores the **Workspace** tab’s value.
+
+2
+
+Turn the setting on or off
+
+Check the box for the new look, or uncheck it for the previous look. Before v2.1.335, select **On** (`true`) or **Off** (`false`) from the setting’s dropdown.
+
+3
+
+Reload the window
+
+Run **Developer: Reload Window** from the Command Palette in each open window. The chat panel and the sessions list then show the look you chose. If the new look doesn’t appear, update VS Code and the extension, then reload again.
+
 ### Continue conversations after a reload
 
 After you run **Developer: Reload Window** or restart VS Code, check where the conversation was open:
@@ -314,7 +340,7 @@ If a notice in place of the prompt box says the session is still open somewhere 
 
 #### Interrupted steps after a reload
 
-If the reload interrupted Claude mid-step, Claude continues that step when the conversation comes back, and a notice in the chat marks the continuation. Requires Claude Code v2.1.274 or later. If the step was interrupted more than an hour ago or the session is open elsewhere, the conversation comes back idle instead. When a notice in the chat includes `plan mode is now off, so Claude did not continue on its own`, the step was interrupted in plan mode. To keep planning, select **Plan** in the mode indicator before you send your next message.
+If the reload interrupted Claude mid-step, Claude continues that step when the conversation comes back, and a notice in the chat marks the continuation. Requires Claude Code v2.1.274 or later. If the step was interrupted more than an hour ago or the session is open elsewhere, the conversation comes back idle instead. If a notice in the chat says plan mode is now off, Claude didn’t continue the interrupted step. To keep planning, select **Plan** in the mode indicator before you send your next message.
 
 #### Turn off continuation after a reload
 
@@ -385,10 +411,7 @@ Once the install finishes, a form asks for any of the plugin’s [configuration 
 
 ### Uninstall plugins
 
-Each installed row names the [scope](</docs/en/plugins/install#choose-an-install-scope>) it’s installed at. To uninstall that installation, click the row’s trash icon. A dimmed trash icon marks a row you can’t uninstall from this workspace, such as a plugin your organization manages or one installed for another project. The extension asks first in two cases:
-
-  * **A plugin your project’s shared`.claude/settings.json` turns on**: choose **Disable for me** , which keeps the plugin installed for your collaborators, or **Uninstall for everyone** , which removes the project’s installation with [`--keep-data`](</docs/en/plugins/cli-reference#what-an-uninstall-deletes-and-keeps>), so the plugin’s saved data directory stays. If you already turned the plugin off for yourself, the trash icon removes your own installation without the question.
-  * **Otherwise, the last installation of a plugin with saved data** : choose whether to keep or delete the data; **Keep** is the default
+Each installed row names the [scope](</docs/en/plugins/install#choose-an-install-scope>) it’s installed at. To uninstall that installation, click the row’s trash icon. A dimmed trash icon marks a row you can’t uninstall from this workspace, such as a plugin your organization manages or one installed for another project. If you select **Uninstall for everyone** for a plugin your project turns on, the plugin’s [data directory](</docs/en/plugins/cli-reference#what-an-uninstall-deletes-and-keeps>) stays on disk.
 
 ### Share a plugin install link
 
@@ -525,11 +548,11 @@ These are VS Code commands for controlling the extension. Not all built-in Claud
 
 Command| Shortcut| Description
 ---|---|---
-Focus Input| `Cmd+Esc` (Mac) / `Ctrl+Esc` (Windows/Linux)| Toggle focus between editor and Claude
+Focus Input| `Cmd+Esc` (Mac) / `Alt+Y` (Windows) / `Ctrl+Esc` (Linux)| Toggle focus between editor and Claude. On Windows, check the version requirement
 Focus Last Message| -| Move keyboard focus to the newest message in the conversation, or to a waiting permission prompt, so you can read from there with the keyboard or a screen reader. Not available in terminal mode. Requires Claude Code v2.1.268 or later
 Open in Side Bar| -| Open Claude in the sidebar. To prefill a new conversation on Claude Code v2.1.330 or later, bind a key to `claude-vscode.sidebar.open` with `"args": { "prompt": "Review this file" }`
 Open in Terminal| -| Open Claude in terminal mode
-Open in New Tab| `Cmd+Shift+Esc` (Mac) / `Ctrl+Shift+Esc` (Windows/Linux)| Open a new conversation as an editor tab
+Open in New Tab| `Cmd+Shift+Esc` (Mac) / `Shift+Alt+Y` (Windows) / `Ctrl+Shift+Esc` (Linux)| Open a new conversation as an editor tab. On Windows, check the version requirement
 Open in New Window| -| Open a new conversation in a separate window
 New Session| `Cmd+N` (Mac) / `Ctrl+N` (Windows/Linux)| Start a new conversation. Requires Claude to be focused and `enableNewConversationShortcut` set to `true`
 Reopen Closed Session| `Cmd+Shift+T` (Mac) / `Ctrl+Shift+T` (Windows/Linux)| Reopen the most recently closed Claude session tab. Falls through to VS Code’s normal reopen-closed-editor when the last closed tab wasn’t a Claude session. Disable with `enableReopenClosedSessionShortcut`
@@ -545,6 +568,10 @@ Mark Session as Unread| -| Mark the session in the active Claude tab as unread i
 `claude-vscode.toggleDictation`| `Cmd+D` (Mac) / `Ctrl+D` (Windows/Linux)| Start or stop [voice dictation](</docs/en/voice-dictation>). The shortcut requires Claude to be focused. This command isn’t in the Command Palette
 Show Logs| -| View extension debug logs
 Logout| -| Sign out of your Anthropic account
+
+### Toggle focus and open tabs on Windows
+
+To toggle focus with `Alt+Y` or open a new tab with `Shift+Alt+Y`, you need Claude Code v2.1.335 or later. If the Extensions view shows an earlier extension version, update the extension there. When VS Code on Windows connects to WSL, an SSH host, or a dev container, use the same two shortcuts.
 
 ### Launch a VS Code tab from other tools
 
@@ -602,6 +629,7 @@ Setting| Default| Description
 `initialPermissionMode`| -| Controls approval prompts for new conversations: `default`, `plan`, `acceptEdits`, or `bypassPermissions`. `manual` is an alias for `default` and selects the mode labeled **Manual** in the mode indicator. When you leave it unset, the extension chooses the starting permission mode as described in [Switch permission modes](</docs/en/permission-modes#switch-permission-modes>).
 `preferredLocation`| `panel`| Where Claude opens: `sidebar` (right) or `panel` (new tab)
 `lockEditorGroups`| `true`| Lock the editor groups Claude starts for its tabs, so files you open while a Claude tab is focused go to another group. Requires Claude Code v2.1.274 or later
+`openSessionsInActiveGroup`| `false`| When no editor group has Claude tabs, use the active group for tabs you open from the sessions list. Requires Claude Code v2.1.335 or later
 `autosave`| `true`| Auto-save files before the Read, Edit, and Write tools run
 `attachOpenFile`| `true`| Add the file that is open in the editor to your messages and show it in the prompt box. When off, the file is added only along with text you select. Requires Claude Code v2.1.271 or later
 `attachSelection`| `true`| Add the text you select in the editor to your messages and show it in the prompt box. When off, you can still add a selection as an @-mention. Requires Claude Code v2.1.300 or later
@@ -620,6 +648,7 @@ Setting| Default| Description
 `continueAfterReload`| `true`| After a window reload, Claude continues the step that was interrupted in the restored session. Requires Claude Code v2.1.274 or later
 `hideOnboarding`| `false`| Hide the onboarding checklist (graduation cap icon)
 `focusView`| `false`| Hide tool calls, tool results, and thinking behind expandable rows, leaving your prompts and Claude’s responses. Claude’s latest to-do list stays visible; this requires Claude Code v2.1.225 or later. You can also toggle Focus view from the command menu. Requires Claude Code v2.1.221 or later
+`newLook`| `false`| Use the new look of Claude Code in VS Code. Requires a window reload and Claude Code v2.1.333 or later
 `respectGitIgnore`| `true`| Exclude .gitignore patterns from file searches and from selection context
 `usePythonEnvironment`| `true`| Activate the workspace’s Python environment when running Claude. Requires the Python extension.
 `environmentVariables`| `[]`| Set environment variables for the Claude process. Use Claude Code settings instead for shared config. A [`CLAUDE_CONFIG_DIR`](</docs/en/env-vars>) entry applies only when its value is an absolute path; the extension doesn’t expand `~` and ignores a relative value.
@@ -647,7 +676,7 @@ Follow the setup guide for your provider:
   * [Claude Code on Google Cloud’s Agent Platform](</docs/en/google-vertex-ai>)
   * [Claude Code on Microsoft Foundry](</docs/en/microsoft-foundry>)
 
-These guides cover configuring your provider in `~/.claude/settings.json`, which ensures your settings are shared between the VS Code extension and the CLI.
+Set provider variables such as `CLAUDE_CODE_USE_FOUNDRY` in the [`env`](</docs/en/settings-reference#env>) block of `~/.claude/settings.json` so the VS Code extension and the CLI share them.
 
 On a third-party provider, the extension doesn’t offer features that require a claude.ai account, such as plan usage bars, [voice dictation](</docs/en/voice-dictation>), and the Web tab for cloud sessions. For what the Account & usage dialog shows on these sign-ins, see Check account and usage. A claude.ai sign-in left over from an earlier `/login` stays unused: the extension doesn’t send it with any request.
 
@@ -672,7 +701,7 @@ The extension’s chat panel works with screen readers. You don’t need to turn
   * **Queued messages** : when you send a message while Claude is working, the extension announces “Message queued.” for that message.
   * **Errors and model prompts** : the extension announces errors in the conversation, and announces when the [usage-credits consent prompt](</docs/en/model-config#fable-and-usage-credits>) or the [flagged-request prompt](</docs/en/model-config#ask-before-switching>) appears.
 
-While Claude works, your screen reader reads a text label in place of the progress spinner’s animation. When you reopen a session or switch to another one, the extension announces nothing: restored history, pending permission prompts, and in-progress status stay silent until something new happens.
+While Claude works, your screen reader reads a text label in place of the progress spinner’s animation.
 
 ### Use the chat panel from the keyboard
 
@@ -683,7 +712,7 @@ Each turn in the transcript starts with a visually hidden heading labeled with t
   * **Tool steps** : “Claude” plus the tool name, such as “Claude, Bash”
   * **Thinking blocks** : “Claude, thinking”
 
-Because the extension exposes the transcript as a labeled region, you can also move focus to the transcript itself with `Tab` and read it at your own pace. To move focus to the newest message or a waiting permission prompt instead, run **Claude Code: Focus Last Message** from the Command Palette. When a permission prompt option saves a permission rule or directory access, its label names where the approval is saved, such as “all projects” or “this session”. To change the destination:
+Because the extension exposes the transcript as a labeled region, you can also move focus to the transcript itself with `Tab` and read it at your own pace. To move focus to the newest message or a waiting permission prompt instead, run **Claude Code: Focus Last Message** from the Command Palette. When a permission prompt option saves a permission rule or directory access, its label names where the approval is saved, such as “all projects” or “this session”. You can change the destination with the keyboard or a click:
 
   * With that option focused, press the `Left` or `Right` arrow key. The extension announces each destination as you move to it. The arrow keys require Claude Code v2.1.268 or later.
   * Click the destination in the label.
@@ -782,7 +811,7 @@ The Quick Pick confirmation is separate from `PreToolUse` hooks. An allowlist en
 
 ## Fix common issues
 
-Sign-in, network, and launch errors have their own entries on the install troubleshooting and error reference pages. Find what you see in the table, then follow the link.
+Sign-in, network, and launch errors have their own entries on the install troubleshooting and error reference pages. The following table links messages and symptoms to their entries:
 
 What you see| Where to go
 ---|---
@@ -843,7 +872,7 @@ To stop `Ctrl+J` from adding a new line in the prompt box, [unbind the key](</do
       ]
     }
 
-The file goes in your Claude Code configuration directory, which is `~/.claude` unless you moved it with `CLAUDE_CONFIG_DIR`. Look in that directory and take the step that matches what you find:
+The file goes in your Claude Code configuration directory, which is `~/.claude` unless you moved it with `CLAUDE_CONFIG_DIR`. Create the file there, or update the file you already have:
 
   * **No`keybindings.json` yet**: create it with exactly the content of the example
   * **A`keybindings.json` with no `Chat` block**: add the example’s `Chat` block to the top-level `bindings` array, at any position
@@ -913,7 +942,7 @@ This example names a certificate file at the Linux or macOS path `/etc/ssl/certs
       }
     }
 
-Save `settings.json`, then start a recording or click **Reconnect** again. If the error comes back, open the output channel with **Claude Code: Show Logs** and search it for `use the CA certificates file`. Such a warning gives the reason the extension can’t use your file and says where it read the path. Then find each place you set `NODE_EXTRA_CA_CERTS` in this table and do what its row says:
+Save `settings.json`, then start a recording or click **Reconnect** again. If the error comes back, open the output channel with **Claude Code: Show Logs** and search it for `use the CA certificates file`. Such a warning gives the reason the extension can’t use your file and says where it read the path. This table shows what to do for the places where you set `NODE_EXTRA_CA_CERTS`:
 
 Where you set it| What to do
 ---|---

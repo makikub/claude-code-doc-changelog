@@ -151,7 +151,7 @@ Runs after the Claude Code child has exited and before the runner tears the work
   * **At`--capacity` above one**: the runner deletes per-session worktrees right after the hook returns
   * **At`--capacity 1`**: the reused [canonical clone](</docs/en/self-hosted-environments-deploy#reuse-a-pre-warmed-checkout>) is hard-reset when the next session starts
 
-Typical uses are pushing a snapshot branch of uncommitted changes, archiving logs, or emitting a session-ended event to your own systems. The hook fires on every session end where a child process was spawned, whatever the cause; the `CLAUDE_RUNNER_EXIT_REASON` values below enumerate the cases. It can’t fire when the runner terminates abruptly, such as a VM preemption or a power loss; if you need guarantees against abrupt termination, snapshot periodically from inside the session with a Claude Code `PostToolUse` hook instead. The runner sets:
+Typical uses are pushing a snapshot branch of uncommitted changes, archiving logs, or emitting a session-ended event to your own systems. The hook fires when a session that spawned a child process ends; the `CLAUDE_RUNNER_EXIT_REASON` values below enumerate the cases. It can’t fire when the runner terminates abruptly, such as a VM preemption or a power loss. If you need guarantees against abrupt termination, snapshot periodically from inside the session with a Claude Code `PostToolUse` hook instead. Your hook can read these variables, which the runner sets:
 
 Variable| Description
 ---|---
@@ -169,7 +169,7 @@ Variable| Description
 
   * `completed`: the session ended cleanly. The Claude Code process exited normally, or exited by itself after the session was archived or deleted.
   * `failed`: the Claude Code process crashed, or setup failed after it started.
-  * `interrupted`: the runner stopped the session, in one of these cases:
+  * `interrupted`: the session was stopped or taken off this runner, for example:
     * The runner released the session to free the slot.
     * The session timed out at startup.
     * The server moved the session off this runner.
@@ -178,7 +178,7 @@ Variable| Description
     * The session outlasted its [`--kill-session-after-min`](</docs/en/self-hosted-environments-reference#runner-cli-flags>) limit.
   * `abandoned`: reserved for a session another runner claimed. The hook doesn’t currently fire in that case.
 
-If you compare hook receipts with the [session lifecycle counters](</docs/en/self-hosted-environments-reference#session-lifecycle-counter-semantics>), expect some `interrupted` receipts to count as `completed` there. The counters count a release, a startup timeout, a server move, and an archive or delete that the runner’s poll noticed first as `completed`, because the runner handed the slot back cleanly. The hook’s exit status never affects the session outcome; a failure is logged and ignored. The runner waits up to `--post-session-hook-timeout-sec`, 60 seconds by default, on every session end including runner shutdown. This example saves uncommitted work to a rescue branch:
+Some sessions that the hook reports as `interrupted` count as `completed` in the [session lifecycle counters](</docs/en/self-hosted-environments-reference#session-lifecycle-counter-semantics>). The counters count a release, a startup timeout, a server move, and an archive or delete that the runner’s poll noticed first as `completed`. The hook’s exit status never affects the session outcome; a failure is logged and ignored. The runner waits up to `--post-session-hook-timeout-sec`, 60 seconds by default, on every session end including runner shutdown. This example saves uncommitted work to a rescue branch:
 
     #!/usr/bin/env bash
     set -u
@@ -302,7 +302,7 @@ If re-opened sessions stay **Queued** or show **Failed** , or your hook times ou
   4. If your platform still has the workload from the first request, because nothing removed it when its runner exited, the hook creates no new workload and no runner starts
   5. Each later spawn request for the session ends the same way
 
-Open your own hook and read what it does when the workload already exists, for example when your platform rejects the duplicate name. Find that behavior in the first column to see what the re-opened session shows in the **Activity** tab:
+Open your own hook and read what it does when the workload already exists, for example when your platform rejects the duplicate name. The following table lists hook responses and what the re-opened session shows in the **Activity** tab:
 
 When the workload exists, your hook| **Queued** changes to **Failed**|  Spawn error
 ---|---|---
@@ -516,7 +516,7 @@ To make [MCP servers](</docs/en/mcp>) available in every session, add them at im
 
 The runner snapshots the host’s config once at startup. The snapshot captures the `mcpServers` key from the host’s `.claude.json`, which lives next to rather than inside `~/.claude/`, and the runner seeds only that key into each session’s isolated config; account state and project history are dropped. To confirm the servers reached sessions, start a session on the environment and ask Claude to list its MCP tools; the runner also logs a startup warning for any captured entry whose `type` it doesn’t recognize and drops the entry, so you can see why that server is missing from sessions. When `SELF_HOSTED_RUNNER_HOST_CONFIG_DIR` is set, the runner reads `.claude.json` from that directory instead, so pointing the variable at an empty directory disables MCP seeding too. Claude Code also loads MCP servers from other sources:
 
-  * The enterprise-scope [managed MCP file](</docs/en/managed-mcp>) at its standard system path: `/etc/claude-code/managed-mcp.json` on Linux runner hosts, `/Library/Application Support/ClaudeCode/managed-mcp.json` on macOS hosts. Use it for locked-down fleets where only administrator-listed servers may load. See [exclusive control with managed-mcp.json](</docs/en/managed-mcp#exclusive-control-with-managed-mcp-json>) for the precedence rules. When this file is on the runner host, Claude Code skips the MCP servers Anthropic’s control plane delivers to a session, including claude.ai connectors, and names them in a warning on the session child’s stderr, which the runner records at the `debug` log level. Before v2.1.229, those sessions exited at startup with `You cannot dynamically configure MCP servers when an enterprise MCP config is present`.
+  * The enterprise-scope [managed MCP file](</docs/en/managed-mcp>) at its standard system path: `/etc/claude-code/managed-mcp.json` on Linux runner hosts, `/Library/Application Support/ClaudeCode/managed-mcp.json` on macOS hosts. See [exclusive control with managed-mcp.json](</docs/en/managed-mcp#exclusive-control-with-managed-mcp-json>) for the precedence rules. When this file is on the runner host, Claude Code skips the MCP servers Anthropic’s control plane delivers, including claude.ai connectors, apart from [a few exceptions](</docs/en/managed-mcp#exclusive-control-with-managed-mcp-json>). To see which it skipped, look for a warning on the session child’s stderr, which the runner records at the `debug` log level. Before v2.1.229, those sessions exited at startup with `You cannot dynamically configure MCP servers when an enterprise MCP config is present`.
   * The [`managedMcpServers`](</docs/en/settings-reference#managedmcpservers>) key in [managed settings](</docs/en/managed-settings>) on the runner host: provides HTTP and SSE servers without taking exclusive control, so servers from the other sources still load. Requires Claude Code v2.1.259 or later.
   * `<repo>/.mcp.json`: project scope. Outside a [project](</docs/en/claude-projects#what-threads-pick-up-from-your-repositories>) thread, commit the file to the repository, and its servers are auto-approved in cloud sessions. In a session with several repositories, at most one repository’s file loads. With [`--trust-workspace false`](</docs/en/self-hosted-environments-reference#runner-cli-flags>), sessions skip the file’s servers unless settings the repository doesn’t commit approve them, such as [`enabledMcpjsonServers`](</docs/en/settings-reference#enabledmcpjsonservers>) in the host’s `~/.claude/settings.json`. Requires Claude Code v2.1.319 or later.
   * A [`--mcp-config`](</docs/en/cli-reference#cli-flags>) file from your wrapper script: append the flag after `"$@"`, as in `exec "$CLAUDE_RUNNER_CLAUDE_BIN" "$@" --mcp-config /etc/claude/mcp.json`. To keep that file’s servers running when the session’s delivered servers are updated mid-session, have your wrapper pass the full environment to the child, as `exec` does. Before v2.1.299, the stdio, HTTP, and SSE servers in that file shut down at the first such update that didn’t name them.
@@ -555,6 +555,8 @@ Anthropic’s control plane attaches its own MCP server, named Claude Code Remot
     }
 
 A rule that names the whole server covers tools the server gains later too. To turn off one tool and keep the rest, append two more underscores and the tool name to each rule, as in `mcp__Claude_Code_Remote__add_repo`. To block the server from connecting at all rather than removing its tools, add the three names without the `mcp__` prefix as `serverName` entries under [`deniedMcpServers`](</docs/en/managed-mcp#policy-based-control-with-allowlists-and-denylists>) instead. Put the rules in [server-managed settings](</docs/en/server-managed-settings>) to reach sessions with no change to the runner, or in `~/.claude/settings.json` on the runner. On a runner that sends model requests to Bedrock or Agent Platform, use that file, because server-managed settings don’t reach those sessions. Permissions and tool approval explains how settings on the runner reach sessions. To confirm the rules took effect, start a session on the environment and ask Claude to list its MCP tools. Claude Code removes a denied tool from Claude’s context, so the denied tools are absent from its answer.
+
+If you block the `claude-code-remote` server with a `managed-mcp.json` file, the `disableSideloadFlags` setting, or an `allowedMcpServers` list, new sessions still load its repository tools. These can include `add_repo`, `check_repo_access`, `list_repos`, and `register_repo_root`. To remove them, add the deny rules in this section. Requires Claude Code v2.1.301 or later.
 
 ## Prompt sessions to push their work
 
@@ -679,7 +681,7 @@ Hooks run outside the [Bash sandbox](</docs/en/sandboxing>), so the current scri
 
 ## Permissions and tool approval
 
-A self-hosted session has no terminal attached, so an unanswered permission prompt stalls the turn until the user responds in the UI. Anthropic’s control plane sends each session’s tool list and permission rules with the work payload; the default configuration pre-approves routine tool calls, including `Bash`, and cloud sessions [pre-approve file edits regardless of mode](</docs/en/permission-modes#switch-permission-modes>). A call that nothing pre-approves prompts through the session UI.
+A self-hosted session has no terminal attached, so an unanswered permission prompt stalls the turn until the user responds in the UI. Anthropic’s control plane sends each session’s tool list and permission rules with the work payload. The default configuration pre-approves routine tool calls, including `Bash`. In Accept edits mode, Claude can also [make most file edits](</docs/en/permission-modes#switch-permission-modes>) in most cloud sessions without asking. A call that nothing pre-approves prompts through the session UI.
 
 ### Pin a permission mode from your wrapper
 
@@ -743,7 +745,12 @@ Each repository’s `CLAUDE.md` loads wherever the session starts. Outside a pro
 
 ### Repository-committed permission rules
 
-Don’t put a bare `"Edit"`, `"Write"`, or `"NotebookEdit"` entry in a repository-committed `permissions.allow`. A bare file-tool rule matches the tool regardless of path, granting writes anywhere on the host rather than only the workspace, so the runner’s write-scope confine guard flags the session; with [`--confine-repo-settings enforce`](</docs/en/self-hosted-environments-reference#runner-cli-flags>) it refuses to spawn the session instead of logging and continuing. See the [hardening section](</docs/en/self-hosted-environments-deploy#harden-your-deployment>). A repository needs no file-tool rule at all: cloud sessions [pre-approve file edits regardless of mode](</docs/en/permission-modes#switch-permission-modes>). If you do commit a rule, scope it to the workspace, such as `"Edit(/**)"`; a single leading slash is relative to the project root, which is the session’s workspace. Bare file-tool rules are fine in the operator’s host-level `settings.json`, since that file isn’t repository-committed. A `defaultMode` of `auto` is only honored from the image-wide or user-level settings file, so a checked-out repository can’t grant itself auto mode. For which modes cloud sessions accept and the full rule syntax, see [permission modes](</docs/en/permission-modes>).
+Don’t put a bare `"Edit"`, `"Write"`, or `"NotebookEdit"` entry in a repository-committed `permissions.allow`. A bare file-tool rule matches the tool regardless of path, granting writes anywhere on the host rather than only the workspace, so the runner’s write-scope confine guard flags the session; with [`--confine-repo-settings enforce`](</docs/en/self-hosted-environments-reference#runner-cli-flags>) it refuses to spawn the session instead of logging and continuing. See the [hardening section](</docs/en/self-hosted-environments-deploy#harden-your-deployment>). How you write a file-tool rule depends on which settings file holds it:
+
+  * **Repository-committed settings** : scope the rule to the workspace, such as `"Edit(/**)"`. A single leading slash is relative to the project root.
+  * **`settings.json` on the runner host**: you can use a bare file-tool rule.
+
+A `defaultMode` of `auto` is only honored from the image-wide or user-level settings file, so a checked-out repository can’t grant itself auto mode. For which modes cloud sessions accept and the full rule syntax, see [permission modes](</docs/en/permission-modes>).
 
 ## What’s next
 

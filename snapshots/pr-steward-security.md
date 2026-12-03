@@ -16,7 +16,7 @@ Token| The app’s token is kept outside the session’s sandbox. By default, th
 
 ### PR Steward’s session environment
 
-Check where a PR Steward session runs, how it handles permission prompts, and which comments and instruction files it reads:
+The following table shows where a PR Steward session runs, how it handles permission prompts, and which comments and instruction files it reads:
 
 Topic| How a session works
 ---|---

@@ -1,4 +1,4 @@
-An [LLM gateway](</docs/en/llm-gateway>) is a proxy your organization runs between Claude Code and the model provider. When your organization uses one, Claude Code authenticates to the gateway with a credential your organization issues instead of your personal claude.ai login. This page is for developers running Claude Code through a gateway their organization operates. It covers two paths: checking whether your administrator already configured it for you, and configuring it yourself when they haven’t.
+An [LLM gateway](</docs/en/llm-gateway>) is a proxy your organization runs between Claude Code and the model provider. While a [gateway credential](</docs/en/llm-gateway#subscriptions-and-gateways>) from your organization is active, Claude Code uses it instead of your personal claude.ai login. This page is for developers running Claude Code through a gateway their organization operates. It covers two paths: checking whether your administrator already configured it for you, and configuring it yourself when they haven’t.
 
   * To deploy a gateway for your organization, see [Roll out an LLM gateway](</docs/en/llm-gateway-rollout>)
   * For what Claude Code sends to a gateway, see the [gateway compatibility guide](</docs/en/llm-gateway-protocol>)
@@ -132,11 +132,11 @@ Your requests use a gateway credential variable rather than a saved claude.ai lo
 
 ## Configure each surface
 
-The CLI reads the environment variables and settings files above. The other surfaces are the VS Code extension, the desktop app, GitHub Actions, the Agent SDK, and the cloud surfaces such as Claude Tag and the web. The sections below cover whether those settings reach each one.
+The CLI reads the variables you set in your shell or in a settings file. The other surfaces are the VS Code extension, the desktop app, GitHub Actions, the Agent SDK, and the cloud surfaces such as Claude Tag and the web.
 
 ### VS Code extension
 
-Set the gateway variables for the [VS Code extension](</docs/en/vs-code>) in `claudeCode.environmentVariables`, in VS Code’s own user settings opened with the **Preferences: Open User Settings (JSON)** command. The extension checks credentials from this setting before launching, so it’s the reliable place for the gateway credential; values in `~/.claude/settings.json` reach the spawned process but not the extension’s own login check.
+To set the gateway variables for the [VS Code extension](</docs/en/vs-code>), run the **Preferences: Open User Settings (JSON)** command and add them to the `claudeCode.environmentVariables` setting:
 
     {
       "claudeCode.environmentVariables": [

@@ -204,7 +204,7 @@ Set [`isolatePeerMachines`](</docs/en/settings-reference#isolatepeermachines>) t
       "isolatePeerMachines": true
     }
 
-With this set, Claude Code asks for your approval before Claude’s message to a session beyond this machine leaves, even in `bypassPermissions` mode, which skips ordinary permission prompts. A `true` from any settings scope applies, so a checked-in project file can turn the requirement on but not off. Claude Code doesn’t prompt for messages between sessions on the same machine.
+With this set, Claude Code asks for your approval before Claude’s message to a session beyond this machine leaves, even in `bypassPermissions` mode, which skips ordinary permission prompts. A `true` from any settings scope applies, so a checked-in project file can turn the requirement on but not off.
 
 ### Turn off cross-session messaging
 

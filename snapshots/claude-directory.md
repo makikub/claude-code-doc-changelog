@@ -19,7 +19,7 @@ Installed plugins| `~/.claude/plugins`| Cloned marketplaces, installed plugin ve
 
 ## Choose the right file
 
-Different kinds of customization live in different files. Use this table to find where a change belongs.
+Different kinds of customization live in different files. The following table shows where common changes belong:
 
 You want to| Edit| Scope| Reference
 ---|---|---|---
@@ -143,7 +143,7 @@ When [managed settings](</docs/en/managed-settings>) provide `cleanupPeriodDays`
 
 ### Session scratchpad directory
 
-The scratchpad is a per-session directory that Claude Code gives Claude for temporary files: intermediate results, helper scripts, and drafts that don’t belong in your project. When Claude says it saved something “to the scratchpad”, the file is there. Claude uses it instead of `/tmp`, and can create, edit, and read files in it without a permission prompt. The scratchpad lives under Claude Code’s temp directory rather than `~/.claude`. Find the current session’s path for your platform:
+The scratchpad is a per-session directory that Claude Code gives Claude for temporary files: intermediate results, helper scripts, and drafts that don’t belong in your project. When Claude says it saved something “to the scratchpad”, the file is there. Claude uses it instead of `/tmp`, and can create, edit, and read files in it without a permission prompt. The scratchpad lives under Claude Code’s temp directory rather than `~/.claude`. These are the paths on each platform:
 
   * **macOS** : `/private/tmp/claude-<uid>/<project>/<session-id>/scratchpad/`
   * **Linux** : `/tmp/claude-<uid>/<project>/<session-id>/scratchpad/`, or the same shape under `$TMPDIR` when your system sets one
@@ -178,7 +178,7 @@ Depending on which features you use, `~/.claude/` also holds files that the tabl
 
 ### Plaintext storage
 
-Transcripts and history are not encrypted at rest. OS file permissions are the only protection. If a tool reads a `.env` file or a command prints a credential, that value is written to `projects/<project>/<session>.jsonl`. To reduce exposure:
+Transcripts and history are not encrypted at rest. OS file permissions are the only protection. If a tool reads a `.env` file or a command prints a credential, that value is written to `projects/<project>/<session>.jsonl`. You can reduce exposure in the following ways:
 
   * Lower `cleanupPeriodDays` to shorten how long Claude Code keeps transcripts
   * Set [`desktopSessionCleanupPeriodDays`](</docs/en/settings-reference#desktopsessioncleanupperioddays>) to give Claude Desktop and Cowork transcripts an age limit too

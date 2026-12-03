@@ -98,7 +98,7 @@ After you save your settings, run `claude auto-mode config` to confirm the rules
   * **Protected IaC scopes** : the infrastructure resources whose apply or destroy should always require you to name the change
   * **Additional context** : regulated-industry constraints, multi-tenant infrastructure, or compliance requirements that affect what the classifier should treat as risky
 
-A useful starting template: fill in the bracketed fields and remove any lines that don’t apply.
+To use the following template, fill in the placeholders and remove any lines that don’t apply.
 
     {
       "autoMode": {
@@ -115,7 +115,7 @@ A useful starting template: fill in the bracketed fields and remove any lines th
       }
     }
 
-A reasonable rollout: start with the defaults and add your source control org and key internal services, which resolves the most common false positives like pushing to your own repos. Add trusted domains and cloud buckets next. Fill the rest as blocks come up.
+Start with the defaults and add your source control org and key internal services. Add trusted domains and cloud buckets next. Fill the rest as blocks come up.
 
 ## Generate environment entries with `/auto-mode-setup`
 
@@ -328,7 +328,7 @@ Notices read like `bash blocked by auto mode · /permissions · Auto mode: [Data
   * **Hook** : to capture the exact input of denials programmatically, add a [`PermissionDenied` hook](</docs/en/hooks#permissiondenied>), which receives it as `tool_input`. If your hook reads `reason`, expect no `Auto mode:` prefix, and text such as `Blocked by classifier` instead of `No reason provided`.
   * **Conversation** : find the tool call. If the call appears shortened or folded into a summary line, press `Ctrl+O` to open the [transcript viewer](</docs/en/interactive-mode#transcript-viewer>).
 
-The text beneath the call tells you whether there is anything to fix. A dim `Not run · auto mode's check had no usable answer` row, or text that reports a problem with the classifier itself, such as `Auto mode could not evaluate this action`, means Claude Code blocked the call without a verdict from the classifier. For a `Not run` row, press `Ctrl+O` to read the full message, then see [Auto mode cannot determine the safety of an action](</docs/en/errors#auto-mode-cannot-determine-the-safety-of-an-action>) or [The server returned no safety verdict](</docs/en/errors#the-server-returned-no-safety-verdict>) for what to do. Otherwise, a `Blocked by auto mode` line means the classifier judged the call unsafe. To let the call through, take the step that matches what Claude was trying to reach or do:
+The text beneath the call tells you whether there is anything to fix. A dim `Not run · auto mode's check had no usable answer` row, or text that reports a problem with the classifier itself, such as `Auto mode could not evaluate this action`, means Claude Code blocked the call without a verdict from the classifier. For a `Not run` row, press `Ctrl+O` to read the full message, then see [Auto mode cannot determine the safety of an action](</docs/en/errors#auto-mode-cannot-determine-the-safety-of-an-action>) or [The server returned no safety verdict](</docs/en/errors#the-server-returned-no-safety-verdict>) for what to do. Otherwise, a `Blocked by auto mode` line means the classifier judged the call unsafe. To let the call through, try an environment entry, an `allow` rule, or a retry:
 
   * A destination Claude needs throughout the task, such as a package registry, an internal domain, or a repository host: add it to `autoMode.environment`.
   * A command you want allowed from now on: add an `allow` rule.

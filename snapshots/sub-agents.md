@@ -59,10 +59,10 @@ statusline-setup| Sonnet| When you run `/statusline` to configure your status li
 claude-code-guide| Haiku| When you ask questions about Claude Code features
 web-fetch| Haiku, or the model of the conversation that starts it [when it can’t use Haiku](</docs/en/tools-reference#which-model-the-web-fetch-subagent-runs-on>)| When Claude reads a web page in a [session that uses this subagent](</docs/en/tools-reference#web-fetch-subagent>)
 
-Built-in subagents are registered by default in interactive sessions. To restrict them:
+Built-in subagents are registered by default in interactive sessions. You can restrict them with a deny rule or an environment variable:
 
-  * To block a specific built-in type, add it to `permissions.deny` as shown in Disable specific subagents.
-  * To prevent Claude from delegating to any subagent, deny the `Agent` tool itself with [`permissions.deny`](</docs/en/permissions#tool-specific-permission-rules>).
+  * To stop Claude from starting a specific built-in subagent with the [Agent tool](</docs/en/tools-reference#agent-tool-behavior>), add a deny rule as shown in Disable specific subagents.
+  * To stop Claude from starting any subagent with the Agent tool, add the tool name `Agent` to the [`permissions.deny`](</docs/en/permissions#tool-specific-permission-rules>) array.
   * To remove only the built-in `Explore` and `Plan` subagents, set [`CLAUDE_CODE_DISABLE_EXPLORE_PLAN_AGENTS=1`](</docs/en/env-vars>). Claude reads and explores files directly instead of delegating to them. Requires Claude Code v2.1.198 or later.
   * In [non-interactive mode](</docs/en/headless>) and the [Agent SDK](</docs/en/agent-sdk/overview>), set [`CLAUDE_AGENT_SDK_DISABLE_BUILTIN_AGENTS=1`](</docs/en/env-vars>) to remove all built-in types and supply only your own.
 
@@ -204,7 +204,7 @@ Claude Code watches `~/.claude/agents/` and `.claude/agents/`. When you add or e
     You are a code reviewer. When invoked, analyze the code and provide
     specific, actionable feedback on quality, security, and best practices.
 
-The frontmatter defines the subagent’s metadata and configuration. The body becomes the system prompt that guides the subagent’s behavior. Subagents receive this system prompt plus basic environment details like the working directory, not the Claude Code system prompt. In [non-interactive mode](</docs/en/headless>), pass [`--append-subagent-system-prompt`](</docs/en/cli-reference#cli-flags>) to append your text to the end of every subagent’s system prompt, nested subagents included, apart from a forked subagent, which reuses the conversation’s own prompt. Requires Claude Code v2.1.205 or later. If your text is too long to pass on the command line, save it to a file and pass the path with `--append-subagent-system-prompt-file` instead. The file flag requires Claude Code v2.1.261 or later. A subagent starts in the main conversation’s current working directory. Within a subagent, `cd` commands don’t persist between Bash or PowerShell tool calls and don’t affect the main conversation’s working directory. To give the subagent an isolated copy of the repository instead, set `isolation: worktree`. A subagent with `isolation: worktree` runs its Bash and PowerShell commands inside its worktree. A command whose working directory resolves to your main checkout instead, for example because the worktree directory was removed while the subagent was running, fails with an error. This working-directory check covers the whole repository containing the directory you launched Claude Code from. When your session runs in a linked [worktree](</docs/en/worktrees>) of its own, the check also covers the main checkout that worktree is linked from. For Bash commands, Claude Code also checks the command itself in two ways:
+The frontmatter defines the subagent’s metadata and configuration. The body becomes the system prompt that guides the subagent’s behavior. Subagents receive this system prompt plus basic environment details like the working directory, not the Claude Code system prompt. In [non-interactive mode](</docs/en/headless>), pass [`--append-subagent-system-prompt`](</docs/en/cli-reference#cli-flags>) to append your text to the end of every subagent’s system prompt, nested subagents included, apart from a forked subagent, which reuses the conversation’s own prompt. Requires Claude Code v2.1.205 or later. If your text is too long to pass on the command line, save it to a file and pass the path with `--append-subagent-system-prompt-file` instead. The file flag requires Claude Code v2.1.261 or later. A subagent starts in the main conversation’s current working directory. Within a subagent, `cd` commands don’t persist between Bash or PowerShell tool calls and don’t affect the main conversation’s working directory. To give the subagent an isolated copy of the repository instead, set `isolation: worktree`. A subagent with `isolation: worktree` runs its Bash and PowerShell commands inside its worktree. A command whose working directory resolves to your main checkout instead, for example because the worktree directory was removed while the subagent was running, fails with an error. This working-directory check covers the whole repository containing the directory you launched Claude Code from. When your session runs in a linked [worktree](</docs/en/worktrees>) of its own, the check also covers the main checkout that worktree is linked from. For Bash commands, Claude Code also checks the command itself:
 
   * It blocks a command that redirects git into the main checkout.
   * It refuses a command when it can’t verify from the command text that any git the command runs stays inside the worktree, for example when the command name is computed at runtime.
@@ -371,7 +371,7 @@ In a session where Claude reads web pages through the built-in [`web-fetch` suba
 
 #### Restrict which tools a subagent can use
 
-To restrict tools, use the `tools` field as an allowlist or the `disallowedTools` field as a denylist. If both are set, `disallowedTools` is applied first, then `tools` is resolved against the remaining pool. A tool listed in both is removed. This example uses `tools` to allow only Read, Grep, Glob, and Bash. The subagent can still change files through Bash:
+To restrict a subagent’s tools, use the `tools` or `disallowedTools` field. If both are set, `disallowedTools` is applied first, then `tools` is resolved against the remaining pool. A tool listed in both is removed. This example sets `tools` to Read, Grep, Glob, and Bash. The subagent can still change files through Bash:
 
     ---
     name: safe-researcher
@@ -418,13 +418,15 @@ When an agent runs as the main thread with `claude --agent`, it can spawn subage
 
 In version 2.1.63, the Task tool was renamed to Agent. Existing `Task(...)` references in settings and agent definitions still work as aliases.
 
+This example names `worker` and `researcher` as the subagent types for the `coordinator` agent:
+
     ---
     name: coordinator
     description: Coordinates work across specialized agents
     tools: Agent(worker, researcher), Read, Bash
     ---
 
-This is an allowlist: only the `worker` and `researcher` subagents can be spawned. If the agent tries to spawn any other type, the request fails and the agent sees only the allowed types in its prompt. To block specific agents while allowing all others, use `permissions.deny` instead. To allow spawning any subagent without restrictions, use `Agent` without parentheses:
+To block specific agents while allowing all others, use `permissions.deny` instead. To allow spawning any subagent without restrictions, use `Agent` without parentheses:
 
     tools: Agent, Read, Bash
 
@@ -597,7 +599,7 @@ To test the rule, ask the subagent to run an `UPDATE` statement: the script exit
 
 #### Disable specific subagents
 
-You can prevent Claude from using specific subagents by adding them to the `deny` array in your [settings](</docs/en/settings-reference#permission-settings>). Use the format `Agent(subagent-name)` where `subagent-name` matches the subagent’s name field.
+To stop Claude from starting specific subagents with the [Agent tool](</docs/en/tools-reference#agent-tool-behavior>), add a rule for each to the `deny` array in your [settings](</docs/en/settings-reference#permission-settings>). Use the format `Agent(subagent-name)` where `subagent-name` matches the subagent’s name field.
 
     {
       "permissions": {
@@ -708,7 +710,11 @@ For natural language, there’s no special syntax. Name the subagent and Claude 
 
     @"code-reviewer (agent)" look at the auth changes
 
-Your full message still goes to Claude, which writes the subagent’s task prompt based on what you asked. Subagents from an enabled [plugin](</docs/en/plugins/overview>) appear in the typeahead under their scoped name, such as `my-plugin:code-reviewer` or `my-plugin:review:security` when the plugin organizes agents into subfolders. You can also type the mention manually without using the picker: `@agent-<name>` for local subagents, or `@agent-` followed by the scoped name for plugin subagents, for example `@agent-my-plugin:code-reviewer`. While you type this form the typeahead shows file matches rather than agents. The agent mention still resolves when you submit. **Run the whole session as a subagent.** Pass [`--agent <name>`](</docs/en/cli-reference>) to start a session where the main thread itself takes on that subagent’s tool restrictions and model:
+Your full message still goes to Claude, which writes the subagent’s task prompt based on what you asked. Subagents from an enabled [plugin](</docs/en/plugins/overview>) appear in the typeahead under their scoped name, such as `my-plugin:code-reviewer` or `my-plugin:review:security` when the plugin organizes agents into subfolders. You can also type the mention manually without using the picker: `@agent-<name>` for local subagents, or `@agent-` followed by the scoped name for plugin subagents, for example `@agent-my-plugin:code-reviewer`. While you type this form the typeahead shows file matches rather than agents. The agent mention still resolves when you submit.
+
+In a local Desktop session, if you type `@` and select a user-level subagent before your first message, the [whole session runs](</docs/en/desktop#cli-flag-equivalents>) with that subagent’s system prompt and tool restrictions.
+
+**Run the whole session as a subagent.** Pass [`--agent <name>`](</docs/en/cli-reference>) to start a session where the main thread itself takes on that subagent’s tool restrictions and model:
 
     claude --agent code-reviewer
 
@@ -996,7 +1002,7 @@ Because a fork’s system prompt and tool definitions are identical to the paren
 
 ### Turn fork mode off
 
-Fork mode lets Claude start a fork on its own. To stop Claude from starting forks:
+Fork mode lets Claude start a fork on its own. You can stop Claude from starting forks with a deny rule or by turning fork mode off:
 
   * **Stop forks only** : add `"Agent(fork)"` to `permissions.deny` in your settings.
   * **Turn fork mode off** : set `CLAUDE_CODE_FORK_SUBAGENT` to `0`, following the steps in Let Claude wait for a subagent.

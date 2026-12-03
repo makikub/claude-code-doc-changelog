@@ -148,7 +148,7 @@ If you collect [OpenTelemetry events](</docs/en/monitoring-usage#events>), your 
 
 #### Trace calls from code
 
-On v2.1.333 or later, look for calls from code under the `claude_code.tool.execution` span of the `REPL` call that ran the code. Expect the same [span types](</docs/en/monitoring-usage#span-hierarchy>) as for a call that Claude makes directly. Before your users turn on Code Mode, decide what you export and what you audit from:
+On v2.1.333 or later, look for calls from code under the `claude_code.tool.execution` span of the `REPL` call that ran the code. These calls have the same [span types](</docs/en/monitoring-usage#span-hierarchy>) as a call that Claude makes directly. Before your users turn on Code Mode, decide what you export and what you audit from:
 
   * **Keep tool output out of your backend** : code can read far more than it shows Claude. Leave `OTEL_LOG_TOOL_CONTENT` unset if your backend shouldn’t receive what calls from code return. In that case, also leave `OTEL_LOG_TOOL_DETAILS`, `OTEL_LOG_RAW_API_BODIES`, `OTEL_LOG_ASSISTANT_RESPONSES`, and `OTEL_LOG_USER_PROMPTS` unset, because each can send parts of that output
   * **Audit from events** : after code makes many calls, you can lose spans if Claude Code exits right away or your collector falls behind. Export [events](</docs/en/monitoring-usage#events>) too and audit from those. To avoid losing events as well, run a collector that responds quickly and accepts large requests
@@ -167,6 +167,14 @@ In auto and `bypassPermissions` modes, code can run from start to finish without
 If you have a `PreToolUse` hook that allows or blocks shell commands, make it check each part of a command, as [Bash rules do](</docs/en/permissions#compound-commands>). In Code Mode, a `git push` in a folder named `app` can reach your hook as `cd 'app' && git push`. To check the code itself, write a `PreToolUse` hook that matches `REPL`, the tool that runs the code, and read the JavaScript from `tool_input.code`. To check what the code returns, see Check code output with a hook.
 
 Bash rules match command text, so Claude can run a denied command [in a form the rule doesn’t match](</docs/en/permissions#bash-rule-limits>), with or without Code Mode. For limits that don’t depend on command text, see [sandboxing](</docs/en/sandboxing>).
+
+#### Check file searches from code
+
+If you check file searches with `Bash` rules or hooks, cover the [`Grep` and `Glob` tools](</docs/en/tools-reference#glob-tool-behavior>) too, because by default code can search with them without running a `Bash` command. Add the same kind of check that you use for `Bash`:
+
+  * **Hook** : use the matcher `Grep|Glob` and read [those tools’ input](</docs/en/hooks#pretooluse-input>), such as `pattern` and the optional `path`
+  * **Rules for the whole tool** : add `Grep` and `Glob` to your `ask` rules to require approval, or to your `deny` rules to remove both tools
+  * **Rule for a path** : in place of a [`Grep` or `Glob` path rule](</docs/en/permissions#path-rules-that-never-match>), write a `Read` deny rule such as `Read(./secrets/**)`, and check [what `Read` rules cover](</docs/en/permissions#what-read-and-edit-rules-cover>)
 
 #### Require approval for a command
 
@@ -215,7 +223,7 @@ For background code, start your session in auto or `bypassPermissions` mode. If 
   * **You’re on a version before v2.1.328 and picked the session from the`claude --resume` list**: exit, [update Claude Code](</docs/en/setup#update-claude-code>), then run the same `claude --resume` command with Code Mode on. To stay on your version, replace `--resume` with `--continue`. If Claude still waits after the update, start a new session in auto mode
   * **You passed tool names to`--tools`**: start a new session in auto mode, with Code Mode on and without that flag
   * **The session first started in auto or`bypassPermissions` mode**: press `Shift+Tab` until you’re back in that mode. If that doesn’t help, exit, then run `claude --continue --permission-mode auto` with Code Mode on
-  * **The session first started in another mode** : if [auto mode is available](</docs/en/permission-modes#eliminate-prompts-with-auto-mode>) to you, exit, then run `claude --permission-mode auto` with Code Mode on to start a new session. On v2.1.331 or later, expect Claude to keep waiting if you resume the old session instead
+  * **The session first started in another mode** : if [auto mode is available](</docs/en/permission-modes#eliminate-prompts-with-auto-mode>) to you, exit, then run `claude --permission-mode auto` with Code Mode on to start a new session. On v2.1.331 or later, Claude can keep waiting if you resume the old session instead
 
 ### Stop code in progress
 
@@ -242,7 +250,7 @@ In your `PostToolUse` hook, read the output from `tool_response`, which has fiel
 To hide part of the output, return a changed copy of `tool_response` as [`updatedToolOutput`](</docs/en/hooks#posttooluse-decision-control>), and build the copy this way:
 
   * **Change the text** : redact `result`, `stdout`, `stderr`, and `error`. Handle a `result` that’s missing or `null`, and expect `error` only when the code failed or was stopped
-  * **Keep the shape** : return `code`, `stdout`, and `stderr` as strings, and return `error` as a string or leave it out. If you break this shape, Claude gets the original output
+  * **Keep the shape** : return the `code`, `stdout`, and `stderr` fields as strings, and return the `error` field as a string or omit it. If you break this shape, Claude can get the unredacted output
   * **Remove images, PDFs, and page errors** : to hide `images`, `documents`, or `imagePagesFailed`, set that field to `[]` and return the copy each time the hook runs. The `imagePagesFailed` field lists the file path and error for each PDF page that couldn’t be shown
   * **Remove the path to long output** : on v2.1.331 or later, omit `uncutOutputNote` from the copy. The field gives Claude a path to the uncut text
 
@@ -307,7 +315,7 @@ If you see no line about Code Mode, run `claude --version`. If your version is o
 
 ### Permission prompt with a countdown
 
-In auto mode, if you approve code yourself after [repeated classifier blocks](</docs/en/permission-modes#when-auto-mode-falls-back>), you can be asked about tool calls in that code and in earlier code that’s still running. Expect the same in auto mode after an `ask` rule or a `PreToolUse` hook on `REPL` has you approve the code. With no IDE connected, the prompt can show a countdown:
+In auto mode, if you approve code yourself after [repeated classifier blocks](</docs/en/permission-modes#when-auto-mode-falls-back>), you can be asked about tool calls in that code and in earlier code that’s still running. You can also be asked about those calls in auto mode when you approved the code because of an `ask` rule or a `PreToolUse` hook on `REPL`. With no IDE connected, the prompt can show a countdown:
 
     Claude Code will automatically block this request in 1:59, to avoid holding up an unattended session
 
@@ -318,11 +326,11 @@ Answer before the countdown ends. Otherwise that call is refused, and later call
 If Claude reports a refused call, ask it for the error text. These errors mean your [`PreToolUse` hook](</docs/en/hooks#pretooluse>) gave no decision:
 
   * **`the hook did not finish`** : your hook timed out, or your agent hook ended without a decision. Raise the hook’s [`timeout`](</docs/en/hooks#common-fields>), or set `"onFailure": "continue"` on a `command` or `http` hook. If an agent hook still gives this error, move the check to a `command` hook. After Claude runs code, you can see this error on calls outside code too
-  * **`the hook failed`** : your hook failed on a call from code, for example because it couldn’t start. Find the failure in the [debug log](</docs/en/hooks#debug-hooks>) and fix it. Expect this error before v2.1.329. On later versions, you can see it after you turn off [feature-flag fetching](</docs/en/env-vars#features-that-need-feature-flag-fetching>) during a session
+  * **`the hook failed`** : your hook failed on a call from code, for example because it couldn’t start. Find the failure in the [debug log](</docs/en/hooks#debug-hooks>) and fix it. You see this error on versions before v2.1.329. On later versions, you can see it after you turn off [feature-flag fetching](</docs/en/env-vars#features-that-need-feature-flag-fetching>) during a session
 
 ### Tool call ran after a hook failed
 
-To stop a call from code when its `PreToolUse` hook fails, use a `command` or `http` hook and set [`"onFailure": "block"`](</docs/en/hooks#block-the-action-when-a-hook-fails>). If several settings files have that hook, give it the same `onFailure` value in each. On v2.1.329 or later, expect these results for `command` and `http` hooks:
+To stop a call from code when its `PreToolUse` hook fails, use a `command` or `http` hook and set [`"onFailure": "block"`](</docs/en/hooks#block-the-action-when-a-hook-fails>). If several settings files have that hook, give it the same `onFailure` value in each. On v2.1.329 or later, the call has these outcomes with `command` and `http` hooks:
 
 `onFailure`| Hook times out| Hook fails another way, such as a missing script
 ---|---|---

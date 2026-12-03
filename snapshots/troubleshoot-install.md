@@ -2,7 +2,7 @@ If installation fails or you can’t sign in, find your error below. For runtime
 
 ## Find your error
 
-Match the error message or symptom you’re seeing to a fix:
+The following table lists install and login error messages and symptoms, with a fix for each:
 
 What you see| Solution
 ---|---
@@ -25,6 +25,7 @@ What you see| Solution
 `The connection dropped while downloading the update` or `Download timed out: exceeded the total deadline`| Run the update again or set your proxy
 `Release verification failed for Claude Code`| Run `claude update` or `claude install` again
 `Auto-update failed · Run claude doctor` in red in the session footer| Run `claude update` from your shell
+`did not return a version` from `claude update` or `claude install`| To see what the download server returns, run `curl -s https://downloads.claude.ai/claude-code-releases/latest`. In PowerShell, type `curl.exe` instead of `curl`. If the output isn’t a version number, allow `downloads.claude.ai` through your network filter or proxy. Then retry the update or install
 `irm is not recognized` or `The token '&&' is not a valid statement separator`| Use the right command for your shell
 `Cask 'claude-code' is unavailable: No Cask with this name exists`| Update Homebrew
 `Cask 'claude-code@latest' is not installed`| Upgrade the cask you installed

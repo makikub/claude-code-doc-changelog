@@ -2,7 +2,7 @@ Claude Approvals is a check on GitHub pull requests that reports who still has t
 
 To turn on Claude Approvals in a repository, follow [Set up Claude Approvals](</docs/en/approvals-setup>).
 
-To evaluate a pull request, Approvals reads the policy, finds the rules that apply, and counts approvals: Use Approvals to set how many people have to approve a change, with more on risky changes and fewer on routine ones. For example, billing code can need two people, and test fixtures can need one person once [Code Review](</docs/en/code-review>) passes.
+To evaluate a pull request, Approvals reads the policy, finds the rules that apply, and counts approvals: Use Approvals to set how many people have to approve a change, with more on risky changes and fewer on routine ones. For example, you can require two people for billing code, and one person for test fixtures once [Code Review](</docs/en/code-review>) passes.
 
 For permission prompts in a Claude Code session, see [Configure permissions](</docs/en/permissions>).
 
@@ -61,18 +61,18 @@ Once the [prerequisites](</docs/en/approvals-setup#prerequisites>) are met, anyo
 
 ### Merges without human review
 
-A pull request can merge when nobody but its author has looked at it. Check your policy and your GitHub rules for cases such as these:
+A pull request can merge without human review when your policy or your GitHub rules allow it, for example:
 
-  * **The check isn’t required** : the **Claude Approvals** check blocks a merge only where you make it a required check in GitHub, and normally not in observe mode
-  * **The policy asks for nobody else** : the author can fill a seat, so with `seats: 1` nobody else has to look. With `seats: 0`, a pull request that a bot wrote can merge when no person has looked at it
-  * **GitHub counts Claude’s approval** : where a GitHub branch rule requires one approval, Claude’s approving review can be that approval
-  * **Claude approves with no review** : a rule with `claude: approves` starts no Code Review by itself, so Claude can approve a change that nothing has reviewed. To get a review first, [let Claude approve only when Code Review passes](</docs/en/approvals-setup#let-claude-approve-when-code-review-passes>)
+  * **You leave the check optional** : for the **Claude Approvals** check to block a merge, make it a required check in GitHub and enforce the policy
+  * **You set the[`seats`](</docs/en/approvals-policy#verdict>) field to `1` or `0`**: with `seats: 1`, the author can meet it alone. With `seats: 0`, a pull request can merge without any human review, whether a person or a bot wrote it. To require approval from a person other than the authors, [add a policy rule that excludes authors](</docs/en/approvals-github-rules#ask-for-a-person-who-isn%E2%80%99t-an-author>)
+  * **GitHub counts Claude’s approval** : if you require one approval in a GitHub branch rule, Claude’s approving review can be that approval. To prevent that, add an unconditional `claude: comments` rule to an enforced root policy file. Write it for every path and set `nested: inherit` on it, as in [the rule that excludes authors](</docs/en/approvals-github-rules#ask-for-a-person-who-isn%E2%80%99t-an-author>)
+  * **You set`claude: approves` on a rule**: Claude can approve an unreviewed change. To get a review first, [let Claude approve only when Code Review passes](</docs/en/approvals-setup#let-claude-approve-when-code-review-passes>)
 
-For the other cases, and a rule that asks for a person who isn’t an author, see [Merges without human review](</docs/en/approvals-github-rules#merges-without-human-review>).
+For the other cases, see [Merges without human review](</docs/en/approvals-github-rules#merges-without-human-review>).
 
 ### Keep automatic Code Reviews
 
-[Code Review](</docs/en/code-review>), another Claude Ship agent, can review each pull request automatically. Adding a policy file can stop those reviews. Where every file that a pull request changes lies under a policy file, automatic reviews normally stop, unless a rule for those files names `claude/code_review`. That holds in observe mode and when the policy is enforced. To keep automatic reviews, [list `claude/code_review` in a rule](</docs/en/approvals-policy#advisory>), as the example policy does under `advisory`.
+[Code Review](</docs/en/code-review>), another Claude Ship agent, can review each pull request automatically. Automatic reviews normally stop on a pull request whose changed files are each under a directory with a policy file, unless a rule for those files names the `claude/code_review` classifier. This applies to enforced policies and in observe mode. To keep automatic reviews, [list `claude/code_review` in a rule](</docs/en/approvals-policy#advisory>), as the example policy does under `advisory`.
 
 ### Billing for Approvals
 

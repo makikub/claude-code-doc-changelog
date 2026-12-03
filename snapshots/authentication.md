@@ -121,7 +121,7 @@ In practice, the profile stores an OAuth login while an API key is a static cred
 
   * You run against a cloud provider, such as [Amazon Bedrock, Google Cloud’s Agent Platform, or Microsoft Foundry](</docs/en/third-party-integrations>) or [Claude Platform on AWS](</docs/en/claude-platform-on-aws>)
   * Any settings file sets `forceLoginOrgUUID`, or sets `forceLoginMethod` to `"claudeai"`
-  * `forceLoginMethod` is `"console"` and no settings file sets `forceLoginOrgUUID`, until you retry from the error screen after a failed sign-in
+  * You sign in from the terminal, the `forceLoginMethod` setting is `"console"`, and no settings file sets `forceLoginOrgUUID`, until you retry from the error screen after a failed sign-in
   * A managed settings source on your machine, such as the managed settings file, an MDM profile, or the cached server-managed settings, exists but Claude Code [can’t read it](</docs/en/managed-settings#invalid-entries-in-managed-settings>) and no other managed source supplies a policy
 
 Unset `ANTHROPIC_API_KEY` before you sign in without a key. After you sign in without a key, you have a profile instead of a stored API key:

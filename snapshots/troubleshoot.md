@@ -31,11 +31,11 @@ See [which version to use and how to check yours](</docs/en/plugins/mods/overvie
 
 ### The `mods active` line doesn’t name the mod
 
-Nothing the mod adds appears, and the [`mods active` line](</docs/en/plugins/mods/overview#see-which-mods-a-session-loaded>) in `/plugin` doesn’t name it. The hooks module didn’t load. When Claude Code refused it, the debug log has a line that starts with `hooks module`, the mod’s name, and `not loaded:`, as in `hooks module first-mod@inline not loaded: disableAllHooks in managed settings` for a mod loaded with `--plugin-dir`. Read the reason after the colon. The refusal messages section lists each one. If the log has no such line, work through the other entries in this group. Some settings stop a mod and leave the rest of its plugin working. [Turn mods on or off](</docs/en/plugins/mods/overview#turn-mods-on-or-off>) names them.
+Nothing the mod adds appears, and the [`mods active` line](</docs/en/plugins/mods/overview#see-which-mods-a-session-loaded>) in `/plugin` doesn’t name it. The hooks module didn’t load. When Claude Code refused it, the debug log has a line that starts with `hooks module`, the mod’s name, and `not loaded:`, as in `hooks module first-mod@inline not loaded: disableAllHooks in managed settings` for a mod loaded with `--plugin-dir`. In the debug log, find the text that follows `not loaded:` and look it up in Refusal messages. If the debug log has no `not loaded:` line for your mod, work through the other entries under The mod doesn’t load. Some settings stop a mod and leave the rest of its plugin working. [Turn mods on or off](</docs/en/plugins/mods/overview#turn-mods-on-or-off>) names them.
 
 ### A `claude -p` run prints `hooks module not loaded`
 
-The line starts with the mod’s name and goes to stderr. The hooks module was refused. A non-interactive run has no transcript, so the message goes to stderr. Read the reason after the colon. The refusal messages section lists each one.
+The line starts with the mod’s name and goes to stderr. The hooks module was refused. A non-interactive run has no transcript, so the message goes to stderr. Find the text that follows `not loaded:` in the message and look it up in Refusal messages.
 
 ### Refusal messages
 
@@ -58,7 +58,7 @@ Where the [built-in guard](</docs/en/plugins/mods/admin#know-what-happens-by-def
 Message contains| What it means| Where it appears
 ---|---|---
 `mods are limited to your organization's by policy (allowManagedModsOnly)`| Your organization allows only [its own mods](</docs/en/plugins/mods/admin#install-your-organizations-mods>), so yours was refused| The debug log, and the transcript in a session that hot-reloads a plugin directory
-`tried to lift` or `tried to reword`, such as `tried to lift a deny rule in your settings`| A hook in your mod, such as [`tool.check`](</docs/en/plugins/mods/events#approve-or-refuse-a-tool-call-before-the-user-is-asked>), tried to loosen or reword the decision the message names. That decision stands. Return what `await next(e)` gives you, or a stricter decision.| The transcript and the debug log. In a `claude -p` run, the debug log.
+`(allowModsToOverrideDenyRules)`| A hook in your mod, such as [`tool.check`](</docs/en/plugins/mods/events#approve-or-refuse-a-tool-call-before-the-user-is-asked>), tried to loosen or reword the decision the message names. That decision stands. Return what `await next(e)` gives you, or a stricter decision.| The transcript and the debug log. In a `claude -p` run, the debug log.
 `the rules and hooks in your settings could not be checked for this call, so it is refused`| The guard failed while checking a call that a mod approved, so it refused the call| The reason Claude reads for the denied call
 `is not for plugins outside policy to change`| Your mod tried to change an environment variable the guard refuses. Remove that `$.env.set` call.| The error `$.env.set` throws
 `would be named as a tool of one of the organization's servers`| One cause is a plugin name that matches one of your organization’s MCP server or plugin names. Rename the plugin and update hooks that match the tool’s old [full name](</docs/en/plugins/mods/api#add-a-tool>). If the error stays, ask an administrator whether [`managed-mcp.json`](</docs/en/managed-mcp#deploy-managed-mcp-json>) is readable and valid.| The error `$.tool.register` throws
@@ -172,10 +172,6 @@ In auto mode, a denied tool call gives this reason. A hook changed the tool call
 
 In [some interactive terminal sessions and VS Code sessions](</docs/en/hooks#pretooluse-updatedinput-in-auto-mode>), the same denial gives the reason `a hook changed this call's input after auto mode reviewed it`. The repeated call there carries the mod’s first change, and a `tool.call` hook still runs on it, but a further change is dropped. You don’t need to change your mod unless Claude tells you in its reply that [auto mode couldn’t check the call](</docs/en/errors#hook-changed-input-after-review>).
 
-### A message about the deny rules in your settings
-
-`tried to lift a deny rule in your settings` and `the rules and hooks in your settings could not be checked for this call, so it is refused` both come from the built-in guard. Look them up in Messages from the built-in guard.
-
 ## A toast appears after a turn is stopped
 
 ### `stopped · type a message to continue`
@@ -217,7 +213,7 @@ Despite that ending, the rows that fit still draw. Before v2.1.307, a `refused:`
 
 ### `needs a key`, `is drawn twice`, or `key each once`
 
-An element in the tree your `ui.render` hook returns has no valid [`key`](</docs/en/plugins/mods/interface#which-controls-need-a-key>), or two elements share one. Find the message you got:
+An element in the tree your `ui.render` hook returns has no valid [`key`](</docs/en/plugins/mods/interface#which-controls-need-a-key>), or two elements share one. The following messages each have a fix:
 
   * **`<Input> needs a key` or `<Select> needs a key`**: the element has no `key` prop, or its `key` is empty or isn’t a string, as in `key: 3`. Give it a non-empty string as its `key`.
   * **`<Button> needs a key`**: give the button a non-empty string as its `key`

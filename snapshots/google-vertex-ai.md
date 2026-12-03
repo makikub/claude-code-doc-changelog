@@ -184,10 +184,12 @@ For aliases, version prefixes, and `modelOverrides` entries, see [Pin models for
 
 When Agent Platform rejects your session’s model as unavailable in your project or region, Claude Code switches your session to another model, and you can keep working. You see a message that starts with `Switched to <fallback> because <model> is not available`. This happens, for example, when an administrator disables the model in [Model Garden](<https://console.cloud.google.com/vertex-ai/model-garden>) or it isn’t served in your region. If you configured a [fallback model chain](</docs/en/model-config#fallback-model-chains>), Claude Code switches to your configured fallback instead. Without a chain, the request fails in cases such as these:
 
-  * Your session is on a pinned model or a specific version you picked
+  * Your session is on a pinned model
+  * Your session is still on the specific Sonnet or Opus version you started it on, such as with the `--model` flag
+  * In this session, you last set `/model` to a specific non-default Sonnet or Opus version, such as Opus 4.8
   * None of the models Claude Code tries is available. In [auto mode](</docs/en/permission-modes#enable-auto-mode-on-bedrock-agent-platform-or-foundry>), Claude Code only switches to a model auto mode supports on Agent Platform.
 
-To keep working, run `/model` in the session and press `s` on a model available in your project and region, which leaves your default unchanged. To have rejected requests fail instead of switching, set [`CLAUDE_CODE_DISABLE_MODEL_ACCESS_FALLBACK=1`](</docs/en/env-vars>). If you configured a fallback model chain, remove it as well, because Claude Code still moves to that fallback.
+If the request fails because the model is unavailable, run [`/model`](</docs/en/model-config#setting-your-model>), highlight a model available in your project and region, and press `s` to switch this session. To have rejected requests fail instead of switching, set [`CLAUDE_CODE_DISABLE_MODEL_ACCESS_FALLBACK=1`](</docs/en/env-vars>). If you configured a fallback model chain, remove it as well, because Claude Code still moves to that fallback.
 
 ## IAM configuration
 

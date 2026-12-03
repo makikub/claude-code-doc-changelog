@@ -5,7 +5,7 @@ These cases are covered on other pages:
   * **Building or hosting a marketplace** : see [Create a marketplace](</docs/en/plugins/create-marketplace>) and [Host and maintain a marketplace](</docs/en/plugins/host-marketplace>)
   * **Allowlist and blocklist recipes** : see [Manage plugins for your organization](</docs/en/plugins/org>)
 
-Find the section for what you’re writing or reading:
+You can look up the marketplace file, sources, and validation output in these sections:
 
   * **The marketplace file** : Top-level fields and Plugin entries
   * **An entry’s`source`**: Plugin sources
@@ -47,7 +47,7 @@ Field| Type| Description
 `metadata.description`, `metadata.version`| string| Alternate location for `description` and `version`
 `metadata.pluginRoot`| string| Directory that bare plugin source names resolve under. See Relative path plugin source
 `forceRemoveDeletedPlugins`| boolean| When `true`, a plugin you remove from `plugins` is uninstalled on users’ machines. See [Host and maintain a marketplace](</docs/en/plugins/host-marketplace>)
-`allowCrossMarketplaceDependenciesOn`| array of strings| Marketplace names whose plugins may be installed as dependencies of this marketplace’s plugins. When you install a plugin, only the list in that plugin’s own marketplace applies, for its whole dependency chain. See [Plugin dependencies](</docs/en/plugins/dependencies>)
+`allowCrossMarketplaceDependenciesOn`| array of strings| Marketplace names whose plugins may be installed as dependencies. See [Depend on a plugin from another marketplace](</docs/en/plugins/dependencies#depend-on-a-plugin-from-another-marketplace>)
 `renames`| object| Map from a former plugin `name` to its current name, or to `null` for a plugin you removed. See [Host and maintain a marketplace](</docs/en/plugins/host-marketplace>)
 
 ## Plugin entries
@@ -81,7 +81,7 @@ The entry’s fields apply differently to a fetched plugin that has its own `.cl
 
 #### Hooks in an entry
 
-Write entry `hooks` as an inline object that maps hook event names to matcher arrays. If you write a file path or an array instead, `claude plugin validate` passes it. Those hooks never run, and Claude Code reports a `not yet supported in a marketplace entry` error for the plugin. Put file-based hooks in the plugin’s own [`hooks/hooks.json`](</docs/en/plugins/components>) or `plugin.json`.
+Write the entry’s `hooks` field as an inline object that maps hook event names to matcher arrays. If you write a file path or an array instead, Claude Code reports an error for the plugin, such as `not yet supported in a marketplace entry`. The `claude plugin validate` command still passes the entry. Put file-based hooks in the plugin’s own [`hooks/hooks.json`](</docs/en/plugins/components>) or `plugin.json`.
 
 #### Display fields
 

@@ -160,7 +160,6 @@ TypeScript
             prompt="What's the temperature in San Francisco?",
             options=options,
         ):
-            # ResultMessage is the final message after all tool calls complete
             if isinstance(message, ResultMessage) and message.subtype == "success":
                 print(message.result)
 
@@ -175,7 +174,6 @@ TypeScript
         allowedTools: ["mcp__weather__get_temperature"]
       }
     })) {
-      // "result" is the final message after all tool calls complete
       if (message.type === "result" && message.subtype === "success") {
         console.log(message.result);
       }

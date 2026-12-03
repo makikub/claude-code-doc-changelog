@@ -65,7 +65,7 @@ Back in Claude Code, run:
 
     /telegram:access pair <code>
 
-Then lock down access so only your account can send messages:
+Then lock down access so only your account can send direct messages:
 
     /telegram:access policy allowlist
 
@@ -144,7 +144,7 @@ Back in Claude Code, run:
 
     /discord:access pair <code>
 
-Then lock down access so only your account can send messages:
+Then lock down access so only your account can send direct messages:
 
     /discord:access policy allowlist
 

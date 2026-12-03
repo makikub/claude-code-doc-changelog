@@ -386,7 +386,7 @@ To turn prompt suggestions off across an organization, set `promptSuggestionEnab
 
 “You should know” looks for one thing you should know but might have missed, such as a tradeoff Claude chose without calling it out or a result that may be off. When it finds one, it shows a short note above the prompt input:
 
-    ✦ Heads up · There was a change to how folder sharing starts in June, which may have bumped usage metrics artificially.
+      Heads up · There was a change to how folder sharing starts in June, which may have bumped usage metrics artificially.
       1: Learn more   2: Knew this already   0: Dismiss
 
 It’s one of Claude Code’s [built-in mods](</docs/en/plugins/mods/overview#mods-built-into-claude-code>), a plugin built into Claude Code that is off by default. Requires Claude Code v2.1.287 or later. While it’s on, a side agent rereads the conversation from time to time as Claude works through a longer task. The side agent is a separate request to the same model and has no tools, so it can’t read files, run commands, or change what Claude does. If the mod is available for your organization, `/plugin` lists it when you connect to the Claude API directly with a claude.ai account or a Console API key. It doesn’t when you connect through an [LLM gateway](</docs/en/llm-gateway>) or a [Claude apps gateway](</docs/en/claude-apps-gateway>), or get your key from an [`apiKeyHelper`](</docs/en/settings-reference#apikeyhelper>). Even with a direct connection, these sessions don’t list it:
@@ -601,6 +601,14 @@ The task list is Claude’s to-do checklist: items Claude created to plan multi-
 ## Session recap
 
 When you return to the terminal after stepping away, Claude Code shows a one-line recap of what happened in the session so far. The recap generates in the background once at least three minutes have passed since the last completed turn and the terminal is unfocused, so it’s ready when you switch back. Recaps only appear once the session has at least three turns, and never twice in a row. Run `/recap` to generate a summary on demand. It runs only when you ask for it yourself. When it arrives in a message relayed from a Slack, Teams, or project thread, you get a [notice](</docs/en/errors#recap-only-runs-when-you-ask-for-it-yourself>) instead of a recap. You also get the notice when `/recap` arrives in a prompt a cloud scheduled task sent. Session recap is on by default for every plan and provider. To turn automatic recaps off, open `/config` and turn off **Session recap**. The automatic recap never appears in non-interactive mode. Claude Code caps both automatic recaps and `/recap` output at 400 characters.
+
+## Keep working briefly past a usage limit
+
+If you reach your claude.ai plan’s 5-hour [usage limit](</docs/en/errors#youve-hit-your-session-limit>) partway through a task, Claude can keep working briefly to reach a stopping point. That work runs on a wrap-up allowance and counts toward your weekly limit. While Claude uses the allowance, a line under the prompt starts like this:
+
+    Usage limit reached · wrapping up · limit resets 3:45pm · clau.de/wrap-up
+
+To keep working after the allowance ends, run [`/usage-credits`](</docs/en/costs#add-usage-credits-to-your-subscription>) at the Claude Code prompt, or wait for the reset. For who is eligible and how often the allowance applies, see [Claude Code Wrap-Up Allowance](<https://support.claude.com/en/articles/17040437-claude-code-wrap-up-allowance>) in the Help Center.
 
 ## Wait for a usage limit to reset
 
