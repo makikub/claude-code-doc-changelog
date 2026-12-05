@@ -46,7 +46,6 @@ Open the creation dialog
 
 Go to [claude.ai/code/routines](<https://claude.ai/code/routines>) and click **New task** to open the **New scheduled task** dialog. Check for these screens before you continue:
 
-  * If the button reads **New routine** instead of **New task** , click **New routine** and continue with Full-page form.
   * In the Desktop app, if a menu with **Local** and **Cloud** opens, go to Full-page form.
   * If a menu opens with **Create with Claude** and **Set up manually** , select **Set up manually** to open the dialog. **Create with Claude** lets you describe the task in a chat and have Claude create it instead.
   * If a full page opens in place of the dialog, go to Full-page form.
@@ -123,7 +122,7 @@ Follow the steps to create from the web, and fill in each field in the dialog’
 
 #### Full-page form
 
-In the Desktop app, if a menu with **Local** and **Cloud** opens, select **Cloud**. A page titled **New routine** or **New scheduled task** opens. Fill in its fields:
+In the Desktop app, if a menu with **Local** and **Cloud** opens, select **Cloud**. A page titled **New scheduled task** opens. Fill in its fields:
 
   * **Name** : enter one.
   * **Instructions** : enter the prompt. In the same box, select the model, the effort level if the model offers one, the repositories, and the environment. For what each one controls, see the steps under Create from the web.
@@ -419,7 +418,7 @@ None of these hourly limits has overage. When a scheduled task hits your subscri
 
 Scheduled tasks were previously called routines, and these places keep the earlier name:
 
-  * **App** : in some accounts the sidebar entry and page title read **Routines** , the button reads **New routine** , and other labels say routine. To create a task there, see Full-page form.
+  * **Desktop app with a[third-party provider](</docs/en/third-party-integrations>)**: in some versions, the **Routines** sidebar entry, the **New routine** button, and other labels
   * **Web address** : `claude.ai/code/routines`
   * **CLI** : the `/routines` alias for `/schedule`
   * **API** : the `/fire` endpoint path, its beta header, its response `type`, the `<routine-fire-payload>` tag, and the [Trigger a routine through the API](<https://platform.claude.com/docs/en/api/claude-code/routines-fire>) reference page

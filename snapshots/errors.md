@@ -24,11 +24,13 @@ Message| Section
 `Connection lost while your computer was asleep`| Automatic retries
 `The model's tool call could not be parsed (retry also failed).`| Automatic retries
 `<model> is temporarily unavailable, so auto mode cannot determine the safety of...`| Server errors
+`The request to <model> failed with HTTP <status>, so auto mode cannot determine the safety of...`| Server errors
 `Auto mode could not evaluate this action and is blocking it for safety`| Server errors
 `Not run · auto mode's check had no usable answer`| Server errors
 `Auto mode classifier transcript exceeded context window`| Server errors
 `Agent aborted: auto mode classifier request refused by the safety safeguard`| Server errors
 `The server-side auto mode classifier gave no verdict`| Server errors
+`Something on the network between this self-hosted runner and Anthropic may be blocking auto mode's safety check`| [Make the session eligible](</docs/en/auto-mode-classifier-billing#make-the-session-eligible>)
 `Auto mode fell back to billed classifier requests`| [What else `denyInsteadOfPrompting` stops](</docs/en/settings-reference#what-else-denyinsteadofprompting-stops>)
 `<tool> was not reviewed and did not run: the conversation is too long for auto mode's classifier`| Server errors
 `Auto mode is unavailable — the server returned no safety verdict for the last 10 responses`| Server errors
@@ -83,6 +85,7 @@ Message| Section
 `Remote Control didn't finish connecting`| [Start a Remote Control session](</docs/en/remote-control#start-a-remote-control-session>)
 `Remote Control is disabled by your organization's policy`| [Troubleshoot Remote Control](</docs/en/remote-control#remote-control-is-disabled-by-your-organizations-policy>)
 `Remote Control was turned off by your organization's policy`| [Troubleshoot Remote Control](</docs/en/remote-control#remote-control-was-turned-off-by-your-organizations-policy>)
+`Didn't start session <id>` followed by `(its folder was picked on claude.ai)`, or a session title that starts with `Couldn't start —` and mentions a picked folder| If the message or title names a fix, follow it. Otherwise, start a new session without picking a subfolder.
 `Session failed: working folder not found:`| [Troubleshoot Remote Control](</docs/en/remote-control#working-folder-not-found>)
 `The program file this Remote Control started from is gone`| [Troubleshoot Remote Control](</docs/en/remote-control#program-file-is-gone>)
 `Session failed: program not found:`| [Troubleshoot Remote Control](</docs/en/remote-control#program-file-is-gone>)
@@ -113,6 +116,7 @@ Message| Section
 `Claude Code could not read the managed settings that apply to this computer, which may require a sign-in to Anthropic`| [`enforceAnthropicSignIn`](</docs/en/settings-reference#enforceanthropicsignin>)
 `This computer's managed settings require a sign-in to Anthropic` / `This computer's settings require a sign-in to Anthropic that this app cannot use`| [Require the sign-in](<https://claude.com/docs/third-party/claude-desktop/admin-console-claude-code#require-the-sign-in-with-managed-settings>)
 `This computer's managed settings set the Microsoft Foundry key or token in use` / `This computer's managed settings could not be read, so the Microsoft Foundry key or token in use may be theirs`| [Managed settings that conflict with the console](<https://claude.com/docs/third-party/claude-desktop/admin-console-claude-code-reference#managed-settings-that-conflict-with-the-console>)
+`Not logged in · Run /status for details` / `Run /status for details · API Error` / `no usable credential — see detail`| Run `/status` before `/login`. If you log in to another account with `/login`, you replace your [Enterprise Admin Console sign-in](</docs/en/authentication#log-in-to-claude-code>).
 `Failed to authenticate: OAuth session expired and could not be refreshed`| Authentication
 `Login reached its time limit · Please run /login` / `Failed to authenticate: this login reached its time limit`| Authentication
 `Failed to authenticate: your claude.ai login expired`| [After the login expires](</docs/en/authentication#after-the-login-expires>)
@@ -188,7 +192,9 @@ Message| Section
 `Prompt is too long · this conversation is a single exchange` / `A single-exchange conversation cannot be compacted`| Request errors
 `Context limit reached · /compact or /clear to continue`| Request errors
 `Context limit reached · /clear to continue`| Request errors
+`Could not compact`| Run the command the message names. If it names none, fix any error it shows, then run `/compact`.
 `capability_rejected: prompt_too_long` on a Claude apps gateway session| Request errors
+`Your message was too long to send to Claude in full, so it was saved to a file for Claude to read.`, in VS Code| Check that Claude’s answer covers everything your message asked for.
 `upstream rejected the request` / `request too large for this upstream` on a Claude apps gateway session| [Upstream error messages](</docs/en/claude-apps-gateway-config#upstream-error-messages>)
 `upstream rate limit exceeded` on a Claude apps gateway session| [Upstream error messages](</docs/en/claude-apps-gateway-config#upstream-error-messages>)
 `all upstreams failed (N attempted)` on a Claude apps gateway session| [Upstream error messages](</docs/en/claude-apps-gateway-config#upstream-error-messages>)
@@ -404,6 +410,7 @@ Message| Section
 `Error: No such tool available: <tool name>`| Tool errors
 `MCP server "<name>" connection closed before the tool call was answered`| Tool errors
 `MCP server "<name>" is disabled — re-enable it via /mcp to use its tools`| Tool errors
+`Computer use is disabled by your organization's policy` / `Couldn't verify your organization's policy for computer use` / `Computer use is off because Claude Code couldn’t read your organization’s app list`| If the message names a fix, follow it. For the Team and Enterprise requirements, see [Computer use](</docs/en/computer-use>).
 `MCP server "<name>" tool "<tool>" timed out after <N>s. The server asked the user a question, and no answer came before the time limit.`| Tool errors
 `The server's response is not a valid MCP response, so it was not read`| Before retrying, check whether the request ran. Report the error to the MCP server’s author.
 `Permission prompt tool returned an invalid result`| Tool errors
@@ -511,6 +518,7 @@ Message| Section
 `Dictation error: The speech service refused the connection` / `Dictation error: The connection to the speech service was lost` / `Dictation error: Couldn’t connect to the speech service`, in VS Code| Run **Claude Code: Show Logs** from the Command Palette and search for `Speech-to-text`.
 `The last request was refused`, on the VS Code sign-in screen| Select **Cancel** , then look up the conversation’s error in this table.
 `Plan not copied: The new session starts without a plan file.`, in VS Code| If you need the plan, ask Claude to write it again in the new session.
+`Cloud sessions are unavailable while CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC is set`, in VS Code| Open your cloud sessions at [claude.ai/code](<https://claude.ai/code>).
 `A message is still queued` / `A /clear is still queued`, when you rewind code in VS Code| Stop Claude, then follow the rest of the message.
 `Couldn’t load the diff view or code colors`, in VS Code| Click a diff to try again, or reload the window.
 `Settings file is empty, and another program may still be writing it: <path>`, in VS Code| Try again in a minute. If the message repeats, put `{}` in the file.
@@ -657,6 +665,7 @@ Variable| Default| Effect
 [`CLAUDE_CODE_RETRY_WATCHDOG_MAX_WAIT_MS`](</docs/en/env-vars>)| unset| Maximum time in milliseconds that each API request spends waiting out `429` and `529` errors when `CLAUDE_CODE_RETRY_WATCHDOG` is set. When unset, the wait has no limit. Requires Claude Code v2.1.295 or later.
 `CLAUDE_CODE_RETRY_WATCHDOG_MAX_USAGE_LIMIT_WAIT_MS`| no cap| With `CLAUDE_CODE_RETRY_WATCHDOG` set, the longest time in milliseconds one request waits for your plan’s usage limit, such as the session or weekly limit, to reset. When the reset is further away than this cap, the request fails at once, unless usage credits have room or the API couldn’t check them. In those cases it’s retried, and fails if the cap passes before it succeeds. Requires Claude Code v2.1.301 or later.
 [`CLAUDE_CODE_RETRY_WATCHDOG_USAGE_LIMIT_RECHECK_MS`](</docs/en/env-vars>)| unset| Minimum interval in milliseconds between checks of whether a usage limit was already lifted, while a request waits for that limit to reset with `CLAUDE_CODE_RETRY_WATCHDOG` set. When a check finds the limit lifted, the request goes out at once. Give plain digits from `60000` to `10800000`. When unset or outside that range, no checks are made. For when Claude Code skips these checks, see the [environment variables reference](</docs/en/env-vars>). Requires Claude Code v2.1.305 or later.
+`CLAUDE_CODE_RETRY_WATCHDOG_MAX_SUBAGENT_MODEL_LIMIT_WAIT_MS`| no cap| With `CLAUDE_CODE_RETRY_WATCHDOG` set, the longest time in milliseconds a subagent’s request waits for a per-model weekly limit such as the Opus limit to reset. On a Fable model, the cap also covers the session and weekly limits. The request fails or retries as the `CLAUDE_CODE_RETRY_WATCHDOG_MAX_USAGE_LIMIT_WAIT_MS` row describes. If you set both variables, the lower cap applies. Requires Claude Code v2.1.336 or later.
 [`CLAUDE_CODE_OVERLOADED_RETRY_BASE_DELAY_MS`](</docs/en/env-vars>)| 500| Starting delay in milliseconds of the backoff between retries of a request that the API rejects with a `529` overloaded error. Raise it, up to 32000, to spread the retries over a longer window when the API is at capacity. Has no effect when `CLAUDE_CODE_RETRY_WATCHDOG` is set to `1`, or when the rejected request was sent in [fast mode](</docs/en/fast-mode#handle-rate-limits>). Requires Claude Code v2.1.292 or later.
 [`CLAUDE_CODE_OVERLOADED_RETRY_MAX_DELAY_MS`](</docs/en/env-vars>)| 32000| Ceiling in milliseconds on the backoff between retries of a request that the API rejects with a `529` overloaded error. Raise it, up to 300000, so that later retries keep spreading apart when the API is at capacity. Values above 64000 require v2.1.323 or later. Has no effect in the same cases as `CLAUDE_CODE_OVERLOADED_RETRY_BASE_DELAY_MS`. Requires Claude Code v2.1.296 or later.
 [`API_TIMEOUT_MS`](</docs/en/env-vars>)| 600000| Time in milliseconds that each request attempt has to receive its response headers. It doesn’t limit how long a streaming response runs after that. Raise it for slow networks or proxies. For how it caps the first-byte deadline, see No response from API.
@@ -787,7 +796,7 @@ The model that [auto mode](</docs/en/permission-modes#eliminate-prompts-with-aut
 
     <model> is temporarily unavailable, so auto mode cannot determine the safety of <tool> right now. Wait a moment and then try this action again.
 
-In an interactive session, a dim `Not run · auto mode's check had no usable answer` row appears under the tool call instead of this message. The row can also replace a message saying the server gave no verdict or, outside a remote session, one starting `Auto mode could not evaluate`. Press `Ctrl+O` to read its message in the [transcript viewer](</docs/en/interactive-mode#transcript-viewer>). Before v2.1.296, the message appeared as a red error. When Claude Code can determine the failure category, it names the category in parentheses after `temporarily unavailable`, for example `<model> is temporarily unavailable (rate-limited), so auto mode cannot determine the safety of <tool> right now`. The categories are `(rate-limited)`, `(overloaded)`, `(server error)`, `(timed out)`, and `(connection failed)`. If `(timed out)` or `(connection failed)` repeats, check your connection; see Unable to connect to API. Before v2.1.229, the message never named a category and read `Wait briefly and then try this action again`. When no category fits, the message appears with no category in parentheses; more than one failure produces that form. On [Amazon Bedrock](</docs/en/amazon-bedrock>), including the [Mantle endpoint](</docs/en/amazon-bedrock#use-the-mantle-endpoint>), it also appears when your AWS account can’t invoke the model named in the message, and that failure repeats on every retry until your account is granted access to the model. **What to do:**
+In an interactive session, a dim `Not run · auto mode's check had no usable answer` row appears under the tool call instead of this message. The row can also replace a message saying the server gave no verdict or, outside a remote session, one starting `Auto mode could not evaluate`. Press `Ctrl+O` to read its message in the [transcript viewer](</docs/en/interactive-mode#transcript-viewer>). Before v2.1.296, the message appeared as a red error. When Claude Code can determine the failure category, it names the category in parentheses after `temporarily unavailable`, for example `<model> is temporarily unavailable (rate-limited), so auto mode cannot determine the safety of <tool> right now`. The categories are `(rate-limited)`, `(overloaded)`, `(server error)`, `(timed out)`, and `(connection failed)`. If `(timed out)` or `(connection failed)` repeats, check your connection; see Unable to connect to API. Before v2.1.229, the message never named a category and read `Wait briefly and then try this action again`. **What to do:**
 
   * Retry after a few seconds; Claude sees the same message and usually retries on its own. A transient failure is unrelated to [auto mode eligibility](</docs/en/permission-modes#eliminate-prompts-with-auto-mode>); you don’t need to change settings
   * If retries keep failing, continue with read-only tasks and come back to the blocked action later
@@ -1119,7 +1128,7 @@ These messages mean Claude Code refused your request and didn’t send your clau
 **What to do:**
 
   * `Your organization's settings need an update`: ask your administrator to fix the API key helper configuration
-    * To tell your administrator which managed sources your machine has, run `/status` at the Claude Code prompt and copy the [`Setting sources` line](</docs/en/managed-settings#read-the-source-in-/status>). If a `Skipped sources` line appears, copy it too
+    * To tell your administrator which managed sources your machine has, run `/status` at the Claude Code prompt and copy the [`Setting sources` line](</docs/en/managed-settings#read-the-source-in-/status>). If a `Skipped sources` or `Partly applied sources` line appears, copy it too
     * If you administer the settings and the helper is in a machine’s managed settings file or MDM policy, see [When a machine’s `apiKeyHelper` isn’t in effect](</docs/en/server-managed-settings#machine-apikeyhelper-not-in-effect>)
   * `Couldn't load your organization's settings`: check your connection, then restart Claude Code. If the message comes back after a restart, tell your administrator
   * `Restart Claude Code to finish signing in`: restart Claude Code
@@ -2063,7 +2072,7 @@ Resolve the named error first; `/compact` fails on the same error until you do. 
   * When it can’t summarize any whole exchange, Claude Code keeps your newest prompt word for word and summarizes everything before it.
   * In that case, when the conversation doesn’t end with your prompt, Claude Code summarizes the whole conversation instead.
 
-Claude Code skips this recovery when the content it would carry forward holds no model reply and less than about 1,000 tokens of your own text, such as a short retry sent after an oversized paste. Run `/clear` to start fresh. Before v2.1.269, compaction failed whenever it couldn’t summarize a whole exchange, so a session in that state hit this error again on every turn. A single-exchange conversation has no earlier turns to summarize. When automatic compaction would have run on one, you see one of the messages below instead. When the API doesn’t report token counts in its error, the message quotes the provider’s error after `the provider said:` or reads:
+Claude Code skips this recovery when the content it would carry forward holds no model reply and less than about 1,000 tokens of your own text, such as a short retry sent after an oversized paste. Run `/clear` to start fresh. Before v2.1.269, compaction failed whenever it couldn’t summarize a whole exchange, so a session in that state hit this error again on every turn. If you see one of the messages below, your conversation is a single exchange, with no earlier turns to summarize. When the API doesn’t report token counts in its error, the message quotes the provider’s error after `the provider said:` or reads:
 
     Prompt is too long · this conversation is a single exchange and cannot be compacted — the request size comes mostly from system prompt, tool definitions, or attachments.
 
@@ -2561,7 +2570,7 @@ The API declined to respond because content in the conversation triggered a [Usa
 
     Send feedback with /feedback or learn more: https://www.anthropic.com/legal/aup
 
-The message names the model that declined, or `Claude` when no model is recorded. The check evaluates the full conversation, not only your latest prompt, so sending a new message in the same session usually re-triggers the same refusal. The same applies after exiting and reopening the session with `--continue` or `--resume`, since the transcript on disk still contains the triggering content. On [Amazon Bedrock](</docs/en/amazon-bedrock>), [Google Cloud’s Agent Platform](</docs/en/google-vertex-ai>), and [Microsoft Foundry](</docs/en/microsoft-foundry>), this message also covers requests the model’s safety measures flagged as a cybersecurity topic. See Safety measures flagged a cybersecurity topic. Before v2.1.219, the message read `Claude Code is unable to respond to this request, which appears to violate our Usage Policy (https://www.anthropic.com/legal/aup). Please double press esc to edit your last message or start a new session for Claude Code to assist with a different task.` **What to do:**
+The message names the model that declined, or `Claude` when no model is recorded. While the flagged content is still in the conversation, you can see the same refusal on your next message, including after you reopen the session with `--continue` or `--resume`. On [Amazon Bedrock](</docs/en/amazon-bedrock>), [Google Cloud’s Agent Platform](</docs/en/google-vertex-ai>), and [Microsoft Foundry](</docs/en/microsoft-foundry>), this message also covers requests the model’s safety measures flagged as a cybersecurity topic. See Safety measures flagged a cybersecurity topic. Before v2.1.219, the message read `Claude Code is unable to respond to this request, which appears to violate our Usage Policy (https://www.anthropic.com/legal/aup). Please double press esc to edit your last message or start a new session for Claude Code to assist with a different task.` **What to do:**
 
   * Press Esc twice or run `/rewind` to step back to a checkpoint before the turn that triggered the refusal, then rephrase or take a different approach. See [Checkpointing](</docs/en/checkpointing>).
   * If you can’t identify which turn caused it, run `/clear` to start a fresh conversation in the same project. Your previous conversation is preserved on disk and remains available in `/resume`.
@@ -3772,7 +3781,7 @@ You ran `claude plugin disable`, or used the `/plugin` **Installed** tab, to tur
 
 Claude Code saves nothing and the plugin stays enabled. When you try to disable a plugin that a required plugin depends on, Claude Code refuses the same way, with a message naming the required plugin that needs it. **What to do:**
 
-  * Ask an Owner of your claude.ai organization to change the plugin’s required status in [**Organization settings > Plugins & skills**](<https://claude.ai/admin-settings/skills?tab=inventory>)
+  * Ask an Owner of your claude.ai organization to change the plugin’s required status on the [plugins page in **Organization settings**](<https://claude.ai/admin-settings/skills?tab=inventory>)
 
 ### Plugin was not uninstalled
 

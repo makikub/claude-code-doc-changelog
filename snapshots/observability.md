@@ -47,7 +47,7 @@ TypeScript
         "OTEL_LOGS_EXPORTER": "otlp",
         # Standard OTLP transport configuration.
         "OTEL_EXPORTER_OTLP_PROTOCOL": "http/protobuf",
-        "OTEL_EXPORTER_OTLP_ENDPOINT": "http://collector.example.com:4318",
+        "OTEL_EXPORTER_OTLP_ENDPOINT": "https://collector.example.com:4318",
         "OTEL_EXPORTER_OTLP_HEADERS": "Authorization=Bearer your-token",
     }
 
@@ -72,7 +72,7 @@ TypeScript
       OTEL_LOGS_EXPORTER: "otlp",
       // Standard OTLP transport configuration.
       OTEL_EXPORTER_OTLP_PROTOCOL: "http/protobuf",
-      OTEL_EXPORTER_OTLP_ENDPOINT: "http://collector.example.com:4318",
+      OTEL_EXPORTER_OTLP_ENDPOINT: "https://collector.example.com:4318",
       OTEL_EXPORTER_OTLP_HEADERS: "Authorization=Bearer your-token",
     };
 

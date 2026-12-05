@@ -41,7 +41,7 @@ Administrators can configure OpenTelemetry settings for all users through the [m
         "OTEL_METRICS_EXPORTER": "otlp",
         "OTEL_LOGS_EXPORTER": "otlp",
         "OTEL_EXPORTER_OTLP_PROTOCOL": "grpc",
-        "OTEL_EXPORTER_OTLP_ENDPOINT": "http://collector.example.com:4317",
+        "OTEL_EXPORTER_OTLP_ENDPOINT": "https://collector.example.com:4317",
         "OTEL_EXPORTER_OTLP_HEADERS": "Authorization=Bearer example-token"
       }
     }

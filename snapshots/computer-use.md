@@ -1,4 +1,4 @@
-Computer use is available on macOS for Pro, Max, and Ultra plans, and in beta for Team and Enterprise plans. It requires an interactive session. On Team and Enterprise, you need Claude Code v2.1.336 or later, and an Owner must turn on computer use for your organization.
+Computer use is available on macOS for Pro, Max, and Ultra plans, and in public beta for Team and Enterprise plans. It requires an interactive session. On Team and Enterprise, you need Claude Code v2.1.336 or later, and an Owner must turn on computer use for your organization.
 
 Computer use lets Claude open apps, control your screen, and work on your machine the way you would. From the CLI, Claude can compile a Swift app, launch it, click through every button, and screenshot the result, all in the same conversation where it wrote the code. This page covers how computer use works in the CLI. For the Desktop app on macOS or Windows, see [computer use in Desktop](</docs/en/desktop#let-claude-use-your-computer>).
 
@@ -156,7 +156,7 @@ Platforms| macOS and Windows| macOS only
 Enable| Toggle in [Settings](</docs/en/desktop#enable-computer-use>)| Enable `computer-use` in `/mcp`
 Personal denied apps list| Configurable in Settings| Not available
 Auto-unhide toggle| Optional| Always on
-Dispatch integration| Dispatch-spawned sessions can use computer use| Not applicable
+Dispatch integration| Dispatch-spawned sessions can use computer use on Pro, Max, and Ultra plans| Not applicable
 
 ## Troubleshooting
 

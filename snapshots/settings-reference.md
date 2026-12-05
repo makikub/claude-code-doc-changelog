@@ -11,6 +11,7 @@ Key| Description| Topic| Scope
 `agentPushNotifEnabled`| Let Claude send a [push notification to your phone](</docs/en/remote-control#mobile-push-notifications>) when it decides to| Remote, desktop, and notifications| Any file
 `allowAllClaudeAiMcps`| Load the [claude.ai connectors](</docs/en/mcp>) Claude Code fetches itself alongside a deployed [`managed-mcp.json`](</docs/en/managed-mcp#exclusive-control-with-managed-mcp-json>)| MCP| Managed
 `allowClaudeInChromeWithManagedMcp`| Let the built-in [Claude in Chrome](</docs/en/chrome>) server run alongside a deployed [`managed-mcp.json`](</docs/en/managed-mcp#exclusive-control-with-managed-mcp-json>)| MCP| Managed
+`allowedAdminConsoleOrgUUIDs`| List the Enterprise Admin Console organizations whose settings a machine accepts| Authentication and providers| Managed
 `allowedChannelPlugins`| Replace the default allowlist of [channel plugins](</docs/en/channels#restrict-which-channel-plugins-can-run>) that can push messages| Plugins and skills| Managed
 `allowedHttpHookUrls`| Limit which URLs [HTTP hooks](</docs/en/hooks>) can target| Hooks and automation| Any file
 `allowedMcpServers`| Allowlist which [MCP servers](</docs/en/mcp>) users can add| MCP| Any file
@@ -2371,7 +2372,7 @@ Before v2.1.251, project and local settings could also set the variables in this
   * [`CLAUDE_CODE_RESTRICTED`](</docs/en/env-vars#variables>), which Claude Code reads from the launch environment only, is ignored from every file.
   * [`CLAUDE_CODE_ATTRIBUTION_PROJECT`](</docs/en/env-vars#variables>), which Claude Code reads from the launch environment only, is ignored from every file; requires Claude Code v2.1.305 or later. To name a Project in a settings file, use `attributionProject`.
   * [`CLAUDE_CODE_DISABLE_POWERSHELL_CMD_RM_DENY`](</docs/en/env-vars#variables>), which Claude Code reads from the launch environment only, is ignored from every file. The variable requires Claude Code v2.1.283 or later.
-  * [`CLAUDE_CODE_DISABLE_DANGEROUS_RM_TIMEOUT`, `CLAUDE_CODE_DISABLE_SUBSTITUTION_RM_PROMPT`, `CLAUDE_CODE_DISABLE_INLINE_SHELL_RM_PROMPT`, `CLAUDE_CODE_STRICT_INLINE_SHELL_RM_PROMPT`, `CLAUDE_CODE_DISABLE_MOUNTED_DRIVE_RM_PROMPT`, and `CLAUDE_CODE_DISABLE_ULTRAREVIEW_TRUST_CHECK`](</docs/en/env-vars#variables>), which Claude Code reads from the launch environment only, are ignored from every file.
+  * [`CLAUDE_CODE_DISABLE_DANGEROUS_RM_TIMEOUT`, `CLAUDE_CODE_DISABLE_SUBSTITUTION_RM_PROMPT`, `CLAUDE_CODE_DISABLE_INLINE_SHELL_RM_PROMPT`, `CLAUDE_CODE_STRICT_INLINE_SHELL_RM_PROMPT`, `CLAUDE_CODE_DISABLE_MOUNTED_DRIVE_RM_PROMPT`, `CLAUDE_CODE_DISABLE_ULTRAREVIEW_TRUST_CHECK`, and `CLAUDE_CODE_DISABLE_UNCHECKED_ACTIONS_ERROR`](</docs/en/env-vars#variables>), which Claude Code reads from the launch environment only, are ignored from every file.
   * [`CLAUDE_CODE_EVEN_MORE_DANGEROUSLY_SKIP_PERMISSIONS`](</docs/en/env-vars#variables>), which Claude Code reads from the launch environment only, is ignored from every file.
   * [`CLAUDE_CODE_WARN_DISK_FREE_GIB` and `CLAUDE_CODE_WARN_MEMORY_FREE_GIB`](</docs/en/env-vars#variables>), which Claude Code reads from the launch environment only, are ignored from every file. The variables require Claude Code v2.1.304 or later.
 
@@ -4773,7 +4774,7 @@ settings.json
 
 ### `disableRemotePreviewScripts`
 
-Keep scripts from running when people [open an HTML file](</docs/en/desktop#preview-html-files-in-ssh-and-wsl-sessions>) in an SSH or WSL session, in the desktop app’s Browser pane or [**Files** pane](</docs/en/desktop#open-and-edit-files>). With the key set to `true`, the file pane shows the file as code. External browsing in the Browser pane is unaffected. The desktop app reads this key; the terminal CLI ignores it. Requires Claude Desktop v5.1231.0 or later for the Browser pane, and v7.37095.0 or later for the file pane. To stop scripts in the Browser pane’s HTML previews on versions before v5.1231.0, also set `disableBrowserExternalNavigation`, which turns off external browsing too.
+Keep scripts from running when people [open an HTML file](</docs/en/desktop#preview-html-files-in-ssh-and-wsl-sessions>) in an SSH or WSL session, in the desktop app’s Browser pane or [**Files** pane](</docs/en/desktop#open-and-edit-files>). With the key set to `true`, the file pane shows the file as code. External browsing in the Browser pane is unaffected. The desktop app reads this key; the terminal CLI ignores it. Requires Claude Desktop v5.1231.0 or later for the Browser pane, and v7.37095.0 or later for the file pane. To stop scripts in the Browser pane’s HTML previews on versions before v5.1231.0, also set `disableBrowserExternalNavigation`, which turns off external browsing too. Before you set `disableBrowserExternalNavigation`, check [how it affects Cowork and chat](</docs/en/desktop#external-browsing-settings-also-apply-to-cowork-and-chat>).
 
   * **Scope** : `Managed`. The desktop app doesn’t read the key from the remote machine or the WSL distribution.
   * **Type** : Boolean; only the JSON Boolean `true` takes effect
@@ -4954,6 +4955,22 @@ On Windows, a bare name such as `acme-dev` doesn’t work, so [start the command
 
 Supply credentials through helper scripts and, for organizations, force a login method or organization. See [Authentication](</docs/en/authentication>).
 
+### `allowedAdminConsoleOrgUUIDs`
+
+List the [Enterprise Admin Console](<https://claude.com/docs/third-party/claude-desktop/admin-console-claude-code>) organizations whose settings a managed machine accepts when a developer signs in. Claude Code refuses a sign-in to any other Enterprise Admin Console organization. Requires Claude Code v2.1.336 or later. If developers in the listed organizations use `ANTHROPIC_API_KEY`, `ANTHROPIC_AUTH_TOKEN`, or `apiKeyHelper`, set this key and remove `forceLoginOrgUUID` and `forceLoginMethod`, which [block those credentials](</docs/en/authentication#restrict-login-to-your-organization>). The `allowedAdminConsoleOrgUUIDs` key doesn’t limit claude.ai or Claude Console logins. On v2.1.337 or later, also list each claude.ai or Claude Console organization whose [server-managed settings](</docs/en/server-managed-settings>) should apply in full on the machine.
+
+  * **Scope** : `Managed`. Set it in the MDM policy if the machine has one, otherwise in a managed settings file. Claude Code ignores the key in HKCU, in server-managed settings, in `policyHelper` output, and in a source that also sets `forceLoginOrgUUID`.
+  * **Type** : string, one UUID, or array of strings, several UUIDs
+  * **Default** : unset
+
+This example accepts settings from one organization:
+
+managed-settings.json
+
+    {
+      "allowedAdminConsoleOrgUUIDs": ["xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"]
+    }
+
 ### `allowedProviders`
 
 List the services a machine may reach Claude through, such as the Anthropic API, Amazon Bedrock, or an LLM gateway. A session on a provider that isn’t listed is refused at startup, at login, and when it next contacts the API, so switching to an unlisted provider mid-session is refused too. The [refusal message](</docs/en/errors#managed-settings-dont-allow-this-api-provider>) names what selected the provider and the steps to continue. Requires Claude Code v2.1.285 or later.
@@ -5051,7 +5068,7 @@ Unlike `awsAuthRefresh`, Claude Code always runs this command when it’s set, w
 
 ### `enforceAnthropicSignIn`
 
-Require a claude.ai login on Anthropic’s API, or an [Enterprise Admin Console](<https://claude.com/docs/third-party/claude-desktop/admin-console-claude-code>) sign-in. An Enterprise Admin Console sign-in counts only when `forceLoginOrgUUID` names your organization and you set no `policyHelper`. Requires Claude Code v2.1.329 or later. The key also stops Claude Desktop sessions that run on a cloud provider or gateway, so read [Require the sign-in with managed settings](<https://claude.com/docs/third-party/claude-desktop/admin-console-claude-code#require-the-sign-in-with-managed-settings>) first.
+Require a claude.ai login on Anthropic’s API, or an [Enterprise Admin Console](<https://claude.com/docs/third-party/claude-desktop/admin-console-claude-code>) sign-in. An Enterprise Admin Console sign-in meets the requirement only when you list your organization in `forceLoginOrgUUID` or `allowedAdminConsoleOrgUUIDs` and leave `policyHelper` unset. Requires Claude Code v2.1.329 or later. The key also stops Claude Desktop sessions that run on a cloud provider or gateway, so read [Require the sign-in with managed settings](<https://claude.com/docs/third-party/claude-desktop/admin-console-claude-code#require-the-sign-in-with-managed-settings>) first.
 
   * **Scope** : `Managed`. Set it in a managed settings file, where it applies even beneath server-managed settings. If the machine also has an MDM policy, set it there. Claude Code ignores the key in server-managed settings, HKCU, and policy helper output.
   * **Type** : Boolean
@@ -5244,7 +5261,7 @@ Turn off specific tools in the [Claude Code desktop app](</docs/en/desktop>). Th
 
 ### `browserExternalPageTools`
 
-Stop Claude from using its tools to read or act on external pages in the desktop app’s [Browser pane](</docs/en/desktop#browse-external-sites>). People in your organization can still open external sites themselves, and local dev server previews keep working with Claude’s tools. The desktop app reads this key; the terminal CLI ignores it.
+Stop Claude from using its tools to read or act on external pages in the desktop app’s [Browser pane](</docs/en/desktop#browse-external-sites>). People in your organization can still open external sites themselves, and local dev server previews in the Code tab keep working with Claude’s tools. The desktop app reads this key; the terminal CLI ignores it. In the desktop app’s [Cowork and chat](</docs/en/desktop#external-browsing-settings-also-apply-to-cowork-and-chat>), Claude can’t use its tools on pages in the built-in browser, including localhost pages.
 
   * **Scope** : `Managed`
   * **Type** : string, `"disabled"`; the desktop app also accepts `"disable"`, in either case
@@ -5260,11 +5277,11 @@ Any other value leaves Claude’s tools on, and a non-empty string that isn’t 
 
 ### `disableBrowserExternalNavigation`
 
-Turn off external browsing in the desktop app’s [Browser pane](</docs/en/desktop#browse-external-sites>) for people and Claude alike. Localhost dev server previews keep working. The Browser pane’s HTML previews in SSH and WSL sessions still open, but they [don’t run scripts](</docs/en/desktop#turn-off-scripts-in-ssh-and-wsl-previews-for-your-organization>). The desktop app reads this key; the terminal CLI ignores it. With the key set to `true`, in SSH and WSL sessions, the [**Files** pane](</docs/en/desktop#open-and-edit-files>) opens HTML files as code, which requires Claude Desktop v7.37095.0 or later.
+Turn off external browsing in the desktop app’s [Browser pane](</docs/en/desktop#browse-external-sites>) for people and Claude alike. Localhost dev server previews in the Code tab keep working. In the desktop app’s [Cowork and chat](</docs/en/desktop#external-browsing-settings-also-apply-to-cowork-and-chat>), the built-in browser is off for people and Claude. The Browser pane’s HTML previews in SSH and WSL sessions still open, but they [don’t run scripts](</docs/en/desktop#turn-off-scripts-in-ssh-and-wsl-previews-for-your-organization>). The desktop app reads this key; the terminal CLI ignores it. With the key set to `true`, in SSH and WSL sessions, the [**Files** pane](</docs/en/desktop#open-and-edit-files>) opens HTML files as code, which requires Claude Desktop v7.37095.0 or later.
 
   * **Scope** : `Managed`
   * **Type** : Boolean; only the JSON Boolean `true` takes effect
-    * `true`: the desktop app turns off external browsing in the Browser pane for people and Claude alike; localhost previews keep working
+    * `true`: the desktop app turns off external browsing in the Browser pane for people and Claude alike; localhost previews in the Code tab keep working
     * `false`: external browsing stays on
   * **Default** : unset, so external browsing is on
 
@@ -5499,12 +5516,12 @@ Without the split, Bash commands of about 7,000 characters or more can be trunca
 
 ### `forceRemoteSettingsRefresh`
 
-Block CLI startup until Claude Code has freshly fetched [server-managed settings](</docs/en/server-managed-settings>). If the fetch fails, Claude Code exits instead of continuing with cached or no settings. Set it when your environment can’t accept even a brief window in which a session runs without its managed policy. When the key is unset, Claude Code doesn’t block startup on the fetch, though when the developer signs in at startup it waits up to five seconds for the fetch. On a saved Team or Enterprise claude.ai login, [Anthropic usually requires the settings](</docs/en/server-managed-settings#fetch-and-caching-behavior>), and then a session with no recent cached copy can’t start until they load. A Cloud gateway session waits, and exits if the gateway can’t be reached.
+Block CLI startup until Claude Code has freshly fetched [server-managed settings](</docs/en/server-managed-settings>). If the fetch fails, Claude Code exits instead of continuing with cached or no settings. Set it when your environment can’t accept even a brief window in which a session runs without its managed policy. When you leave the key unset, developers might start a session before the fetch succeeds. On a saved Team or Enterprise claude.ai login, [Anthropic usually requires the settings](</docs/en/server-managed-settings#fetch-and-caching-behavior>), and then a session with no recent cached copy can’t start until the settings load. A Cloud gateway session waits, and exits if the gateway can’t be reached.
 
   * **Scope** : `Managed`. Claude Code honors a `true` from any admin-controlled managed source, even one that isn’t the highest-priority source.
   * **Type** : Boolean
     * `true`: Claude Code blocks startup until it has freshly fetched server-managed settings, and exits if the fetch fails
-    * `false`: unless Anthropic requires the settings, Claude Code doesn’t block startup on the fetch, though at a sign-in startup it waits up to five seconds for the fetch
+    * `false`: developers might start a session before the fetch succeeds
   * **Default** : `false`
 
 managed-settings.json
@@ -5550,7 +5567,7 @@ Taking `sandbox.credentials.awsPairs` and `sandbox.ripgrep` whole requires Claud
   * **`modelOverrides`** : pairs with `availableModels`. Claude Code takes `modelOverrides` from the highest source that sets it, unless a higher source sets `availableModels` without `modelOverrides`. In that case it ignores `modelOverrides` from every source.
   * **`forceLoginGatewayUrl`, `gatewayInternalNetworks`, and the `"gateway"` value of `forceLoginMethod`**: Claude Code never reads any of them from server-managed settings, so a value there neither applies nor hides one set in an MDM policy or managed settings file. Among the admin sources on the machine, only the highest-ranked one that carries a policy key supplies them, whether or not server-managed settings are also present.
   * **`forceLoginOrgUUID` and the `"claudeai"` and `"console"` values of `forceLoginMethod`**: look up which value applies in [Which managed source supplies login keys](</docs/en/managed-settings#which-managed-source-supplies-login-keys>) rather than in the table.
-  * **`enforceAnthropicSignIn`** : its entry’s Scope note says which sources supply it.
+  * **`enforceAnthropicSignIn` and `allowedAdminConsoleOrgUUIDs`**: each entry’s Scope note says which sources supply the key.
   * **`allowedProviders`** : after the table’s rule, the machine’s own list still limits the result, as its entry’s Scope note states.
 
 To confirm which sources combined on a machine, run `/status` and [read the `Setting sources` line](</docs/en/managed-settings#read-the-source-in-/status>).

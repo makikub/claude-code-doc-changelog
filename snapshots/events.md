@@ -15,7 +15,7 @@ To observe an event without changing it, do your work and return `next(e)`. This
       return next(e)
     })
 
-Before each tool runs, a dim line such as `● my-mod: Claude is about to use Bash` appears in the transcript, where `my-mod` is your plugin’s name. The tool runs as it would without the mod. To act after the event, `await next(e)`, do your work, and return the result. This hook logs each tool after it has run:
+Before each tool runs, a dim line such as `my-mod: Claude is about to use Bash` appears in the transcript, where `my-mod` is your plugin’s name. To act after the event, `await next(e)`, do your work, and return the result. This hook logs each tool after it has run:
 
     on('tool.call', async ($, e, next) => {
       // Let the tool run, and wait for its result

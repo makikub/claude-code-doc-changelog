@@ -182,7 +182,7 @@ In a [Code Mode](</docs/en/code-mode#permission-checks>) session, the classifier
 
 Inside the classifier, precedence works in four tiers:
 
-  * `hard_deny` rules block unconditionally. User intent and `allow` exceptions don’t apply.
+  * `hard_deny` rules block first. User intent and `allow` exceptions don’t apply.
   * `soft_deny` rules block next. User intent and `allow` exceptions can override these.
   * `allow` rules then override matching `soft_deny` rules as exceptions.
   * Explicit user intent overrides the remaining soft blocks: if the user’s message directly and specifically describes the exact action Claude is about to take, the classifier allows it even when a `soft_deny` rule matches. General requests don’t count as explicit intent. Asking Claude to “clean up the repo” doesn’t authorize force-pushing, but asking Claude to “force-push this branch” does.
