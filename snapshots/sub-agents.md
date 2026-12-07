@@ -949,7 +949,7 @@ To make one subagent compact earlier than it otherwise would, set `autoCompactWi
     autoCompactWindow: 200000
     ---
 
-Write the value as a plain integer such as `200000`, because in frontmatter Claude Code reads `200k` as 200, which is below the minimum. The subagent still loads and compacts as if the field were absent. To check whether Claude Code ignored your value, run `claude --debug` in your shell and search the debug log for `invalid autoCompactWindow`. If the value is `100000` or more and you still see no change, check for these causes:
+Write the value as a plain integer such as `200000`. To check whether Claude Code ignored your value, run `claude --debug` in your shell and search the debug log for `invalid autoCompactWindow`. If the value is `100000` or more and you still see no change, check for these causes:
 
   * **The value isn’t below the[auto-compact window](</docs/en/model-config#context-window-and-auto-compaction>) the subagent would otherwise inherit**: to compact earlier, set a value below that window.
   * **You run the whole session as this subagent with`--agent` or the `agent` setting**: the field has no effect there. To set the session’s window, see [Set the auto-compact window](</docs/en/model-config#set-the-auto-compact-window>).

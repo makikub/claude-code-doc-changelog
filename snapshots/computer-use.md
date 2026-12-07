@@ -1,4 +1,4 @@
-Computer use is available on macOS for Pro, Max, and Ultra plans, and in public beta for Team and Enterprise plans. It requires an interactive session. On Team and Enterprise, you need Claude Code v2.1.336 or later, and an Owner must turn on computer use for your organization.
+In the CLI, computer use requires macOS 14 or later and an interactive session. Computer use is available for Pro, Max, and Ultra plans, and in public beta for Team and Enterprise plans. On Team and Enterprise, you need Claude Code v2.1.336 or later, and an Owner must turn on computer use for your organization.
 
 Computer use lets Claude open apps, control your screen, and work on your machine the way you would. From the CLI, Claude can compile a Swift app, launch it, click through every button, and screenshot the result, all in the same conversation where it wrote the code. This page covers how computer use works in the CLI. For the Desktop app on macOS or Windows, see [computer use in Desktop](</docs/en/desktop#let-claude-use-your-computer>).
 
@@ -99,7 +99,7 @@ Claude Code downscales every screenshot before sending it to the model. You don�
 
 ### Stop at any time
 
-The first time Claude uses your computer in each turn, a macOS notification appears: “Claude is using your computer · press Esc to stop.” Press `Esc` anywhere to abort the current action immediately, or press `Ctrl+C` in the terminal. Either way, Claude stops, unhides your apps, and returns control to you. The session keeps the computer use lock until it exits. A second notification appears when Claude is done.
+To stop the turn and restore the hidden apps, press `Esc`. If Claude keeps working, press `Ctrl+C` in the terminal. The session keeps the computer use lock until it exits.
 
 ## Safety and the trust boundary
 
@@ -110,7 +110,7 @@ The built-in guardrails reduce risk without requiring configuration:
   * **Per-app approval** : Claude can only control apps you’ve approved in the current session.
   * **Sentinel warnings** : apps that grant shell, filesystem, or system settings access are flagged before you approve.
   * **Terminal excluded from screenshots** : Claude never sees your terminal window, so on-screen prompts in your session can’t feed back into the model.
-  * **Global escape** : the `Esc` key aborts computer use from anywhere, and the key press is consumed so prompt injection can’t use it to dismiss dialogs.
+  * **Global escape** : you can press `Esc` anywhere to stop a running action.
   * **Lock file** : only one session can control your machine at a time.
 
 ## Example workflows
@@ -172,7 +172,7 @@ macOS sometimes requires a restart of the requesting process after you grant Scr
 
 The server only appears on eligible setups. Check that:
 
-  * You’re on macOS. Computer use in the CLI is not available on Linux or Windows. On Windows, use [computer use in Desktop](</docs/en/desktop#let-claude-use-your-computer>) instead.
+  * You’re on macOS 14 or later. On Windows, use [computer use in Desktop](</docs/en/desktop#let-claude-use-your-computer>) instead.
   * Your plan [includes computer use](</docs/en/feature-availability#availability-by-subscription-plan>). Run `/status` to confirm your subscription.
   * You’re authenticated through claude.ai. Computer use is not available with third-party providers like Amazon Bedrock, Google Cloud’s Agent Platform, or Microsoft Foundry. If you access Claude exclusively through a third-party provider, you need a separate claude.ai account to use this feature.
   * You’re in an interactive session. Computer use is not available in non-interactive mode with the `-p` flag.

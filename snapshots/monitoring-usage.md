@@ -159,7 +159,7 @@ If `host.name` and `host.id` are missing, check where and when you set `OTEL_RES
 
 ### Traces (beta)
 
-Distributed tracing exports spans that link each user prompt to the API requests and tool executions it triggers, so you can view a full request as a single trace in your tracing backend. Tracing is off by default. To enable it, set both `CLAUDE_CODE_ENABLE_TELEMETRY=1` and `CLAUDE_CODE_ENHANCED_TELEMETRY_BETA=1`, then set `OTEL_TRACES_EXPORTER` to choose where spans are sent. Traces reuse the common OTLP configuration for endpoint, protocol, headers, and mTLS. On machines with managed settings, Claude Code may remove developer-set per-signal credentials and endpoints at startup.
+Distributed tracing exports spans that link a user prompt to the API requests and tool executions it triggers. You can view a full request as a single trace in your tracing backend. Tracing is off by default. To enable it, set both `CLAUDE_CODE_ENABLE_TELEMETRY=1` and `CLAUDE_CODE_ENHANCED_TELEMETRY_BETA=1`, then set `OTEL_TRACES_EXPORTER` to choose where spans are sent. Traces reuse the common OTLP configuration for endpoint, protocol, headers, and mTLS. On machines with managed settings, Claude Code may remove developer-set per-signal credentials and endpoints at startup.
 
 Environment Variable| Description| Example Values
 ---|---|---
@@ -174,7 +174,7 @@ Spans redact user prompt text, tool input details, and tool content by default. 
 
 #### Span hierarchy
 
-Each user prompt starts a `claude_code.interaction` root span. API calls, tool calls, and hook executions are recorded as its children. Tool spans have two child spans of their own: one for the time spent waiting on a permission decision and one for the execution itself. When the Agent tool, or legacy Task tool, spawns a subagent, the subagent’s API and tool spans nest under the parent’s `claude_code.tool` span. In Code Mode, [calls from code](</docs/en/code-mode#trace-calls-from-code>) nest under the `REPL` tool’s `claude_code.tool.execution` span.
+A user prompt that starts a turn opens a `claude_code.interaction` root span. API calls, tool calls, and hook executions are recorded as that span’s children. Tool spans have two child spans of their own: one for the time spent waiting on a permission decision and one for the execution itself. When the Agent tool, or legacy Task tool, spawns a subagent, the subagent’s API and tool spans nest under the parent’s `claude_code.tool` span. In Code Mode, [calls from code](</docs/en/code-mode#trace-calls-from-code>) nest under the `REPL` tool’s `claude_code.tool.execution` span.
 
     claude_code.interaction
     ├── claude_code.llm_request
@@ -518,7 +518,7 @@ Events that Claude Code logs before a developer signs in don’t carry the gatew
 
 For the identity attributes on Claude Desktop and Cowork sessions that connect through a gateway, see the [gateway `telemetry` reference](</docs/en/claude-apps-gateway-config#telemetry>). Events additionally include the following attributes. These are never attached to metrics because they would cause unbounded cardinality:
 
-  * `prompt.id`: UUID correlating a user prompt with all subsequent events until the next prompt. See Event correlation attributes.
+  * `prompt.id`: UUID correlating a user prompt with all subsequent events until Claude Code clears or replaces it. See Event correlation attributes.
   * `workspace.host_paths`: host workspace directories selected in the desktop app, as a string array
   * `workflow.run_id`: run identifier, prefixed `wf_`, on the API and tool events emitted by agents that belong to a [Workflow](</docs/en/workflows>) tool run. Filtering events by one `workflow.run_id` reconstructs that run’s API requests and tool results. The identifier covers the agents the workflow script spawns and any agents those spawn in turn, such as skill invocations. It matches the run identifier reported in the Workflow tool result.
   * `workflow.name`: name of the workflow, its script’s `meta.name`, emitted alongside `workflow.run_id`. Built-in workflow names appear verbatim when the run executes the unmodified built-in script. User-authored names, including edited copies of built-in scripts, are replaced with `custom` unless `OTEL_LOG_TOOL_DETAILS=1` is set.
@@ -638,17 +638,17 @@ Claude Code exports the following events via OpenTelemetry logs/events (when `OT
 
 #### Event correlation attributes
 
-When a user submits a prompt, Claude Code may make multiple API calls and run several tools. The `prompt.id` attribute lets you tie all of those events back to the single prompt that triggered them.
+When a user submits a prompt, Claude Code may make multiple API calls and run several tools. The `prompt.id` attribute lets you tie all of those events back to the prompt that triggered them. More than one `user_prompt` event can carry the same `prompt.id`: an event with `delivery.mode` set to `mid_turn` carries the `prompt.id` of the running [turn](</docs/en/glossary#turn>).
 
 Attribute| Description
 ---|---
-`prompt.id`| UUID v4 identifier linking all events produced while processing a single user prompt
+`prompt.id`| UUID v4 identifier linking all events produced while processing a user prompt
 `event.sequence`| 0-based counter for ordering events, counted per Claude Code process rather than per session
 `message.uuid`| UUID of the message as persisted in the session transcript, the `~/.claude/projects/*/*.jsonl` files. Present on `assistant_response`, on `api_response_body`, and on `user_prompt` except for command dispatches, which can produce zero or many messages. On `api_response_body`, and on an `assistant_response` event without a `tool_use_id`, this is the response’s final transcript entry, which the next turn’s `parentUuid` chains from. Requires Claude Code v2.1.274 or later on `api_response_body`
 `request_id`| Server-assigned ID of the API request, read from the `request-id` response header, such as `req_011...`. On a response with no `request-id` header, as on [Amazon Bedrock](</docs/en/amazon-bedrock>), the value comes from the `x-amzn-requestid` header instead. Present on `api_request`, `api_error`, `api_refusal`, `assistant_response`, `api_response_body`, `tool_result`, and `tool_decision` when the response carries either header. Matches the same attribute on the `llm_request` trace span. The `x-amzn-requestid` source requires Claude Code v2.1.282 or later
 `client_request_id`| Client-generated UUID sent as the `x-client-request-id` request header. Present on `api_request` and `api_error` on first-party API connections; absent on third-party provider backends and when the request was retried through the non-streaming fallback. Pairs a request with its response and remains available for failures such as timeouts that never produced a server `request_id`. Matches the same attribute on the `llm_request` trace span
 
-To trace all activity triggered by a single prompt, filter your events by a specific `prompt.id` value. This returns the user_prompt event, any api_request events, and any tool_result events that occurred while processing that prompt. `event.sequence` starts at 0 each time a Claude Code process starts and counts up for the life of that process. It keeps counting across `/clear`, which assigns a new `session.id`. If you [resume a session without forking](</docs/en/how-claude-code-works#resume-or-fork-sessions>), the session keeps its `session.id` but takes its `event.sequence` values from the process that resumed it, so within one session a later event can carry a lower value than an earlier one, or repeat one. To order a session’s events, sort by `event.timestamp` and use `event.sequence` to order events that share a timestamp. For message-level reconstruction, each event class carries a key that matches a field in the session transcript. The transcript entry format is [internal to Claude Code](</docs/en/sessions#where-transcripts-are-stored>) and changes between versions, so a pipeline that joins on these fields can break on any release; treat the joins as version-specific rather than a stable contract:
+To trace all activity triggered by a prompt, filter your events by a specific `prompt.id` value. This returns the user_prompt events, any api_request events, and any tool_result events that occurred while processing that prompt. `event.sequence` starts at 0 each time a Claude Code process starts and counts up for the life of that process. It keeps counting across `/clear`, which assigns a new `session.id`. If you [resume a session without forking](</docs/en/how-claude-code-works#resume-or-fork-sessions>), the session keeps its `session.id` but takes its `event.sequence` values from the process that resumed it, so within one session a later event can carry a lower value than an earlier one, or repeat one. To order a session’s events, sort by `event.timestamp` and use `event.sequence` to order events that share a timestamp. For message-level reconstruction, each event class carries a key that matches a field in the session transcript. The transcript entry format is [internal to Claude Code](</docs/en/sessions#where-transcripts-are-stored>) and changes between versions, so a pipeline that joins on these fields can break on any release; treat the joins as version-specific rather than a stable contract:
 
   * `message.uuid` on `user_prompt`, `assistant_response`, and `api_response_body`
   * `request_id` on the API events, persisted as `requestId` on the transcript’s assistant entries
@@ -656,7 +656,7 @@ To trace all activity triggered by a single prompt, filter your events by a spec
 
 #### User prompt event
 
-Logged when a prompt is submitted, including on turns Claude Code starts on its own. **Event Name** : `claude_code.user_prompt` **Attributes** :
+Logged when a prompt is submitted, including on turns Claude Code starts on its own. An event with `delivery.mode` set to `mid_turn` records a prompt that Claude Code took from the queue during a [turn](</docs/en/glossary#turn>), such as a [message queued while Claude runs tool calls](</docs/en/interactive-mode#when-claude-code-sends-what-you-queued>). It carries that turn’s `prompt.id`. If you join `user_prompt` events to other events on `prompt.id`, the result repeats that turn’s rows for each `mid_turn` event: join only `user_prompt` events that have no `delivery.mode` attribute. **Event Name** : `claude_code.user_prompt` **Attributes** :
 
   * All standard attributes
   * `event.name`: `"user_prompt"`
@@ -665,7 +665,8 @@ Logged when a prompt is submitted, including on turns Claude Code starts on its 
   * `prompt_length`: Length of the prompt
   * `prompt`: Prompt content. Redacted by default. Set `OTEL_LOG_USER_PROMPTS=1` to include it
   * `prompt_text`: Same value as `prompt`, redacted under the same gate. A backend that stores dotted attribute names as nested objects reads `prompt.id` as `id` inside an object named `prompt` and can lose the prompt string. Read `prompt_text` there instead. Requires Claude Code v2.1.287 or later
-  * `message.uuid`: UUID of the resulting user message, matching the persisted transcript entry. Absent on command dispatches, which can produce zero or many messages.
+  * `message.uuid`: UUID of the resulting user message, matching the persisted transcript entry. Absent on command dispatches, which can produce zero or many messages. On a `mid_turn` event, look for this value in the `attachment.source_uuid` of the transcript’s `queued_command` attachment entries. Not every `mid_turn` event has such an entry.
+  * `delivery.mode`: `"mid_turn"` when Claude Code took the prompt from the queue during a turn. Not set when the prompt started a turn. Requires Claude Code v2.1.324 or later.
   * `command_name`: Command name when the prompt invokes one. Built-in and bundled command names such as `compact` or `debug` are emitted as-is; aliases such as `reset` emit as typed rather than the canonical name. Custom, plugin, and MCP command names collapse to `custom` or `mcp` unless `OTEL_LOG_TOOL_DETAILS=1` is set
   * `command_source`: Origin of the command when present: `builtin`, `custom`, or `mcp`. Plugin-provided commands report as `custom`
 
@@ -717,7 +718,7 @@ Logged when a tool completes execution. Not emitted if the tool call was rejecte
     * For MCP tools: includes `mcp_server_name`, `mcp_tool_name`
     * For Skill tool: includes `skill_name`
     * For Agent tool or legacy Task tool: includes `subagent_type`
-  * `tool_input` (when `OTEL_LOG_TOOL_DETAILS=1`): JSON-serialized tool arguments. Individual values over 512 characters are truncated, and the full payload is bounded to ~4 K characters. Applies to all tools including MCP tools.
+  * `tool_input` (when `OTEL_LOG_TOOL_DETAILS=1`): JSON-serialized tool arguments, including for MCP tools. Values over 512 characters, deep nesting, and large collections are truncated, and the full payload is bounded to ~4 K characters. On v2.1.332 or later, the `message` argument of `SendUserMessage` and Cowork’s `mcp__cowork__send_user_message` shows as `<N chars; not recorded>` unless you include response text.
 
 #### API request event
 
@@ -1378,12 +1379,12 @@ The standard attributes on each event include the authenticated user’s identit
 
 ### Audit MCP activity
 
-To capture MCP server activity with full call detail, enable the logs exporter and set `OTEL_LOG_TOOL_DETAILS=1`. Each MCP operation then produces structured events that carry the server name, tool name, and call arguments alongside the standard identity attributes:
+To capture MCP server activity with call detail, enable the logs exporter and set `OTEL_LOG_TOOL_DETAILS=1`. MCP operations then produce structured events with details such as the server name, tool name, and call arguments alongside the standard identity attributes:
 
 Event| What it records for MCP
 ---|---
 `mcp_server_connection`| Server connect, disconnect, and connection failure with `server_name`, `transport_type`, `server_scope`, and error detail
-`tool_result`| Each MCP tool call with `tool_name` and `mcp_server_scope`, a `tool_parameters` payload containing `mcp_server_name` and `mcp_tool_name`, and a `tool_input` payload containing the call arguments
+`tool_result`| MCP tool calls that ran without being interrupted, with `tool_name` and `mcp_server_scope`, a `tool_parameters` payload containing `mcp_server_name` and `mcp_tool_name`, and a `tool_input` payload containing the call arguments
 `tool_decision`| Whether the call was allowed or denied, whether the decision came from config, a hook, or the user, and a `tool_parameters` payload containing `mcp_server_name` and `mcp_tool_name`
 
 Without `OTEL_LOG_TOOL_DETAILS`, these events drop the identifying detail:

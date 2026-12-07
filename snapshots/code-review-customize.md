@@ -24,7 +24,7 @@ Put project-wide rules in your repository’s `CLAUDE.md` files, which Code Revi
 
 Before you rely on a subdirectory file, protect your default branch and check what a review reads for your branch setup.
 
-The Code Review service and the local [`/code-review` command](</docs/en/code-review-local>) are two separate tools, and they read different files. The service reads both `CLAUDE.md` and `REVIEW.md`. The `/code-review` command, which you run inside a Claude Code session on your own machine, reads your `CLAUDE.md` files and not `REVIEW.md`. Put guidance you want applied in both places in `CLAUDE.md`, and keep `REVIEW.md` for rules specific to pull request review.
+The local [`/code-review` command](</docs/en/code-review-local>) also follows your root `REVIEW.md`, in Claude Code v2.1.333 or later. For subdirectory files, see [What the review reads and edits](</docs/en/code-review-local#what-the-review-reads-and-edits>).
 
 ### When a subdirectory REVIEW.md doesn’t apply
 
