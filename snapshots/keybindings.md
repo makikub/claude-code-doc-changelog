@@ -40,6 +40,7 @@ Context| Description
 `Settings`| Settings menu
 `Confirmation`| Permission and confirmation dialogs
 `Tabs`| Tab navigation components
+`PermissionPrompt`| Permission prompt you can report as unwanted
 `Help`| Help menu is visible
 `Transcript`| Transcript viewer
 `HistorySearch`| History search mode (Ctrl+R)
@@ -160,11 +161,12 @@ With these bindings, `y` and `n` still type as letters while a text field has fo
 
 ### Permission actions
 
-Actions available in the `Confirmation` context for permission dialogs:
+Actions for permission dialogs:
 
 Action| Default| Description
 ---|---|---
 `permission:toggleDebug`| (unbound)| Claude Code doesn’t respond to this action, and a `keybindings.json` that names it remains valid
+`permissionPrompt:reportUnwanted`| Ctrl+X R, Ctrl+X Ctrl+R| Report a permission prompt as unwanted when it shows the `report unwanted prompt` hint. The prompt still waits for your answer. To rebind this action, use the `PermissionPrompt` context and only letter keys, with Ctrl or Alt on the first key. Requires v2.1.335 or later. The Ctrl+X Ctrl+R default requires v2.1.337 or later
 
 ### Transcript actions
 
@@ -521,6 +523,7 @@ This also works for chord bindings. Unbinding every chord that shares a prefix f
 
   * `Chat`: `ctrl+x ctrl+k`, `ctrl+x ctrl+e`, `ctrl+x enter`, `ctrl+x ctrl+a`, `ctrl+x ctrl+s`, `ctrl+x tab`, `ctrl+x ctrl+=`, `ctrl+x ctrl+-`, `ctrl+x ctrl+_`, `ctrl+x =`, and `ctrl+x -`
   * `Task`: `ctrl+x ctrl+b`
+  * `PermissionPrompt`: `ctrl+x r` in v2.1.335 or later, and `ctrl+x ctrl+r` in v2.1.337 or later
   * `DiffPanel`: `ctrl+x b`
   * `Pane`: `ctrl+x left`, `ctrl+x right`, `ctrl+x up`, `ctrl+x down`, and `ctrl+x x`
   * `PaneField`: `ctrl+x x`
@@ -533,6 +536,13 @@ The `ctrl+x enter` chord requires v2.1.247 or later, `ctrl+x b`, `ctrl+x ctrl+a`
           "context": "Task",
           "bindings": {
             "ctrl+x ctrl+b": null
+          }
+        },
+        {
+          "context": "PermissionPrompt",
+          "bindings": {
+            "ctrl+x r": null,
+            "ctrl+x ctrl+r": null
           }
         },
         {

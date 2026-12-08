@@ -361,7 +361,7 @@ Setting| Description
 [`managedSourcesBehavior`](</docs/en/settings-reference#managedsourcesbehavior>)| Whether Claude Code applies only the highest-priority managed source or composes every one of them
 [`parentSettingsBehavior`](</docs/en/settings-reference#parentsettingsbehavior>)| Whether host-supplied parent settings merge under the managed policy
 [`pluginSuggestionMarketplaces`](</docs/en/settings-reference#pluginsuggestionmarketplaces>)| Marketplaces whose plugins Claude Code may suggest to users in the terminal
-[`pluginTrustMessage`](</docs/en/settings-reference#plugintrustmessage>)| Custom message appended to the plugin trust warning shown before installation
+[`pluginTrustMessage`](</docs/en/settings-reference#plugintrustmessage>)| Custom message appended to the plugin trust warning
 [`policyHelper`](</docs/en/settings-reference#policyhelper>)| Executable that computes managed settings at startup; see [Compute managed settings with a policy helper](</docs/en/settings-reference#policyhelper>)
 [`sandbox.filesystem.allowManagedReadPathsOnly`](</docs/en/settings-reference#sandbox-filesystem-allowmanagedreadpathsonly>)| When `true`, only `filesystem.allowRead` paths from managed settings are respected. `denyRead` still merges from all sources
 [`sandbox.network.allowManagedDomainsOnly`](</docs/en/settings-reference#sandbox-network-allowmanageddomainsonly>)| Honor only managed `allowedDomains` and `WebFetch(domain:...)` allow rules; block other domains without prompting

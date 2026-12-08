@@ -3,7 +3,7 @@ This page collects short recipes for everyday development. For higher-level guid
   * Prompt recipes for exploring code, fixing bugs, refactoring, testing, PRs, and documentation
   * Resume previous conversations so a task can span multiple sittings
   * Run parallel sessions with worktrees so concurrent edits don’t collide
-  * Plan before editing to review changes before they touch disk
+  * Plan before editing to review the approach before Claude starts the work
   * Delegate research to subagents to keep your main context clean
   * Pipe Claude into scripts for CI and batch processing
 
@@ -247,7 +247,7 @@ Tips:
 
 ### Work in notes and non-code folders
 
-Claude Code works in any directory. Run it inside a notes vault, a documentation folder, or any collection of markdown files to search, edit, and reorganize content the same way you would code. The `.claude/` directory and `CLAUDE.md` sit alongside other tools’ config directories without conflict. Claude reads files fresh on each tool call, so it sees edits you make in another application the next time it reads that file.
+Claude Code works in any directory. Run it inside a notes vault, a documentation folder, or any collection of markdown files to search, edit, and reorganize content the same way you would code. Claude reads files fresh on each tool call, so it sees edits you make in another application the next time it reads that file.
 
 * * *
 
@@ -330,7 +330,7 @@ See [MCP resources](</docs/en/mcp#use-mcp-resources>) for details.
 Tips:
 
   * File paths can be relative or absolute
-  * Type `@` to open a path suggestion menu, then press Enter or Tab to accept the highlighted path and Enter again to send the message
+  * Type `@` to open a suggestion menu and press Tab to complete the path
   * @ file references add `CLAUDE.md` in the file’s directory and parent directories to context
   * Directory references show file listings, not contents
   * You can reference multiple files in a single message (for example, “@file1.js and @file2.js”)
@@ -402,7 +402,7 @@ Run the same command with a different name in a second terminal to start an isol
 
 ## Plan before editing
 
-For changes you want to review before they touch disk, switch to plan mode. Claude reads files and proposes a plan but makes no edits until you approve. The status bar shows `⏸ plan mode on` while plan mode is active.
+For changes you want to review first, switch to plan mode. Claude reads files and proposes a plan before starting the work. The status bar shows `⏸ plan mode on` while plan mode is active.
 
     claude --permission-mode plan
 

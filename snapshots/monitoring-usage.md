@@ -215,7 +215,7 @@ Attribute| Description| Gated by
 `effort`| [Effort level](</docs/en/model-config#adjust-effort-level>) applied to the request: `low`, `medium`, `high`, `xhigh`, or `max`. Absent when Claude Code sends no effort level, for example on a model that doesn’t support effort. Requires Claude Code v2.1.274 or later|
 `llm_request.context`| `interaction`, `tool`, or `standalone` depending on the parent span|
 `duration_ms`| Wall-clock duration including retries|
-`ttft_ms`| Time to first token in milliseconds|
+`ttft_ms`| Time from request start until the first event of the API’s response stream arrives, in milliseconds. That stream event comes before the first token|
 `first_content_ms`| Time from request start to the first content block of the successful attempt, in milliseconds. Absent on requests that fell back to the non-streaming path. Requires Claude Code v2.1.268 or later|
 `input_tokens`| Input token count from the API usage block. Excludes tokens read from or written to the prompt cache, which are reported in `cache_read_tokens` and `cache_creation_tokens`|
 `output_tokens`| Output token count|
@@ -732,6 +732,7 @@ Logged for each API request to Claude. **Event Name** : `claude_code.api_request
   * `cost_usd`: Estimated cost in USD
   * `cost_usd_micros`: Estimated cost in millionths of a US dollar, emitted as an integer
   * `duration_ms`: Request duration in milliseconds
+  * `ttft_ms`: Milliseconds from the start of the request until the first event of the API’s response stream arrives. The name stands for time to first token, but that stream event comes before the first token. Requires Claude Code v2.1.268 or later
   * `input_tokens`: Number of input tokens, excluding tokens read from or written to the prompt cache
   * `output_tokens`: Number of output tokens
   * `cache_read_tokens`: Number of tokens read from cache
@@ -845,6 +846,7 @@ Logged when a tool permission decision is made (accept/reject). **Event Name** :
       * The auto mode classifier, whose verdict the same event records in `classifier_verdict`
       * A grant for the rest of the session, given at an earlier permission prompt in the same interactive CLI session
       * The tool being inherently safe
+      * An Agent SDK [`canUseTool`](</docs/en/agent-sdk/typescript#canusetool>) callback or [`--permission-prompt-tool`](</docs/en/cli-reference#cli-flags>) tool that answers with [`decisionClassification: "config"`](</docs/en/agent-sdk/typescript#permissionresult>). Requires Claude Code v2.1.336 or later
 The `source` value doesn’t indicate which of these sources matched. When `classifier_verdict` is present, it gives the classifier outcome that decided the call. No `tool_decision` attribute names the permission rule or setting that refused the call. Claude Code also reports `"config"` when the permission prompt request itself fails. For example, that request fails when the Agent SDK’s [`canUseTool`](</docs/en/agent-sdk/typescript#canusetool>) callback or the [`--permission-prompt-tool`](</docs/en/cli-reference#cli-flags>) tool returns an invalid result, or when the input stream closes while the request is pending.
     * `"hook"`: A `PreToolUse` or `PermissionRequest` hook returned the decision.
     * `"user_permanent"`: Emitted when the user chose “Yes, and don’t ask again for …” at a permission prompt, which saves an allow rule to their personal settings. In the interactive CLI this is emitted only for that choice itself; later calls that match the saved rule emit `"config"` instead. In Agent SDK or non-interactive `-p` sessions, both the initial choice and later rule matches emit `"user_permanent"`. Treated as an accept.

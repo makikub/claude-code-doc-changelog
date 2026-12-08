@@ -85,6 +85,7 @@ Message| Section
 `Remote Control didn't finish connecting`| [Start a Remote Control session](</docs/en/remote-control#start-a-remote-control-session>)
 `Remote Control is disabled by your organization's policy`| [Troubleshoot Remote Control](</docs/en/remote-control#remote-control-is-disabled-by-your-organizations-policy>)
 `Remote Control was turned off by your organization's policy`| [Troubleshoot Remote Control](</docs/en/remote-control#remote-control-was-turned-off-by-your-organizations-policy>)
+`Trusted devices now required — run /remote-control to start a new session`| [Troubleshoot Remote Control](</docs/en/remote-control#trusted-devices-now-required>)
 `Didn't start session <id>` followed by `(its folder was picked on claude.ai)`, or a session title that starts with `Couldn't start —` and mentions a picked folder| If the message or title names a fix, follow it. Otherwise, start a new session without picking a subfolder.
 `Session failed: working folder not found:`| [Troubleshoot Remote Control](</docs/en/remote-control#working-folder-not-found>)
 `The program file this Remote Control started from is gone`| [Troubleshoot Remote Control](</docs/en/remote-control#program-file-is-gone>)
@@ -479,6 +480,7 @@ Message| Section
 `cannot read file_path (...) — the file could not be examined, and no one can answer the approval card`| Tool errors
 `WebFetch cannot fetch localhost or other hostnames without a dot`| Tool errors
 `Claude Code is unable to fetch from ...`| Tool errors
+`No data for <n>s. The site or this network isn't answering.`| If the site is slow, set the [`CLAUDE_CODE_WEBFETCH_SILENCE_MS`](</docs/en/env-vars#variables>) environment variable to a longer time in milliseconds.
 `The safety check for domain ... is rate-limited`| Tool errors
 `The safety check for domain ... is temporarily rate-limited`| Tool errors
 `Unable to verify if domain ... is safe to fetch`| Tool errors
