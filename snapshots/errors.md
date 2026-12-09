@@ -27,6 +27,7 @@ Message| Section
 `The request to <model> failed with HTTP <status>, so auto mode cannot determine the safety of...`| Server errors
 `Auto mode could not evaluate this action and is blocking it for safety`| Server errors
 `Not run · auto mode's check had no usable answer`| Server errors
+`Agent's <tool> not run · auto mode's check had no usable answer` / `<N> agent actions not run · auto mode's check had no usable answer`| Server errors
 `Auto mode classifier transcript exceeded context window`| Server errors
 `Agent aborted: auto mode classifier request refused by the safety safeguard`| Server errors
 `The server-side auto mode classifier gave no verdict`| Server errors
@@ -102,6 +103,8 @@ Message| Section
 `Warning: this sign-in`| [Check when a stored login ends](</docs/en/authentication#check-when-a-stored-login-ends>)
 `The browser can't return the sign-in to Claude Code automatically`| Authentication
 `Couldn't start the local listener that receives the browser sign-in. Try again.`| Authentication
+`The sign-in service couldn't finish signing you in (HTTP <status>)`| [Login and authentication](</docs/en/troubleshoot-install#login-and-authentication>)
+`Couldn't get an answer from the sign-in service`| [Network access requirements](</docs/en/network-config#network-access-requirements>)
 `Failed to start OAuth callback server`| Authentication
 `Claude login not accepted · Run /login, then try again`| Authentication
 `Artifacts need a claude.ai login`| Authentication
@@ -130,6 +133,7 @@ Message| Section
 `Your account is on hold and can't use Claude Code. View details or appeal: https://claude.ai/restricted`| Authentication
 `This account is on hold and can't sign in` / `This Claude Design account is on hold` / `The account signed in to Claude Design is on hold`| Open the link in the message to view details or appeal.
 `Your account is on hold and can't sign in to Claude Code. View details or appeal: https://claude.ai/restricted`| Authentication
+`[ACTION REQUIRED] We've updated our Consumer Terms and Privacy Policy` / `[ACTION REQUIRED] An update to our Consumer Terms and Privacy Policy has taken effect`| Run `claude` or open the link, whichever the message names. If the message names an account, sign in to claude.ai as that account.
 `Anthropic profile login expired · Re-authenticate your Anthropic profile`| Authentication
 `Login expired · Run /login to sign in again, or re-authenticate your Anthropic profile`| Authentication
 `Anthropic profile login expired · Run /login to use your claude.ai account instead, or re-authenticate the profile`| Authentication
@@ -142,6 +146,7 @@ Message| Section
 `MCP server "<name>" requires re-authorization (token expired)`| Authentication
 `Couldn't read the stored credentials for MCP server "<name>", so the request didn't run`| Authentication
 `A request to MCP server "<name>" was sent without your stored credentials`| Authentication
+`Couldn't remove the saved sign-in for "<name>"` / `Couldn't confirm the sign-out from "<name>"`| [Authenticate from the command line](</docs/en/mcp#authenticate-from-the-command-line>)
 `This server's URL is missing or not a valid URL, so sign-in can't start`| Authentication
 `This service doesn't accept sign-ins from Claude Code` / `Incompatible auth server: does not support dynamic client registration`| [Use pre-configured OAuth credentials](</docs/en/mcp#use-pre-configured-oauth-credentials>)
 `Issuer mismatch in authorization response (RFC 9207)`| Authentication
@@ -175,6 +180,7 @@ Message| Section
 `SSL certificate verification failed`| Network
 `SSL certificate error (...)` during login or startup| Network
 `unable to get local issuer certificate`| Network
+`API Error: Request blocked before it reached Anthropic's API (HTTP 403)`| [Proxy configuration](</docs/en/network-config#proxy-configuration>) if you use a proxy, or [supported countries](<https://www.anthropic.com/supported-countries>) for your region
 `403` with `x-deny-reason: host_not_allowed` in a cloud session or cloud scheduled task| Network
 `proxy refused the connection`| Network
 `403` with `GitHub GraphQL is not available from Claude Code sessions` in a cloud session| [GitHub proxy](</docs/en/cloud-environments#github-proxy>)
@@ -191,6 +197,7 @@ Message| Section
 `Prompt is too long` / `Input is too long for requested model`| Request errors
 `Prompt is too long · automatic compaction failed:`| Request errors
 `Prompt is too long · this conversation is a single exchange` / `A single-exchange conversation cannot be compacted`| Request errors
+`Prompt is too long · the provider said:`| Request errors
 `Context limit reached · /compact or /clear to continue`| Request errors
 `Context limit reached · /clear to continue`| Request errors
 `Could not compact`| Run the command the message names. If it names none, fix any error it shows, then run `/compact`.
@@ -225,10 +232,12 @@ Message| Section
 `Claude Code ... is older than the minimum version required by your organization's policy`| Request errors
 `Model ... is restricted by your organization's settings`| Request errors
 `Model ... is not available. Your organization restricts model selection.`| Request errors
+`Couldn't check whether your account can use this model`| [Setting your model](</docs/en/model-config#setting-your-model>)
 `Can't switch to the default model`| Request errors
 `Model switch ... blocked by a PreModelSwitch hook`| Request errors
 `couldn't save it as your default` / `couldn't confirm it was saved as your default`| Request errors
 `is less capable than the current main model` / `Advisor will not activate on the main model` / `cannot advise`| Request errors
+`Fast mode needs Vertex region global, us or eu`| [Use fast mode on Agent Platform](</docs/en/fast-mode#use-fast-mode-on-agent-platform>)
 `thinking.type.enabled is not supported for this model`| Request errors
 `Effort '<level>' isn't available with thinking turned off on this model`| Request errors
 `effort '<level>' is not supported when thinking is disabled`| Request errors
@@ -273,6 +282,7 @@ Message| Section
 `Cloud sessions aren't available with this Console sign-in. They need a claude.ai sign-in.`| [Unable to get organization UUID](</docs/en/claude-code-on-the-web#unable-to-get-organization-uuid>)
 `Cloud sessions need a claude.ai sign-in`| [Unable to get organization UUID](</docs/en/claude-code-on-the-web#unable-to-get-organization-uuid>)
 `Nothing was stashed: "<path>" is now a folder in place of a tracked file or link` / `are now folders in place of tracked files or links`| Command-line errors
+`Nothing was stashed: this checkout has a MERGE_AUTOSTASH record` / `Nothing was stashed: refs/stash is set, but git lists no stash entries` / `the stash list holds something /teleport did not put there`| [Teleport requirements](</docs/en/claude-code-on-the-web#teleport-requirements>)
 `Error: --json-schema is not a valid JSON Schema`| Command-line errors
 `Error: Invalid --agents configuration:`| Command-line errors
 `Error: --agents takes a JSON object, or a file path only with --print (-p)`| Command-line errors
@@ -318,6 +328,8 @@ Message| Section
 `This skill, command or hook and the arguments filled into it add up to more than 4,000,000 characters`| Command-line errors
 `Input must be provided either through stdin or as a prompt argument when using --print`| Command-line errors
 `Claude Code can't read the keyboard here: stdin is not a terminal`| Command-line errors
+`Claude Code can't prompt here: stdin and stdout are both piped or redirected`, from `claude purge`| [Clear local data](</docs/en/claude-directory#clear-local-data>)
+`Git would use a repository that Claude Code cannot match to this project or to one you trusted` / `Claude Code cannot tell which repository git would use here`| [Workspace trust](</docs/en/permissions#project-allow-rules-and-workspace-trust>)
 `Error: Input contained only whitespace`| Command-line errors
 `Blank prompt — the message was only whitespace, so nothing was sent to the model.`| Command-line errors
 `Error: stream-json input carried over 256M characters with no newline`| Command-line errors
@@ -351,15 +363,19 @@ Message| Section
 `Failed to open Claude Desktop. Please try opening it manually.`| Command-line errors
 `Couldn't read your Zed keymap` / `Couldn't back up your Zed keymap` / `Couldn't update your Zed keymap` / `Your Zed keymap is a symbolic link`| Command-line errors
 `Your Zed keymap isn't a readable list of keybindings`| Command-line errors
+`--desktop requires signing in with a Claude account`| [Coming from the CLI?](</docs/en/desktop#coming-from-the-cli>)
 `Skill usage reports are not available on this connection.`| Command-line errors
 `Custom output styles can't be selected over Remote Control or from a relayed message`| Command-line errors
 `Output styles are saved to local settings (.claude/settings.local.json), which this session doesn't load`| Command-line errors
 `/recap only runs when you ask for it yourself in this session`| Command-line errors
 `/feedback is disabled by your organization's policy`, or the same for `/bug` or `/share`| Command-line errors
+`Sandbox settings not changed: <path> couldn't be updated`| [Sandboxing troubleshooting](</docs/en/sandboxing#%2Fsandbox-prints-sandbox-settings-not-changed>)
+`Voice mode is turned off by` / `Voice mode is turned on by`| [Settings precedence](</docs/en/settings#settings-precedence>)
 ``plugin eval` is currently in early access` / ``plugin eval` is currently unavailable`| Plugin errors
 `credential store on this machine holds a symbolic link inside it`| [Grant tools](</docs/en/plugin-evals#grant-tools>)
 `cannot be disallowed`, from `claude plugin eval`| Use a built-in tool’s [exact name](</docs/en/plugin-evals#disallow-tools>), and [put the target before `--disallow-tools`](</docs/en/plugin-evals#choose-what-to-evaluate>)
 `cannot be evaluated where sessions load it`| [Test plugins with evals](</docs/en/plugin-evals#cannot-be-evaluated-where-sessions-load-it>)
+`--output-dir was given an empty path`| [Command options](</docs/en/plugin-evals#command-options>)
 `Marketplace "<name>" is registered from an untrusted source`| Plugin errors
 `Claude Code refuses the marketplace name "<name>"`| Plugin errors
 `Marketplace name impersonates an official Anthropic/Claude marketplace`| Plugin errors
@@ -376,10 +392,12 @@ Message| Section
 `Monitor "<name>" from plugin <plugin> references ${user_config.*} in its command`| Plugin errors
 `headersHelper for MCP server '<name>' references ${user_config.*}`| Plugin errors
 `Plugin archive integrity check failed`| Plugin errors
+`SHA pin verification failed: submodule` / `Could not confirm that this repository's submodules are on their recorded commits`| [Git submodules in the marketplace repository](</docs/en/plugins/marketplace-reference#git-submodules-in-the-marketplace-repository>)
 `An npm plugin source must name a registry package`| [Plugin troubleshooting](</docs/en/plugins/troubleshooting#an-npm-plugin-source-must-name-a-registry-package>)
 `The packages it lists are not installed` / `The packages it lists were not installed, because`| [Plugin troubleshooting](</docs/en/plugins/troubleshooting#the-packages-it-lists-are-not-installed>)
 `does not load (...), so Claude Code ignores the whole file`| [Plugin troubleshooting](</docs/en/plugins/troubleshooting#does-not-load-so-claude-code-ignores-the-whole-file>)
 `path escapes plugin directory`| Plugin errors
+`path not loaded: <path> — it leads into .mcpb-cache`| [Containment and existence](</docs/en/plugins/manifest-reference#containment-and-existence>)
 `path not read: <path> is absolute or has a ".." part`| Plugin errors
 `Plugin path not found: <path>`| Fix the plugin path you started the session with. For a plugin synced from claude.ai, restart Claude Code.
 `commands path not found: <path>`| [Plugin troubleshooting](</docs/en/plugins/troubleshooting#commands-path-not-found>)
@@ -391,12 +409,15 @@ Message| Section
 `Plugin source path refused`| Plugin errors
 `Failed to load marketplace configuration`| Plugin errors
 `Marketplace configuration file is corrupted`| Plugin errors
+`Not enabled because its enabledPlugins entry is a version list`| [`enabledPlugins`](</docs/en/settings-reference#enabledplugins>)
 `Plugin "<name>@synced" is required by your organization and can't be disabled here`| Plugin errors
 `"<plugin>" was not uninstalled: it is still switched on in <file>`| Plugin errors
 `"<plugin>" was not uninstalled: <file> is there and could not be read`| Plugin errors
 `Plugin "<plugin>" was not uninstalled: installed_plugins.json`| [Plugin troubleshooting](</docs/en/plugins/troubleshooting#installed-plugins-json-holds-a-record-this-version-cannot-read>)
 `was updated or removed, so this hook did not run`| [Plugin troubleshooting](</docs/en/plugins/troubleshooting#plugin-directory-does-not-exist>)
 `Plugin directory does not exist: <path>`| [Plugin troubleshooting](</docs/en/plugins/troubleshooting#plugin-directory-does-not-exist>)
+`Plugin "<name>" set this session's agent` / `A plugin's `agent` setting is deprecated`| [`agent` setting](</docs/en/settings-reference#agent>)
+`Language server "<name>" couldn't start`| [Plugin troubleshooting](</docs/en/plugins/troubleshooting#language-server-doesnt-start>)
 `Skipping connection (recent failure cached; retries automatically in 15 min, or edit the plugin config to retry now)`| Plugin errors
 `is not added on this machine, so your organization's marketplace policy keeps its plugins off`| [Add a marketplace](</docs/en/plugins/install#add-a-marketplace>)
 `A mod's http.fetch hook stopped this request`| [Turn mods on or off](</docs/en/plugins/mods/overview#turn-mods-on-or-off>)
@@ -409,6 +430,7 @@ Message| Section
 `changed a slash command's typed line`| [Change command arguments](</docs/en/plugins/mods/events#change-command-arguments>)
 `no prompt.submit in flight carries an attachment under that id`| Call `$.prompt.media` inside the `prompt.submit` hook whose `e.attachments` lists the `id` you pass. Look up `$.prompt.media` in [the types for your build](</docs/en/plugins/mods/create#get-the-types-for-your-build>).
 `Error: No such tool available: <tool name>`| Tool errors
+`Claude couldn't run /<name>. It runs only when you type it at the prompt.`| [Control who invokes a skill](</docs/en/skills#control-who-invokes-a-skill>)
 `MCP server "<name>" connection closed before the tool call was answered`| Tool errors
 `No file was sent: the first time that Claude Code sends a file to a connector`| [Approve files sent to a connector](</docs/en/mcp#approve-files-sent-to-a-connector>)
 `No file was sent: an organization policy doesn't allow sending files to claude.ai connectors` / `Your organization's settings don't allow sending files to connectors`| [Send files to a connector](</docs/en/mcp#send-files-to-a-connector>)
@@ -419,6 +441,7 @@ Message| Section
 `Permission prompt tool returned an invalid result`| Tool errors
 `would be spawned with zero tools — refusing`| Tool errors
 `File is covered by a Read deny rule in your permission settings`| Tool errors
+`Not run · permission denied` / `<N> actions not run · permission denied`| [Manage permissions](</docs/en/permissions#manage-permissions>)
 `<path> is outside <dirs>; the permissions.blockWritesOutsideWorkingDirectories setting blocks writes outside the working directories`| Tool errors
 `<path>: Writes outside the working directories are blocked (permissions.blockWritesOutsideWorkingDirectories)`| Tool errors
 `Writes to Claude Code settings files are blocked while permissions.blockWritesOutsideWorkingDirectories is on`| Tool errors
@@ -431,10 +454,17 @@ Message| Section
 `Cannot read this as an image: <path> is a pipe or a device`| Tool errors
 `could not fully check your permission rules`| [Actions no mode auto-approves](</docs/en/permission-modes#actions-no-mode-auto-approves>)
 `subagent_type is required: the general-purpose agent is not available in this session`| Tool errors
+`Blocked: standalone sleep <N>` / `Blocked: sleep <N> followed by:`, or the same with `Start-Sleep`| [Monitor tool](</docs/en/tools-reference#monitor-tool>)
+`Permission to use Monitor has been denied: it runs code as Bash does, and a rule denies Bash.`| [Bash rules that deny or prompt for WebSocket watches](</docs/en/tools-reference#bash-rules-that-deny-or-prompt-for-websocket-watches>)
 `Error: this write left the memory index at MEMORY.md at ..., over its ... read limit`| Tool errors
+`Working directory "<dir>" no longer exists, so this command was not run`| [What persists between commands](</docs/en/tools-reference#what-persists-between-commands>)
+`the settings passed with --settings or the SDK's settings option configure the sandbox but failed validation`| [Sandbox settings](</docs/en/settings-reference#sandbox-settings>)
 `Sandbox is required but failed to initialize: <reason>`| [Sandboxing troubleshooting](</docs/en/sandboxing#commands-refused-with-sandbox-is-required>)
 `too long for macOS, which limits their total size` / `one path in the sandbox's rules is longer than macOS accepts`| Follow the fix in the message, such as shortening a path list or removing unused git worktrees.
 `Sandbox is required (sandbox.failIfUnavailable) and stopped being available in this session: <reason>`| [Sandboxing troubleshooting](</docs/en/sandboxing#commands-refused-with-sandbox-is-required>)
+`could not apply the sandbox's protections to this session's worktree`| [Sandbox settings](</docs/en/settings-reference#sandbox-settings>)
+`Cannot create worktree "<name>": git could write outside this repository`| [Claude Code refuses to use a worktree](</docs/en/worktrees#claude-code-refuses-to-use-a-worktree>)
+`The session was not moved: <path> leads to another folder through a symlink`| [Claude Code refuses to use a worktree](</docs/en/worktrees#claude-code-refuses-to-use-a-worktree>)
 `pkill: refusing to run`| Tool errors
 `Sandbox settings can't be changed here` / `Sandbox settings are overridden by a higher-priority configuration`| [Sandboxing troubleshooting](</docs/en/sandboxing#sandbox-settings-overridden>)
 `GH_HOST names a host other than github.com` / `GH_REPO names a host other than github.com`| Ask Claude to pass `--hostname <host>` on the `gh api` command, as in `gh api --hostname ghe.example.com repos/my-org/my-repo/pulls`. For `GH_REPO`, also have Claude replace the command’s `{owner}` and `{repo}` with real names.
@@ -484,6 +514,7 @@ Message| Section
 `The safety check for domain ... is rate-limited`| Tool errors
 `The safety check for domain ... is temporarily rate-limited`| Tool errors
 `Unable to verify if domain ... is safe to fetch`| Tool errors
+`This design system moved to Claude` / `This design system is moving to Claude`| [Migrate from standalone Claude Design to Claude](<https://support.claude.com/en/articles/17440474-migrate-from-standalone-claude-design-to-claude>)
 `MCP tool "<tool>" on server "<server>" gave no answer that could be read` / `answered without its text`| [How an MCP tool hook’s result is read](</docs/en/hooks#how-the-tools-result-is-read>)
 `Can't open MCP settings while no terminal is attached to this background session`| Background session errors
 `Can't open MCP settings in a background session`| Background session errors
@@ -508,6 +539,10 @@ Message| Section
 `This session restarted <time> after its next /loop wakeup was due, so that wakeup will not fire`| Background session errors
 `No LLM gateway: a gateway set in your shell isn't passed to a session opened from another folder`| Background session errors
 `No LLM gateway: opened from another folder · respawn from <folder>`| Background session errors
+`the background service doesn't have this session's API key, token or workload identity` / `this background session can't use its API key, token or workload identity here`| [Manage sessions from the shell](</docs/en/agent-view#manage-sessions-from-the-shell>)
+`Nothing was sent: this session's profile isn't here` / `crashed and not restarted, because a restart could change its profile`| [Anthropic profiles](</docs/en/authentication#anthropic-profiles-and-federation-credentials>)
+`this session was saved by an older version, which didn't keep its sign-in` / `the background service that is running is an older version, which can't keep this session's profile`| [Where state is stored](</docs/en/agent-view#where-state-is-stored>)
+`CLAUDE_CODE_OAUTH_TOKEN wouldn't reach a background session`| [Authentication precedence](</docs/en/authentication#authentication-precedence>)
 `CLAUDE_CODE_PROCESS_WRAPPER: launcher ...`| Background session errors
 `EUNKNOWN: unknown error, uv_spawn`| Background session errors
 `EACCES: permission denied, posix_spawn`| Background session errors
@@ -515,6 +550,8 @@ Message| Section
 `Couldn't start a background session (working directory no longer exists or is not accessible: ...)`| Background session errors
 `Workspace not trusted.` when starting or restarting a background session| Background session errors
 `Claude Code is being updated by npm on this machine (still not runnable after 2 min, ...)`| Background session errors
+`Couldn't start the session. Run `claude daemon stop --any` `| [Manage sessions from the shell](</docs/en/agent-view#manage-sessions-from-the-shell>)
+`daemon binary was deleted (upgrade in progress)`| [Manage sessions from the shell](</docs/en/agent-view#manage-sessions-from-the-shell>)
 `Claude Code process exited with code N`| Wrapper and IDE errors
 `Subprocess initialization did not complete within 60000ms`| Wrapper and IDE errors
 `Claude Code didn’t finish starting in time` / `Claude Code did not finish starting`| Wrapper and IDE errors
@@ -534,8 +571,10 @@ Message| Section
 `Couldn’t create a worktree on <host>`, in an SSH session in the Desktop app| [SSH session stops or fails to start](</docs/en/desktop#ssh-session-stops-or-fails-to-start>)
 `Couldn’t start Claude Code on the remote host` / `Claude Code is missing on the remote host`, in an SSH session in the Desktop app| [SSH session stops or fails to start](</docs/en/desktop#ssh-session-stops-or-fails-to-start>)
 `Could not locate the Claude CLI on PATH`| Wrapper and IDE errors
-`Claude Code could not be started from <command>: it is the <system> build, and this computer needs the <build> build`| If you set [`claudeCode.claudeProcessWrapper`](</docs/en/vs-code#extension-settings>), point it at a program built for `<build>`. Otherwise, install the VS Code extension package for `<build>`.
+`Claude Code could not be started from <command>: it is the <system> build, and this computer needs the <build> build`| If you set [`claudeCode.claudeProcessWrapper`](</docs/en/vs-code-settings#extension-settings>), point it at a program built for `<build>`. Otherwise, install the VS Code extension package for `<build>`.
 `The Claude Code program for this computer, the <build> build, could not be found` / `Claude Code couldn’t start. The program for this computer, the <build> build, couldn’t be found`| Wrapper and IDE errors
+`Claude Code could not be started from <command> (permission denied)`| Wrapper and IDE errors
+`Couldn't save your change to session groups`| [Organize sessions into groups](</docs/en/vs-code#organize-sessions-into-groups>)
 `Restored the code, but skipped N files`| Rewind warnings and errors
 `No files were restored: N files failed (backup missing, or the file could not be updated)`| Rewind warnings and errors
 `Couldn't restore N files: the backup is missing or the file can't be written`| Make the files that failed writable, then restore them from version control.
@@ -562,14 +601,17 @@ Message| Section
 `Remote managed settings are still loading`| Configuration warnings
 `Remote managed settings did not load`| Configuration warnings
 `Claude Code couldn't load your organization's settings` / `Claude Code couldn't reach Anthropic to load your organization's settings` / `requires them before a session can start`| Configuration warnings
+`Claude Code does not use ALL_PROXY to load your organization's settings`| [Fetch and caching behavior](</docs/en/server-managed-settings#fetch-and-caching-behavior>)
 `Claude Code can't start this session yet`| Configuration warnings
 `Your Claude session has expired. Sign in again to continue (claude auth login).`| Configuration warnings
+`Couldn't load settings from Cloud gateway <url>`| [Enforce fail-closed startup](</docs/en/server-managed-settings#enforce-fail-closed-startup>)
 `Managed settings were not approved; exiting without applying them.`| Configuration warnings
 `Your organization's managed settings need your approval, which couldn't be asked for here.`| Configuration warnings
 `Your organization may apply global configuration to Claude Code`| [Security approval dialogs](</docs/en/server-managed-settings#security-approval-dialogs>)
 `Claude Code can't start: your organization's managed settings block the default model` / `Claude Code can't start: your organization allows only the models listed in "availableModels"`| Configuration warnings
 `Your organization's managed settings allow Claude Code to use: <providers>`| Configuration warnings
 `Your organization's managed settings allow Claude Code to use no API provider at all`| Configuration warnings
+`Your organization's managed settings (allowedProviders) leave no sign-in you can use here`| [`allowedProviders`](</docs/en/settings-reference#allowedproviders>)
 `MCP server <name> is blocked by enterprise managed policy`| Configuration warnings
 `"<name>" is a reserved MCP server name and was not loaded`| Configuration warnings
 `Managed settings document could not be parsed as a JSON object; none of its settings are in effect. Fix or remove it.`| Configuration warnings
@@ -582,6 +624,8 @@ Message| Section
 `apply_flag_settings: nothing in this request was applied and earlier settings stay in force. Fix or remove these invalid settings and send it again`| [`applyFlagSettings()`](</docs/en/agent-sdk/typescript#applyflagsettings>)
 `Invalid JSON provided to --settings` / `Invalid JSON provided to the settings option`| [`--settings` flag](</docs/en/cli-reference#cli-flags>) or [`settings` option](</docs/en/agent-sdk/typescript#options>)
 `"crossSessionInbound" must be one of "accept", "hold", "refuse"`| Configuration warnings
+`"teammateMode" must be one of "auto", "tmux", "iterm2", "in-process"`| [`teammateMode`](</docs/en/settings-reference#teammatemode>)
+`The approved plan was saved to <path>, which this session uses from now on` / `The approved plan could not be saved to <path>`| [`plansDirectory`](</docs/en/settings-reference#plansdirectory>)
 `API Error: ANTHROPIC_FOUNDRY_RESOURCE must be a Foundry resource name`| Configuration warnings
 `headersHelper not run — this workspace has no persisted trust`| Configuration warnings
 `Invalid permission rule "..." was skipped: Malformed Tool(content) rule`| Configuration warnings
@@ -589,6 +633,7 @@ Message| Section
 `lets <tool> run without asking only in the working directories` / `adds nothing to <tool>'s default`| [Allow a file tool outside the working directories](</docs/en/permissions#allow-a-file-tool-outside-the-working-directories>)
 `... is not matched by file permission checks`| Configuration warnings
 `Write(<path>) never matches · use Edit(<path>)` / `Glob(<path>) never matches · use Read(<path>)`| Configuration warnings
+`... has a * in a variable's value` / `allows any command at the * in its value · use an exact value`| [Wildcard patterns](</docs/en/permissions#wildcard-patterns>)
 `... has a wildcard before the rest of the command`| Configuration warnings
 `allows any option at its * · use an exact value`| Configuration warnings
 `Denying Bash also turns off the PowerShell tool, so Claude has neither`| Configuration warnings
@@ -1216,7 +1261,7 @@ You can’t turn subscription access back on with local settings, environment va
 
 You can’t turn them on with local settings, environment variables, or CLI flags. **What to do:**
 
-  * Ask your Team or Enterprise Owner whether they can turn on the toggle labeled **Scheduled tasks (Was Routines)** or **Routines** at [**Organization settings > Capabilities > Remote sessions**](<https://claude.ai/admin-settings/capabilities>)
+  * Ask your Team or Enterprise Owner whether they can turn on the toggle labeled **Scheduled tasks** at [**Organization settings > Capabilities > Remote sessions**](<https://claude.ai/admin-settings/capabilities>)
 
 ### Remote Control requires the Anthropic API
 
@@ -1805,7 +1850,7 @@ The TCP connection to the API failed or never completed. For the common connecti
     Connection dropped (ECONNRESET)
     Request timed out. Check your internet connection and proxy settings
 
-A code Claude Code doesn’t recognize appears as `Unable to connect to API` followed by the code in parentheses. Some of these messages can show more than one code: `Connection refused` can show `ConnectionRefused` or `ECONNREFUSED`, for example, and `Can't reach the API server` can show `ENOTFOUND` or `FailedToOpenSocket`. Before v2.1.227, each of these coded messages read `Unable to connect to API` followed by the code, for example `Unable to connect to API (ECONNREFUSED)`. Common causes include no internet access, a VPN that blocks `api.anthropic.com`, or a required corporate proxy that is not configured. **What to do:**
+A code that Claude Code doesn’t recognize appears as `Unable to connect to API` followed by the code in parentheses. Some of these messages can show more than one code: `Connection refused` can show `ConnectionRefused` or `ECONNREFUSED`, for example, and `Can't reach the API server` can show `ENOTFOUND` or `FailedToOpenSocket`. Before v2.1.227, each of these coded messages read `Unable to connect to API` followed by the code, for example `Unable to connect to API (ECONNREFUSED)`. Common causes include no internet access, a VPN that blocks `api.anthropic.com`, or a required corporate proxy that is not configured. **What to do:**
 
   * Confirm you can reach the API host from the same shell by running `curl -I https://api.anthropic.com`. On Windows PowerShell use `curl.exe -I https://api.anthropic.com` so the built-in `Invoke-WebRequest` alias is not used.
   * If you are behind a corporate proxy, set `HTTPS_PROXY` before launching Claude Code and see [Network configuration](</docs/en/network-config>)
@@ -3543,12 +3588,14 @@ You tried to switch [output styles](</docs/en/output-styles>) with `/output-styl
 
 The [`/recap`](</docs/en/interactive-mode#session-recap>) request didn’t come from your own input. It arrived in a message relayed into the session from a Slack, Teams, or [project](</docs/en/claude-projects>) thread, or in a prompt that a [cloud scheduled task](</docs/en/routines>) or another program sent. A relayed message gets the notice even when you wrote it yourself. Claude Code can’t tell that a relayed or automated message came from the person whose account runs the session, so it answers with this notice instead of a summary:
 
-    /recap only runs when you ask for it yourself in this session: from the terminal, the Claude app or claude.ai/code, or over Remote Control. A message relayed from Slack, Teams or a project thread, or sent by a routine or another program, can't request it.
+    /recap only runs when you ask for it yourself in this session: from the terminal, the Claude app or claude.ai/code, or over Remote Control. A message relayed from Slack, Teams or a project thread, or sent by a scheduled task or another program, can't request it.
 
 A `/recap` you pass to `claude -p`, or that your own [Agent SDK](</docs/en/agent-sdk/overview>) application sends to a session it launched, counts as your own input. **What to do:**
 
   * Open the session yourself and run `/recap` there: in its terminal, in the [Desktop app](</docs/en/desktop>) or the [mobile app](</docs/en/mobile>), at [claude.ai/code](<https://claude.ai/code>), or over [Remote Control](</docs/en/remote-control>)
   * If a cloud scheduled task or another program sent it, remove `/recap` from that prompt
+
+Before v2.1.332, the notice said `sent by a routine or another program`.
 
 ### /feedback is disabled by your organization’s policy
 
@@ -4722,7 +4769,7 @@ In a conversation, the same error can read:
 
   * If the message says which build the extension holds, you have the extension package for another platform: install the package made for the build the message names
   * If the message doesn’t say which build the extension holds, reinstall the Claude Code extension from your editor’s Extensions view
-  * Or, in either case, set [`claudeCode.claudeProcessWrapper`](</docs/en/vs-code#extension-settings>) to a separately installed `claude` binary
+  * In either case, you can instead set [`claudeCode.claudeProcessWrapper`](</docs/en/vs-code-settings#extension-settings>) to a separately installed `claude` binary
 
 Before v2.1.290, this appeared as `Unsupported platform: <platform>-<arch>. No compatible Claude Code binary found.`
 

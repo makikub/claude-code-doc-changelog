@@ -113,8 +113,6 @@ Ask Claude to delegate to the new subagent:
 
 Claude delegates to your new subagent, which scans the codebase and returns improvement suggestions. In the transcript, the delegation appears as a tool call row showing the subagent’s name followed by a short task description, such as `code-improver(Suggest code improvements)`.If Claude can’t find the new subagent, restart Claude Code and try again.
 
-You now have a subagent you can use in any project on your machine to analyze codebases and suggest improvements.
-
 Running `/agents` prints a reminder to ask Claude or edit `.claude/agents/` and `~/.claude/agents/` directly. On Claude Code v2.1.197 and earlier, `/agents` opens an interactive wizard with a **Running** tab that lists live subagents and a **Library** tab for creating, editing, and deleting them.
 
 ## Configure subagents
@@ -215,7 +213,7 @@ The redirect vectors and the shape rules are listed under [How Claude Code enfor
 
 Configure a subagent with YAML [frontmatter](</docs/en/glossary#frontmatter>) between `---` markers at the top of its file, and write its system prompt as Markdown after the closing `---`. Only `name` and `description` are required. Multi-word field names use camelCase, such as `maxTurns` and `disallowedTools`, and must match the table exactly: Claude Code ignores a field it doesn’t recognize without reporting an error.
 
-  * To find a misspelled field in a subagent that loaded, run [`claude --debug`](</docs/en/cli-reference#cli-flags>) in your shell and search the debug log at `~/.claude/debug/<session-id>.txt` for `does not recognize or apply`. The debug log names up to five top-level fields in the subagent’s file that Claude Code doesn’t recognize, with the likely intended name when a supported field is close. Requires Claude Code v2.1.296 or later.
+  * To find a misspelled top-level field in a subagent that loaded, run [`claude --debug`](</docs/en/cli-reference#cli-flags>) in your shell and search the debug log at `~/.claude/debug/<session-id>.txt` for `does not recognize or apply`. Requires Claude Code v2.1.296 or later.
   * To find out why a subagent file didn’t load, see Subagent files Claude Code skips.
 
 Field| Required| Description
@@ -581,7 +579,10 @@ Claude Code [passes hook input as JSON](</docs/en/hooks#pretooluse-input>) via s
     # ./scripts/validate-readonly-query.sh
 
     INPUT=$(cat)
-    COMMAND=$(echo "$INPUT" | jq -r '.tool_input.command // empty')
+
+    # Exit 2 if jq can't read the input.
+    # A missing command becomes an empty string, so the script doesn't block the call.
+    COMMAND=$(echo "$INPUT" | jq -er '.tool_input.command // ""') || { echo "Blocked: can't read hook input" >&2; exit 2; }
 
     # Block SQL write operations (case-insensitive)
     if echo "$COMMAND" | grep -iE '\b(INSERT|UPDATE|DELETE|DROP|CREATE|ALTER|TRUNCATE)\b' > /dev/null; then
@@ -763,7 +764,7 @@ For a skill with `context: fork`, Claude Code follows the rules in [Run skills i
   2. Run `claude` again from your shell, or open a new VS Code conversation.
   3. Ask Claude to wait when you need a result first, for example “run the reviewer subagent and wait for its report”.
 
-To keep working while Claude waits, press **Ctrl+B** in the terminal or click [**Run in background**](</docs/en/vs-code#move-a-running-command-or-subagent-to-the-background>) in VS Code. If you set the [`CLAUDE_CODE_DISABLE_BACKGROUND_TASKS`](</docs/en/env-vars>) environment variable to `1` instead of turning fork mode off, Claude waits for subagents to finish before it continues. Background commands are off too, and **Ctrl+B** doesn’t move anything to the background.
+To keep working while Claude waits, press **Ctrl+B** in the terminal or click [**Run in background**](</docs/en/vs-code-guide#move-a-running-command-or-subagent-to-the-background>) in VS Code. If you set the [`CLAUDE_CODE_DISABLE_BACKGROUND_TASKS`](</docs/en/env-vars>) environment variable to `1` instead of turning fork mode off, Claude waits for subagents to finish before it continues. Background commands are off too, and **Ctrl+B** doesn’t move anything to the background.
 
 #### Tools, permissions, and results of background subagents
 
@@ -773,10 +774,10 @@ Background subagents run with a smaller built-in tool set than foreground subage
 
 Claude Code clears a background subagent’s row from the subagent panel below the prompt input in one of two ways, depending on how the subagent ended:
 
-  * When a subagent finishes successfully, Claude Code removes its row immediately and, except in [screen reader mode](</docs/en/accessibility>), shows `/tasks to see subagents` in the footer for 30 seconds. During those 30 seconds, run [`/tasks`](</docs/en/commands>) and press `Enter` on the subagent to open its transcript. Before v2.1.232, Claude Code kept the row for 30 seconds after the subagent finished, the same as a failed one, and showed no footer hint.
+  * When a subagent finishes successfully, Claude Code removes its row immediately. Except in [screen reader mode](</docs/en/accessibility>), it shows `/tasks to see subagents` in the footer for 30 seconds. During those 30 seconds, run [`/tasks`](</docs/en/commands>) and press `Enter` on the subagent to open its transcript.
   * When a subagent fails or you stop it, Claude Code keeps its row for 30 seconds. To clear the row sooner, select it and press `x`.
 
-A background subagent that completes stays listed in [`/tasks`](</docs/en/commands>), marked done and sorted below running work, for 30 seconds, or longer if you messaged it. Its detail view stays open when the subagent finishes. Subagents that fail or that you stop leave the list. Before v2.1.208, a completed subagent left the list the moment it finished and its detail view closed. You can reopen the transcripts of some subagents that have left the list. Run `/tasks` in the terminal. If a detail view opens, press the key it labels `go back`. Then open the **Earlier in this session** row and press `Enter` on a subagent. Requires Claude Code v2.1.319 or later.
+A background subagent that completes stays listed in [`/tasks`](</docs/en/commands>), marked done and sorted below running work, for 30 seconds, or longer if you messaged it. Its detail view stays open when the subagent finishes. Subagents that fail or that you stop leave the list. You can reopen the transcripts of some subagents that have left the list. Run `/tasks` in the terminal. If a detail view opens, press the key it labels `go back`. Then open the **Earlier in this session** row and press `Enter` on a subagent. Requires Claude Code v2.1.319 or later.
 
 ### Subagent names
 
@@ -787,7 +788,7 @@ If you start a session with [agent teams](</docs/en/agent-teams#enable-agent-tea
 A subagent whose run ends on an API error, such as a usage limit or a repeated server error, reports that failure back to Claude. What Claude receives depends on where the subagent ran:
 
   * **Foreground** : if a rate limit, overload, or server error cuts off a subagent that already produced text output, the Agent tool returns that partial output with a note that the subagent was cut off and didn’t finish its task. A subagent that produced nothing, or whose only output was tool calls, fails with [`Agent terminated early due to an API error`](</docs/en/errors#agent-terminated-early-due-to-an-api-error>), followed by the error detail.
-  * **Background** : the subagent is marked failed, and the message Claude receives when it ends names the API error and includes the subagent’s last output.
+  * **Background** : the subagent is marked failed, and when it ends, Claude receives a message that names the API error and includes the subagent’s last output.
 
 If a subagent’s report opens with the following line, the subagent finished on a fallback model:
 
@@ -886,7 +887,7 @@ Each subagent starts with a fresh, isolated context window. It doesn’t see you
   * **Preloaded skills** : full content of any skill named in the agent’s `skills` field. Built-in agents don’t preload skills.
   * **Sibling roster** : a [system reminder](</docs/en/glossary#system-reminder>) listing `main` and every other named agent in the session, each a valid `to` value for `SendMessage`. The roster appears only when the subagent’s tools include `SendMessage` and at least one other agent has a name, whether Claude named it when spawning it or it runs as an [agent team](</docs/en/agent-teams>) teammate. It is a snapshot taken when the subagent starts, so agents named later don’t appear.
 
-To launch one of your own subagents without the user, project, and local CLAUDE.md files, set `omitClaudeMd: true` in its frontmatter or `--agents` JSON. For Explore, Plan, and subagents with `omitClaudeMd`, a subdirectory’s `CLAUDE.md` and matching [path-scoped rules](</docs/en/memory#path-specific-rules>) still [load](</docs/en/memory#how-claude-md-files-load>) when the subagent works with files there. The main conversation still has your CLAUDE.md when it reads these subagents’ results, so most rules don’t need to reach the subagent itself. If a rule must, such as “ignore the `vendor/` directory,” restate it in the prompt you give Claude when delegating. You can’t change which subagents receive git status. Some main-conversation state never reaches a non-fork subagent:
+To launch one of your own subagents without the user, project, and local CLAUDE.md files, set `omitClaudeMd: true` in its frontmatter or `--agents` JSON. For Explore, Plan, and subagents with `omitClaudeMd`, a subdirectory’s `CLAUDE.md` and matching [path-scoped rules](</docs/en/memory#path-specific-rules>) still [load](</docs/en/memory#how-claude-md-files-load>) when the subagent works with files there. The main conversation still has your CLAUDE.md when it reads these subagents’ results, so most rules don’t need to reach the subagent itself. If a rule must, such as “ignore the `vendor/` directory,” restate it in the prompt you give Claude when delegating. Some main-conversation state never reaches a non-fork subagent:
 
   * **Output style** : a subagent runs its own system prompt, so your [output style](</docs/en/output-styles>) doesn’t shape its responses, except in a fork.
   * **Auto memory** : the main conversation’s [auto memory](</docs/en/memory#auto-memory>) isn’t loaded. To give a subagent persistent memory of its own, use the `memory` field.
@@ -985,7 +986,7 @@ Key| Action
 With a fork’s or subagent’s transcript open, follow-up messages and [skills](</docs/en/skills>) go to that agent. On Claude Code v2.1.314 or later, [`/btw`](</docs/en/interactive-mode#ask-btw-about-a-subagent>) answers from the open transcript. Other built-in commands go to your main conversation, with these safeguards:
 
   * `/compact`, `/clear`, and `/rewind` act on the main conversation, so Claude Code asks you to confirm before running one of them from this view.
-  * `/model` and `/fast` set the main conversation’s model and fast mode, not the viewed agent’s, so they don’t run from this view. A notice tells you why.
+  * `/model` and `/fast` set the main conversation’s model and fast mode, not the viewed agent’s, so they don’t run from this view.
 
 To have the viewed agent read your message before the work it’s waiting on finishes, send it with [`Ctrl+Enter` or `Ctrl+X Ctrl+S`](</docs/en/keybindings#chat-actions>). Any shell command or subagent the agent is waiting on that can move to the [background](</docs/en/tools-reference#background-commands>) moves there and keeps running. When the agent is writing a response, or waiting on work that can’t move to the background, it keeps going and reads your message once that finishes. Requires Claude Code v2.1.286 or later.
 
@@ -1159,7 +1160,9 @@ Claude Code [passes hook input as JSON](</docs/en/hooks#pretooluse-input>) via s
     INPUT=$(cat)
 
     # Extract the command field from tool_input using jq
-    COMMAND=$(echo "$INPUT" | jq -r '.tool_input.command // empty')
+    # Exit 2 if jq can't read the input.
+    # A missing command becomes an empty string, so the script doesn't block the call.
+    COMMAND=$(echo "$INPUT" | jq -er '.tool_input.command // ""') || { echo "Blocked: can't read hook input" >&2; exit 2; }
 
     if [ -z "$COMMAND" ]; then
       exit 0
@@ -1177,7 +1180,7 @@ On macOS and Linux, make the script executable:
 
     chmod +x ./scripts/validate-readonly-query.sh
 
-On Windows, write the validation script in PowerShell and add `shell: powershell` to the hook entry. See [running hooks in PowerShell](</docs/en/hooks#windows-powershell-tool>). See [Hooks](</docs/en/hooks#exit-code-output>) for details on exit codes and [Hook input](</docs/en/hooks#pretooluse-input>) for the complete input schema.
+On Windows, write the validation script in PowerShell and add `shell: powershell` to the hook entry. See [running hooks in PowerShell](</docs/en/hooks#windows-powershell-tool>).
 
 The system prompt tells the subagent to refuse write requests, so the hook is a backstop. If a command contains one of the keywords in the script, Claude Code blocks the command and the subagent sees the `Blocked: Write operations not allowed. Use SELECT queries only.` message.
 

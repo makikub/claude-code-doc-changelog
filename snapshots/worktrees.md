@@ -69,6 +69,10 @@ When you resume a session that ended isolated in its worktree and that you didnâ
 
 Before v2.1.212, a non-interactive resume stayed in the starting directory and `ExitWorktree` reported that there was no active worktree session to exit.
 
+### Resume a worktree session in VS Code
+
+To resume a worktree session in the VS Code extension, [reopen the conversation](</docs/en/vs-code-guide#resume-past-conversations>). When you reopen it, or the extension [reopens it after a window reload](</docs/en/vs-code-guide#continue-conversations-after-a-reload>), it resumes in the worktree if Claude Code created the worktree under `.claude/worktrees/` and it still exists. To open the worktree in a new VS Code window, click the **Open** or **Open worktree** button on the worktree banner in the chat panel.
+
 ### Transcript location
 
 When Claude enters or exits a worktree that Claude Code created with git, the transcript follows. Claude Code records the session under the sessionâ€™s new working directory, the same way [`/cd`](</docs/en/commands>) does, so `/desktop` and `--resume` find it there. Exiting moves it back the same way. A worktree created by a `WorktreeCreate` hook keeps its transcript at the launch directory.

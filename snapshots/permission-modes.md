@@ -162,14 +162,14 @@ Plan| `plan`
 Auto| `auto`
 Bypass permissions| `bypassPermissions`
 
-**As a default** : to pin the permission mode conversations start in, set `claudeCode.initialPermissionMode` in your VS Code user settings to `default`, `manual`, `acceptEdits`, `plan`, or `bypassPermissions`. The setting doesn’t accept `auto`; to start in Auto, leave it unset and pick **Auto** from the mode indicator once, as item 2 below describes. The extension starts each new conversation in the first of these that applies:
+**As a default** : to pin the permission mode conversations start in, set `claudeCode.initialPermissionMode` in your VS Code [user or remote settings](</docs/en/vs-code-settings#permission-and-context-settings>) to `default`, `manual`, `acceptEdits`, `plan`, or `bypassPermissions`. The setting doesn’t accept `auto`; to start in Auto, leave it unset and pick **Auto** from the mode indicator once, as item 2 below describes. The extension starts each new conversation in the first of these that applies:
 
   1. `claudeCode.initialPermissionMode`
   2. The mode you last picked from the mode indicator, if it was Manual, Accept edits, or Auto. Picking Plan or Bypass permissions applies to that conversation only
   3. `permissions.defaultMode` from [managed settings](</docs/en/managed-settings>) or `~/.claude/settings.json`
   4. The built-in default for your plan, provider, and organization settings
 
-The extension never reads a project’s `.claude/settings.json` or `.claude/settings.local.json` for the starting permission mode. When `claudeCode.claudeProcessWrapper` is set, items 3 and 4 don’t apply: those conversations start in Manual unless item 1 or item 2 sets a permission mode.Before v2.1.283, item 3 applied only on Pro, Max, Ultra, and Team plans in sessions that [fetch feature flags](</docs/en/env-vars#features-that-need-feature-flag-fetching>).Auto appears in the mode indicator when auto mode is available.Bypass permissions requires the **Allow dangerously skip permissions** toggle in the extension settings. Without it, the permission mode doesn’t appear in the indicator, and a `bypassPermissions` value from item 1 or item 3 starts the conversation in Manual instead. Auto from any item likewise starts the conversation in Manual when auto mode isn’t available.See the [VS Code guide](</docs/en/vs-code>) for extension-specific details.
+The extension never reads a project’s `.claude/settings.json` or `.claude/settings.local.json` for the starting permission mode. When `claudeCode.claudeProcessWrapper` is set, items 3 and 4 don’t apply: those conversations start in Manual unless item 1 or item 2 sets a permission mode.Before v2.1.283, item 3 applied only on Pro, Max, Ultra, and Team plans in sessions that [fetch feature flags](</docs/en/env-vars#features-that-need-feature-flag-fetching>).Auto appears in the mode indicator when auto mode is available.Bypass permissions requires the **Allow dangerously skip permissions** toggle in the extension settings. Without it, the permission mode doesn’t appear in the indicator, and a `bypassPermissions` value from item 1 or item 3 starts the conversation in Manual instead. Auto from any item likewise starts the conversation in Manual when auto mode isn’t available.See the [VS Code guide](</docs/en/vs-code-guide#switch-permission-modes>) for extension-specific details.
 
 The JetBrains plugin runs Claude Code in the IDE terminal, so switching permission modes works the same as in the CLI: press `Shift+Tab` to cycle, or pass `--permission-mode` when launching.
 
@@ -231,7 +231,7 @@ Approving a plan exits plan mode and switches the session to the permission mode
 
 ### Set plan mode as the default
 
-To make plan mode the default for a project’s terminal sessions, set `defaultMode` to `plan` in `.claude/settings.json`, placed as the example under Start in a different permission mode shows. Conversations the [VS Code extension](</docs/en/vs-code>) starts don’t read project settings for the starting permission mode. There, set `claudeCode.initialPermissionMode` to `plan` in your VS Code user settings instead.
+To make plan mode the default for a project’s terminal sessions, set `defaultMode` to `plan` in `.claude/settings.json`, placed as the example under Start in a different permission mode shows. Conversations the [VS Code extension](</docs/en/vs-code>) starts don’t read project settings for the starting permission mode. There, set `claudeCode.initialPermissionMode` to `plan` in your VS Code [user or remote settings](</docs/en/vs-code-settings#permission-and-context-settings>) instead.
 
 ## Eliminate permission prompts with auto mode
 
@@ -768,7 +768,7 @@ Wherever the removal is denied, you can read the whole command and run it in you
   * **`bypassPermissions`** : the terminal prompt has no time limit, and the VS Code chat panel asks you
   * **`auto`** : the classifier decides, in the terminal, the VS Code chat panel, `-p` runs and Agent SDK sessions
 
-Set it in the environment that starts Claude Code, such as your shell or the SDK’s `env` option, not in a Claude Code settings file. For the chat panel, add it to [`claudeCode.environmentVariables`](</docs/en/vs-code#extension-settings>) in VS Code’s own user `settings.json`, then start a new conversation:
+Set it in the environment that starts Claude Code, such as your shell or the SDK’s `env` option, not in a Claude Code settings file. For the chat panel, add the variable to [`claudeCode.environmentVariables`](</docs/en/vs-code-settings#extension-settings>) in VS Code’s own user `settings.json`, then start a new conversation:
 
     {
       "claudeCode.environmentVariables": [

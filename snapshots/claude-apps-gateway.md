@@ -264,6 +264,52 @@ Blocks from `managed-settings.json` and its `managed-settings.d/` drop-in files 
 
 When all three pass, the trust prompt adds a line naming the machine’s address, the gateway’s address, and the declared block that contains both. The key changes nothing for other gateways: sign-in to one on a private address works as before, and sign-in to one on a public address outside every listed block is refused as before. A declared block narrows who can sign in but doesn’t prove where a machine is, so declare only address space your organization controls. A block shared with other tenants, such as a cloud provider’s public range, lets anyone in it pass the same check.
 
+### Send a short-lived token in an extra header
+
+If a proxy in front of your gateway requires a short-lived token in an extra header, set the [`customHeadersHelper`](</docs/en/settings-reference#customheadershelper>) settings key to a script that prints the header. Claude Code [reruns the script](</docs/en/settings-reference#when-the-customheadershelper-command-reruns>) to refresh the token. Requires Claude Code v2.1.341 or later on the developer machine. With this setup, Claude Code sends the header when it signs in, renews the sign-in, fetches settings, or calls a model. If a developer selects a cloud provider such as Amazon Bedrock, that provider also receives the header. Claude Desktop sessions connected through `bootstrapUrl` don’t send the header, so a proxy that requires it blocks them.
+
+1
+
+Write the script
+
+On each developer machine, install an executable script that prints the header as JSON.This example prints an `X-Workspace-Token` header, with `get-workspace-token` in place of the command that issues your token:
+
+/usr/local/bin/gateway-headers.sh
+
+    #!/bin/sh
+    token=$(get-workspace-token) || exit 1
+    printf '{"X-Workspace-Token": "%s"}\n' "$token"
+
+2
+
+Add the script to managed settings
+
+To send the header at sign-in, add the `customHeadersHelper` key to each [managed settings](</docs/en/managed-settings>) file, macOS profile, or registry policy where you set the gateway URL:
+
+managed-settings.json
+
+    {
+      "forceLoginMethod": "gateway",
+      "forceLoginGatewayUrl": "https://claude-gateway.internal.example.com",
+      "parentSettingsBehavior": "merge",
+      "customHeadersHelper": "/usr/local/bin/gateway-headers.sh"
+    }
+
+3
+
+Exempt the browser sign-in and telemetry paths
+
+To keep browser sign-in and telemetry working, have your proxy accept these requests without the header:
+
+  * The browser’s sign-in requests to `/device`, `/device/deny`, and `/oauth/callback`
+  * [Telemetry exports](</docs/en/claude-apps-gateway-config#telemetry>) to `/v1/metrics`, `/v1/logs`, and `/v1/traces`
+
+4
+
+Check the setup
+
+To confirm that your proxy accepts the header, run `/login` on a developer machine and send a prompt. If the proxy rejects a request, check the exempt paths and [whether the script failed](</docs/en/settings-reference#when-the-customheadershelper-command-fails>).
+
 ### Deliver policy to Claude Desktop sessions
 
 Claude Desktop runs its tabs on embedded Claude Code sessions and sends their model requests through the gateway. It passes policy to each of those sessions, built from the configuration the gateway serves it at `/user/bootstrap`. That configuration holds the model allowlist, disabled tools, and egress allowlist derived from the matched policy’s `cli` or `code` block, plus the [`desktop` overlay](</docs/en/claude-apps-gateway-config#claude-desktop-overlay>). The block’s other keys, such as hooks, `env`, and scoped permission rules like `Bash(npm *)`, reach clients that sign in through `/login`. Under `code`, they also reach the Code tab’s session when the [conditions for the Code tab](</docs/en/claude-apps-gateway-config#apply-code-settings-in-the-code-tab>) hold. They don’t reach Cowork or Chat sessions. Claude Desktop reads the gateway URL from its own managed configuration and signs in with its own flow, separate from the `forceLoginMethod` and `forceLoginGatewayUrl` keys in Set the gateway URL. Settings passed by a launching process are parent settings. Claude Code ignores parent settings on any machine that has an admin-deployed managed source, unless the [source that delivers the policy](</docs/en/managed-settings#which-managed-source-claude-code-uses>) sets `parentSettingsBehavior: "merge"`.
@@ -336,7 +382,7 @@ Setting one lock doesn’t restrict the others; each key is documented in the [s
 
   * **Network domains** : locking with an empty managed domain list blocks all sandboxed outbound traffic.
   * **MCP servers** : the lock blocks servers only when a managed source or the parent-supplied settings include an `allowedMcpServers` list.
-  * **Read paths** : `allowRead` entries only re-allow paths inside `denyRead` regions, so pair them with a managed `denyRead`.
+  * **Read paths** : `allowRead` entries only re-allow paths that are otherwise denied, such as by a managed `denyRead` or the list of [credentials hidden by default](</docs/en/sandboxing#credentials-hidden-by-default>).
 
 #### Settings the locks don’t cover
 

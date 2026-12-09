@@ -244,7 +244,7 @@ You can also set `ANTHROPIC_CUSTOM_HEADERS` in the `env` block of a settings fil
       }
     }
 
-Routing and tenant header names like these count as [headers that need approval](</docs/en/server-managed-settings#environment-variables-and-the-approval-dialog>). When the headers come from a project settings file, Claude Code applies them under the [rules for when it applies `env` values](</docs/en/settings-reference#when-claude-code-applies-env-values>).
+Routing and tenant header names like these count as [headers that need approval](</docs/en/server-managed-settings#environment-variables-and-the-approval-dialog>). When the headers come from a project settings file, Claude Code applies them under the [rules for when it applies `env` values](</docs/en/settings-reference#when-claude-code-applies-env-values>). To send a short-lived token in an extra header, set the [`customHeadersHelper`](</docs/en/settings-reference#customheadershelper>) settings key to a command that prints the header as JSON. For a credential in `Authorization` or `x-api-key`, use the `apiKeyHelper` key.
 
 ### Add gateway models to the model picker
 

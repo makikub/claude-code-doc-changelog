@@ -123,11 +123,15 @@ The handler launches Claude Code in a detected terminal emulator. On macOS, Clau
 
 ## Open a VS Code tab instead of a terminal
 
-The VS Code extension registers its own handler at `vscode://anthropic.claude-code/open`, which opens a Claude Code editor tab rather than a terminal window. See [Launch a VS Code tab from other tools](</docs/en/vs-code#launch-a-vs-code-tab-from-other-tools>) for that URL’s parameters.
+The VS Code extension registers its own handler at `vscode://anthropic.claude-code/open`, which opens a Claude Code editor tab rather than a terminal window. See [Open a Claude Code tab from other tools](</docs/en/vs-code-settings#launch-a-vs-code-tab-from-other-tools>) for that URL’s parameters.
 
 ## Open a Claude Desktop session on an SSH connection
 
 Claude Desktop handles its own `claude://` links. To open a Desktop session on a remote machine over SSH, see [Open an SSH session from a link](</docs/en/desktop#open-an-ssh-session-from-a-link>).
+
+## Open a session in the Claude mobile app
+
+To open the new-session page in the Claude app on iOS or Android, see [Start a session from a link](</docs/en/mobile#start-a-session-from-a-link>).
 
 ## Troubleshooting
 

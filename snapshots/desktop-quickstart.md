@@ -6,13 +6,13 @@ Universal build for Intel and Apple Silicon
 
 ## Download for Windows
 
-For x64 processors
+For x64 processors, and ARM64 on Windows 11
 
 ## Get Claude for Linux (beta)
 
 apt or .deb for Ubuntu and Debian
 
-For Windows ARM64, download the [ARM64 installer](<https://claude.ai/claude-code/desktop-download?platform=win-arm64&utm_source=claude_code&utm_medium=docs>). On Linux, install with apt; see [Claude Desktop on Linux](</docs/en/desktop-linux>).
+To install on Windows 10 with an ARM64 processor, download the [ARM64 installer](<https://claude.ai/claude-code/desktop-download?platform=win-arm64&utm_source=claude_code&utm_medium=docs>). On Linux, install with apt; see [Claude Desktop on Linux](</docs/en/desktop-linux>).
 
 These cases are covered on other pages:
 

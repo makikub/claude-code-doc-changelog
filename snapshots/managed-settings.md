@@ -82,7 +82,7 @@ In each case, claude.ai applies the admin console’s [`strictKnownMarketplaces`
 
 The keys are the same everywhere, but each mechanism stores them in a different place and shape:
 
-  * **Server-managed** : Anthropic’s servers, or your gateway, hold the policy. Claude Code keeps a local cache that it [can apply at startup](</docs/en/server-managed-settings#fetch-and-caching-behavior>) and [replaces on each successful fetch](</docs/en/server-managed-settings#security-considerations>).
+  * **Server-managed** : Anthropic’s servers, or your gateway, hold the policy. Claude Code keeps a local cache that it [can apply at startup](</docs/en/server-managed-settings#fetch-and-caching-behavior>).
   * **macOS configuration profile** : the `com.anthropic.claudecode` managed preferences domain. Use the same top-level keys as `managed-settings.json`, with nested settings as dictionaries and lists as plist arrays.
   * **Windows HKLM registry** : the JSON as a `REG_SZ` or `REG_EXPAND_SZ` value named `Settings` under `HKLM\SOFTWARE\Policies\ClaudeCode`.
   * **File-based** : `managed-settings.json`, an optional `managed-settings.d/` directory, and `managed-mcp.json` in the system directory: `/Library/Application Support/ClaudeCode/` on macOS, `/etc/claude-code/` on Linux and WSL, and `C:\Program Files\ClaudeCode\` on Windows. Claude Code doesn’t read the legacy Windows path `C:\ProgramData\ClaudeCode\managed-settings.json`. You can deploy any of these files as a symbolic link, and Claude Code reads the file the link leads to. The policy still applies when the link leads outside the system directory or Claude Code can’t confirm that it stays inside. A warning naming the file then appears in `/status` and `claude doctor`. To clear the warning, point the link at a target inside the system directory.
@@ -154,7 +154,7 @@ Under the default `"first-wins"` setting, Claude Code reads most keys only from 
   * [`forceRemoteSettingsRefresh`](</docs/en/server-managed-settings>)
   * `env`, merged per variable across the admin sources: each variable comes from the highest-priority source that defines it, so lower sources fill in variables the higher ones leave unset. A few variables follow their own rules; [Per-key exceptions across managed sources](</docs/en/server-managed-settings#per-key-exceptions-across-managed-sources>) names each one. Requires Claude Code v2.1.223 or later. Before v2.1.223, Claude Code applied the selected source’s whole `env` block only
 
-[`allowedProviders`](</docs/en/settings-reference#allowedproviders>) has its own rule: its entry’s Scope note says how a list set on the machine combines with a server-managed one. Requires Claude Code v2.1.285 or later. When an admin source sets `allowManagedMcpServersOnly` or an `allowedMcpServers` list and that value isn’t the one in force, `/status` and `claude doctor` name that source and key.
+[`allowedProviders`](</docs/en/settings-reference#allowedproviders>) has its own rule: its entry’s Scope note says how a list set on the machine combines with a server-managed one. Requires Claude Code v2.1.285 or later. To see when a `customHeadersHelper` command in a machine’s managed settings takes precedence over server-managed settings, read [that key’s Scope note in the settings reference](</docs/en/settings-reference#customheadershelper>). When an admin source sets `allowManagedMcpServersOnly` or an `allowedMcpServers` list and that value isn’t the one in force, `/status` and `claude doctor` name that source and key.
 
 #### Which managed source supplies login keys
 
@@ -175,7 +175,7 @@ Locks| Applies the strictest value any source sets; a looser value applies only 
 Restriction allowlists| Takes the list whole from the highest-ranked source that sets it, without adding entries from lower sources| `availableModels`, `allowedMcpServers`, `strictKnownMarketplaces`, `allowedChannelPlugins`, and the `fallbackModel` chain
 Values taken whole| Takes the value whole from the highest-ranked source that sets it, without combining entries or fields from lower sources| `sandbox.credentials.awsPairs`, `sandbox.ripgrep`
 Provided MCP servers| Combines the server names from every source; when two sources set the same name, applies the higher-ranked source’s whole entry| `managedMcpServers`
-Keys read from the highest-ranked source only| Ignores the key in every lower source, even when the highest-ranked source leaves it unset| `modelPicker`, `permissions.defaultMode`, and credential helpers such as `apiKeyHelper`
+Keys read from the highest-ranked source only| Ignores the key in every lower source, including when the highest-ranked source leaves it unset| `modelPicker`, `permissions.defaultMode`, and credential helpers such as `apiKeyHelper`. For the exception that applies to `customHeadersHelper`, see [its Scope note](</docs/en/settings-reference#customheadershelper>).
 `env`| Merges per variable across admin sources under either setting, as Keys read from every admin source describes|
 Login keys| Under either setting, takes them from the MDM policy or managed settings file, whichever is the higher-ranked one carrying a policy key, ahead of remote settings| `forceLoginOrgUUID`, `forceLoginMethod`, and the gateway login keys
 Other strings, numbers, and Booleans| Takes the value from the highest-ranked source that sets it| `model`, `cleanupPeriodDays`
@@ -233,7 +233,7 @@ Managed key| How a developer changes it| Key that limits the choice
 For other keys, see the **Per-session overrides** lines in the [settings reference](</docs/en/settings-reference#all-settings>). Managed settings also have these limits:
 
   * **Local admin rights** : a developer who is an administrator on the machine can edit the managed source itself, which is why MDM tooling can redeploy the profile or file on a schedule and why the HKLM registry and the macOS managed preferences domain exist.
-  * **The server-managed cache** : server-managed settings come from Anthropic’s servers, and an edit to the local cache [lasts only until the next successful fetch](</docs/en/server-managed-settings#security-considerations>).
+  * **The server-managed cache** : a developer’s edit to the local cache [can apply at startup](</docs/en/server-managed-settings#security-considerations>).
   * **Other tools** : managed settings bind Claude Code only. A developer who calls the API from another tool isn’t under them.
   * **Allow rules and allowlists** : a developer can [add entries](</docs/en/settings#lists-merge-instead-of-overriding>) to lists such as `permissions.allow` and `allowedMcpServers`, so deploy the list’s `allowManaged*Only` key where it has one. With [`allowManagedPermissionRulesOnly`](</docs/en/settings-reference#allowmanagedpermissionrulesonly>), move the deny and ask rules you rely on into managed settings too.
 

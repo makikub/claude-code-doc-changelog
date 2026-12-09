@@ -5,7 +5,7 @@ These cases are covered on other pages:
   * **Installing plugins for yourself** : start at [Install plugins](</docs/en/plugins/install>)
   * **Controlling which plugins members can use in claude.ai and Cowork** : see [Manage plugins for your organization](<https://claude.com/docs/plugins/admin>) on claude.com
   * **Rolling one plugin out to claude.ai, Cowork, and Claude Code together** : see [Choose a rollout route](<https://claude.com/docs/plugins/org-rollout#choose-a-rollout-route>) on claude.com
-  * **The plugins page in claude.ai’s admin settings** : you turn plugins on for members’ claude.ai accounts at [**Organization settings > Plugins & skills**](<https://claude.ai/admin-settings/skills?tab=inventory>), or the **Plugins** page in the newer layout. Those plugins reach Claude Code as [synced plugins](</docs/en/plugins/loading#synced-plugins>)
+  * **The plugins page in claude.ai’s admin settings** : you turn plugins on for members’ claude.ai accounts on the [plugins page in **Organization settings**](<https://claude.ai/admin-settings/skills?tab=inventory>). Those plugins reach Claude Code as [synced plugins](</docs/en/plugins/loading#synced-plugins>)
 
 The sections follow the order most rollouts take: require plugins for everyone or per repository, seed containers and CI, restrict what users can add on their own, set update policy, then audit what’s installed. To review every policy key in one place, see the control matrix.
 
@@ -344,7 +344,7 @@ These requests from security reviews have no dedicated key in the current settin
   * **Restricting entries inside an allowed marketplace** : the allowlist matches marketplace sources. To block one plugin from an allowed marketplace, set it to `false` in managed `enabledPlugins`.
   * **Hiding`/plugin`**: no key disables the command. The nearest equivalent combines an allowlist naming only your marketplace, managed `enabledPlugins` entries for the plugins you supply, and `disableSideloadFlags`.
   * **Gating`--plugin-dir` through the allowlist**: the allowlist doesn’t cover `--plugin-dir`. `disableSideloadFlags` does.
-  * **Enforcing the claude.ai plugin toggles through these keys** : you can’t set the keys on this page from [**Organization settings > Plugins & skills**](<https://claude.ai/admin-settings/skills?tab=inventory>), or the **Plugins** page in the newer layout. What members and your organization turn on in claude.ai reaches the CLI as [synced plugins](</docs/en/plugins/loading#synced-plugins>), which have their own controls.
+  * **Enforcing the claude.ai plugin toggles through these keys** : you can’t set these keys from the [plugins page in **Organization settings**](<https://claude.ai/admin-settings/skills?tab=inventory>). What members and your organization turn on in claude.ai reaches the CLI as [synced plugins](</docs/en/plugins/loading#synced-plugins>), which have their own controls.
 
 ## Troubleshoot policy
 

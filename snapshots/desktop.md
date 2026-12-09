@@ -6,13 +6,13 @@ Universal build for Intel and Apple Silicon
 
 ## Download for Windows
 
-For x64 processors
+For x64 processors, and ARM64 on Windows 11
 
 ## Get Claude for Linux (beta)
 
 apt or .deb for Ubuntu and Debian
 
-For Windows ARM64, download the [ARM64 installer](<https://claude.ai/claude-code/desktop-download?platform=win-arm64&utm_source=claude_code&utm_medium=docs>). On Linux, install with apt; see [Claude Desktop on Linux](</docs/en/desktop-linux>). After installing, launch Claude, sign in, and click the **Code** tab. For a walkthrough of your first session, see the [Get started guide](</docs/en/desktop-quickstart>). In the Code tab, each conversation is a **session** : it has its own chat history and project folder, independent of any other session. The sidebar lists your sessions and lets you run several in parallel. Within a session you can:
+To install on Windows 10 with an ARM64 processor, download the [ARM64 installer](<https://claude.ai/claude-code/desktop-download?platform=win-arm64&utm_source=claude_code&utm_medium=docs>). On Linux, install with apt; see [Claude Desktop on Linux](</docs/en/desktop-linux>). After installing, launch Claude, sign in, and click the **Code** tab. For a walkthrough of your first session, see the [Get started guide](</docs/en/desktop-quickstart>). In the Code tab, each conversation is a **session** : it has its own chat history and project folder, independent of any other session. The sidebar lists your sessions and lets you run several in parallel. Within a session you can:
 
   * Review and comment on diffs, then watch the resulting PR through CI
   * Preview your running app in the Browser pane while Claude verifies its own changes, and open external sites alongside it
@@ -97,11 +97,11 @@ In an SSH session, Claude doesn’t have the Browser pane’s tools, so it can�
 If the Browser pane isn’t open after Claude starts a server in a local session, click **Open** on the server’s card in the chat. From the Browser pane, you can:
 
   * Interact with your running app directly in the Browser pane
-  * Watch Claude verify its own changes automatically: it takes screenshots, inspects the DOM, clicks elements, fills forms, and fixes issues it finds
+  * Watch Claude verify its own changes: it takes screenshots, inspects the DOM, clicks elements, fills forms, and fixes issues it finds
   * Start or stop servers, or stop them all at once, from the **Dev servers** menu in the Browser pane’s header
-  * Choose whether the Browser keeps cookies after you quit the app with **Keep cookies** in the Browser pane’s **⋮** menu, so you don’t have to sign in again during development
+  * Choose whether the Browser keeps cookies after you quit Desktop with **Keep cookies** in the Browser pane’s **⋯** menu. In an SSH session, you lose them whichever option you choose.
 
-In an SSH session, you lose the pane’s cookies when you quit Desktop. You can’t change that with **Keep cookies**. Claude creates the initial server configuration based on your project. If your app uses a custom dev command, edit `.claude/launch.json` to match your setup. See Configure preview servers for the full reference. To clear the Browser’s saved data, select **Clear browsing data** in the Browser pane’s **⋮** menu. To turn the Browser off entirely, turn off **Browser tools** in **Settings > Code** or **Settings > Claude Code**.
+Claude creates the initial server configuration based on your project. If your app uses a custom dev command, edit `.claude/launch.json` to match your setup. See Configure preview servers for the full reference. To clear the Browser’s saved data, select **Clear browsing data** in the Browser pane’s **⋯** menu. To turn **Browser tools** on or off, go to **Settings > Code**.
 
 #### Preview HTML files in SSH and WSL sessions
 
@@ -135,7 +135,7 @@ After the restart, open any HTML file from an SSH or WSL session on that compute
 
 ### Browse external sites
 
-The Browser pane is a tabbed browser, so you can open documentation, issue trackers, or any other site next to your running app. To open the Browser, press **Cmd+Shift+B** on macOS or **Ctrl+Shift+B** on Windows, or select **Browser**. You can sign in to sites in the pane, including popup sign-in flows such as Google OAuth. The first time you click an external link in the chat, a dialog asks whether links open in the Browser pane or in your default browser. To change your choice later, use **Open links in built-in browser** in the Browser pane’s **⋮** menu. If it isn’t there, open **More settings** in that menu. **Cmd** -click on macOS or **Ctrl** -click on Windows opens a link in your default browser directly. Claude can read and interact with external pages using the same tools it uses to verify your app, with two additional safety checks:
+The Browser pane is a tabbed browser, so you can open documentation, issue trackers, or any other site next to your running app. To open the Browser, press **Cmd+Shift+B** on macOS or **Ctrl+Shift+B** on Windows, or select **Browser**. You can sign in to sites in the pane, including popup sign-in flows such as Google OAuth. The first time you click an external link in the chat, a dialog asks whether links open in the Browser pane or in your default browser. To change your choice later, use **Open links in built-in browser** in the Browser pane’s **⋯** menu. If it isn’t there, open **More settings** in that menu. **Cmd** -click on macOS or **Ctrl** -click on Windows opens a link in your default browser directly. Claude can read and interact with external pages using the same tools it uses to verify your app, with two additional safety checks:
 
   * When auto mode is available for the session, its safety classifiers review Claude’s write actions on external pages, such as typing, in every permission mode. A flagged action is blocked, or prompts you after [repeated blocks](</docs/en/permission-modes#when-auto-mode-falls-back>).
   * In permission modes other than Auto and Bypass permissions, a domain allowlist check also applies before Claude navigates to a new site.
@@ -187,7 +187,7 @@ In any session, you can also ask Claude in the prompt box to fix what the review
 
 ### Monitor pull request status
 
-To have Claude fix failing checks, or to have GitHub merge the pull request, turn on **Auto-fix** or **Merge when ready**. After you open a pull request, it appears in the **Changes** card of the session details panel with the status of its CI checks. Open the **⋮** menu beside its title:
+To have Claude fix failing checks, or to have GitHub merge the pull request, turn on **Auto-fix** or **Merge when ready**. After you open a pull request, it appears in the **Changes** card of the session details panel with the status of its CI checks. Open the **⋯** menu beside its title:
 
   * **Auto-fix** : in a local session, Claude also addresses new review comments that someone other than you leaves. The comment’s author has to be the repository’s owner, an organization member, a collaborator, or a GitHub App.
   * **Merge when ready** : turns on GitHub’s auto-merge for the PR. In a local session, Desktop requests a squash merge unless the base branch uses a merge queue.
@@ -204,9 +204,9 @@ PR monitoring requires the [GitHub CLI (`gh`)](<https://cli.github.com/>) to be 
 The Code tab is built around panes you can arrange in any layout: chat, diff, browser, terminal, file, plan, tasks, and subagent, along with the [iOS Simulator](</docs/en/desktop-ios-simulator>) on macOS. Drag a pane by its tab or the handle at its top to reposition it, or drag a pane edge to resize it. Press **Cmd+\** on macOS or **Ctrl+\** on Windows to close the focused pane. To open another pane, hover over the icons at the top of the session to see each button’s name, such as **Terminal** or **Show side panel**. Then follow the steps for the buttons you have:
 
   * **Show side panel** or **Hide side panel** : show the panel if it’s hidden, then pick a pane from the panel’s list or **+** menu.
-  * **Terminal** , **Changes** for the diff view, **Browser** , and **Files** : click the pane’s button. If the pane has no button, select it from the **⋮** menu beside the buttons.
+  * **Terminal** , **Changes** for the diff view, **Browser** , and **Files** : click the pane’s button. If the pane has no button, select it from **View options** in the **⋯** menu after the session title.
 
-To open **Background tasks** or **Plan** , select it from the side panel or the **⋮** menu once the session has something to show in it. To work across screens, pop a pane such as the diff or terminal out into its own window, and dock it back when you’re done. Claude keeps working in the main window.
+To open **Background tasks** or **Plan** once the session has something to show in it, select it from the side panel or from **View options**. To work across screens, pop a pane such as the diff or terminal out into its own window, and dock it back when you’re done. Claude keeps working in the main window.
 
 The pane layout, terminal, file editor, and view modes in this section require Claude Desktop v1.2581.0 or later. Open **Claude > Check for Updates…** on macOS or **Help > Check for Updates…** on Windows to update.
 
@@ -216,7 +216,7 @@ The session details panel is a set of cards beside the chat that show where the 
 
 #### Hide or show the session details panel
 
-To hide or show the panel, click **Hide session rail** or **Show session rail** in the session’s title bar, or in the bar’s **⋮** menu. If you see neither name, click **Activity panel** in the title bar. If you still don’t see the panel, check which Code tab layout you have. If the panel disappears when a mod’s [backdrop](</docs/en/plugins/mods/interface#put-a-backdrop-behind-the-conversation>) shows, click **Show session rail** or **Activity panel** to bring it back.
+To hide or show the panel, click **Hide session rail** or **Show session rail** in the session’s title bar, or under **View options** in the bar’s **⋯** menu. If the title bar shows an **Activity panel** button instead, click it. If you still don’t see the panel, check which Code tab layout you have. If the panel disappears when a mod’s [backdrop](</docs/en/plugins/mods/interface#put-a-backdrop-behind-the-conversation>) shows, click **Show session rail** or **Activity panel** to bring it back.
 
 ### Minimize a pane
 
@@ -240,7 +240,7 @@ To open a file Claude mentions, click its path in the chat. To edit a file yours
 
 #### Save edits in the file pane
 
-By default, your edits in the file pane save on their own, so the pane shows no **Save** button. To save your edits yourself, uncheck **Auto save** in the pane’s **⋮** menu. With **Auto save** off, click **Save** after you change a file to write your edits, or **Cancel** to revert them. If the pane warns that the file changed on disk, choose in the warning whether to save your edits over that version or discard them.
+By default, your edits in the file pane save on their own, so the pane shows no **Save** button. To save your edits yourself, uncheck **Auto save** in the pane’s **⋯** menu. With **Auto save** off, click **Save** after you change a file to write your edits, or **Cancel** to revert them. If the pane warns that the file changed on disk, choose in the warning whether to save your edits over that version or discard them.
 
 ### Open files in other apps
 
@@ -253,7 +253,7 @@ Right-click any file path in the chat, diff viewer, or file pane to open a conte
 
 ### Switch view modes
 
-View modes control how much detail appears in the chat transcript. To switch view modes, open the session menu from the caret beside the session title and select **Transcript view** , or press **Ctrl+O** on macOS or Windows to cycle through them. The Thinking mode appears in the menu only after Claude has produced thinking in the session you’re viewing.
+View modes control how much detail appears in the chat transcript. To switch view modes, open the **⋯** menu after the session title, select **Transcript view** , and pick a mode. If the menu shows **View options** instead, select it and pick a mode under **Transcript view**. To cycle through the modes, press **Ctrl+O** on macOS or Windows. The Thinking mode appears in the menu only after Claude has produced thinking in the session you’re viewing.
 
 Mode| What it shows
 ---|---
@@ -440,13 +440,13 @@ You can lose work in a session’s worktree when the session is archived, so sav
   * **If you need files that Git ignores, such as`.env`**: copy them to a folder outside the worktree before the session is archived. They don’t count as changes, so Desktop can delete the worktree
   * **If Desktop asks about uncommitted changes** : select **Archive anyway** to discard them, or cancel and commit them
   * **If the only changes are untracked files** : commit the ones you want to keep before a pull request that Claude opened in the session merges, because Desktop can then delete them without asking
-  * **In any other case with uncommitted changes** : the worktree stays on disk with its changes. For a local session, Desktop removes both about 30 days after the session is archived or you last open it, whichever is later. To keep the changes, open the session from the **Archived** tab and select **Unarchive**
+  * **In any other case with uncommitted changes** : the worktree stays on disk with its changes. For a local session, Desktop removes both about 30 days after the session is archived or you last open it, whichever is later. To keep the changes, open the session from your archived sessions and select **Unarchive**
 
 ### Organize and find sessions
 
 You group, sort, and find sessions from an icon in the sidebar’s session list:
 
-  * **Current layout** : hover over a heading in the session list to show the **Group and sort** icon, then click it. To find archived sessions, select **View all** , the menu’s last row, then open the **Archived** tab.
+  * **Current layout** : hover over a heading in the session list to show the **Group and sort** icon, then click it. To find archived sessions, select **View all** , the menu’s last row, then open the **Archived** tab. If you don’t see an **Archived** tab, open the **Active** menu and select **Archived**.
   * **Earlier layout** : the **Filter** icon shows without hovering. Click it to arrange the list with **Group by** or **Sort by**. To show archived sessions, select **Status** , then **Archived**.
 
 To rename a session, open it and click the session title in the title bar.
@@ -498,7 +498,7 @@ A task in an SSH session can also keep going while Desktop is disconnected, but 
 
 ### Continue in another surface
 
-To continue a session somewhere else, open the session menu from the caret beside the session title or from the session’s row in the sidebar:
+To continue a session somewhere else, open the **⋯** menu after the session title or on the session’s row in the sidebar:
 
   * Select **Continue in cloud** to start a [cloud session](</docs/en/claude-code-on-the-web>) with your conversation carried over as a summary. Before you confirm, the dialog states whether your files move too and whether this session is archived once the cloud one is ready. You can’t move a session that runs over SSH or in [WSL](</docs/en/desktop-wsl>) this way.
   * Select **Open in** , then an installed editor or your file manager, to open the session’s folder in that app
@@ -589,7 +589,7 @@ You can define multiple configurations to run different servers from the same pr
 
 #### Auto-verify changes
 
-When `autoVerify` is enabled, Claude automatically verifies code changes after editing files. It takes screenshots, checks for errors, and confirms changes work before completing its response. Auto-verify is on by default. Disable it per-project by adding `"autoVerify": false` to `.claude/launch.json`, or turn off **Auto-verify changes** in the Browser pane’s **⋮** menu. If it isn’t there, open **More settings** in that menu.
+When `autoVerify` is enabled, Claude automatically verifies code changes after editing files. It takes screenshots, checks for errors, and confirms changes work before completing its response. Auto-verify is on by default. Disable it per-project by adding `"autoVerify": false` to `.claude/launch.json`, or turn off **Auto-verify changes** in the Browser pane’s **⋯** menu. If it isn’t there, open **More settings** in that menu.
 
     {
       "version": "0.0.1",
@@ -2200,7 +2200,7 @@ Traffic is HTTPS on port 443 unless you configure a custom port for [OTLP](</doc
     *.claudeusercontent.com
     *.claudemcpcontent.com
 
-With either list, also allow `hcaptcha.com` and `*.hcaptcha.com` for the [hCaptcha](<https://www.hcaptcha.com>) check at sign-in. If you block the hCaptcha hosts, sign-in can fail with a “couldn’t verify your browser” message. If your organization has [IP allowlisting](<https://support.claude.com/en/articles/13200993-restrict-access-to-claude-with-ip-allowlisting>) enabled for Claude, route `bridge.claudeusercontent.com` through the same proxy egress as `claude.ai` and `api.anthropic.com`. If you can’t route it that way, add the egress address your proxy uses for that host to your organization’s IP allowlist, but only when that address is dedicated to your organization: a shared proxy egress range also admits the proxy vendor’s other customers. Anthropic checks connections to that host against your organization’s IP allowlist using the address they arrive from. If your proxy sends traffic for it out through an address that isn’t on that allowlist, Claude in Chrome and other features that connect through the bridge stop working while the rest of the app keeps working. An [artifact](</docs/en/artifacts>) that loads a typeface from [Google Fonts](</docs/en/artifacts#improve-the-visual-design>) also requests `fonts.googleapis.com` and `fonts.gstatic.com`. Both hosts are optional. If you block them, artifacts render in fallback typefaces. Block with a fast rejection rather than a silent drop so the font request fails immediately instead of delaying the page’s first render. Artifacts can also load JavaScript libraries, such as React or a charting package, from `cdnjs.cloudflare.com`, `cdn.jsdelivr.net`, `cdn.tailwindcss.com`, `code.jquery.com`, and `unpkg.com`, and from no other external host. If you block those hosts, the parts of an artifact that depend on a library don’t work, and unlike a blocked font, a blocked library has no fallback. Block with a fast rejection here too, so a blocked library request fails at once rather than hanging until it times out.
+With either list, also allow `hcaptcha.com` and `*.hcaptcha.com` for the [hCaptcha](<https://www.hcaptcha.com>) check at sign-in. If you block the hCaptcha hosts, sign-in can fail with a “couldn’t verify your browser” message. [Artifacts](</docs/en/artifacts>) can also load fonts and JavaScript libraries from [third-party hosts](</docs/en/network-config#third-party-hosts-for-artifact-fonts-and-libraries>). If your organization has [IP allowlisting](<https://support.claude.com/en/articles/13200993-restrict-access-to-claude-with-ip-allowlisting>) enabled for Claude, route `bridge.claudeusercontent.com` through the same proxy egress as `claude.ai` and `api.anthropic.com`. If you can’t route it that way, add the egress address your proxy uses for that host to your organization’s IP allowlist, but only when that address is dedicated to your organization: a shared proxy egress range also admits the proxy vendor’s other customers. Anthropic checks connections to that host against your organization’s IP allowlist using the address they arrive from. If your proxy sends traffic for it out through an address that isn’t on that allowlist, Claude in Chrome and other features that connect through the bridge stop working while the rest of the app keeps working.
 
 ### Authentication and SSO
 

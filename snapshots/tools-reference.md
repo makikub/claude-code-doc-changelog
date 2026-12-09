@@ -359,7 +359,7 @@ NotebookEdit refuses to change some non-UTF-8 files, such as a Windows-1252 note
 
 ### Replacing a cell clears its saved outputs in the file
 
-When NotebookEdit replaces a code cell, its execution count and saved outputs are cleared. To get the output back, re-run the cell and any cells that use the functions or variables it defines. See [Work with Jupyter notebooks](</docs/en/vs-code#work-with-jupyter-notebooks>) for the VS Code workflow.
+When NotebookEdit replaces a code cell, its execution count and saved outputs are cleared. To get the output back, re-run the cell and any cells that use the functions or variables it defines. See [Edit Jupyter notebooks](</docs/en/vs-code-guide#work-with-jupyter-notebooks>) for the VS Code workflow.
 
 ## PowerShell tool
 

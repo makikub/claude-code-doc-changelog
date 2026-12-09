@@ -134,7 +134,7 @@ The [`vimInsertModeRemaps`](</docs/en/settings-reference#viminsertmoderemaps>) s
       "vimInsertModeRemaps": { "jj": "<Esc>" }
     }
 
-Each key is exactly two printable characters typed in sequence, and `"<Esc>"` is the only supported target. Entries with a different length or target are ignored. Typing the first character of a sequence inserts it normally. Pressing the second character within one second removes that pending character and switches to NORMAL mode, leaving neither character in your input. After the one-second window, or if a different key follows, both characters stay as literal text, so you can still type a word containing the sequence by pausing between the two keys. Claude Code reads this setting from your user settings file, the `--settings` flag, and [managed settings](</docs/en/managed-settings>) only. Entries in a project’s `.claude/settings.json` or `.claude/settings.local.json` are ignored, so a checked-out repository can’t remap your keystrokes.
+Each key is exactly two printable characters typed in sequence, and `"<Esc>"` is the only supported target. Typing the first character of a sequence inserts it normally. Pressing the second character within one second removes that pending character and switches to NORMAL mode, leaving neither character in your input. After the one-second window, or if a different key follows, both characters stay as literal text, so you can still type a word containing the sequence by pausing between the two keys. Claude Code reads this setting from your user settings file, the `--settings` flag, and [managed settings](</docs/en/managed-settings>) only. Entries in a project’s `.claude/settings.json` or `.claude/settings.local.json` are ignored, so a checked-out repository can’t remap your keystrokes.
 
 ### Navigation (NORMAL mode)
 
@@ -317,7 +317,7 @@ Unless your session is one of those listed under [strict sandbox mode](</docs/en
 
 ## Queue messages while Claude works
 
-Type a message and press `Enter` while Claude is working. Claude Code queues the message instead of interrupting the turn, and lists the queued entries in the conversation until it sends them. You can queue `!` shell commands and most [commands](</docs/en/commands>) the same way, apart from the commands, such as `/status`, that Claude Code runs as soon as you send them. Sent and queued messages show in gray until Claude starts responding to them, so you can tell which messages Claude hasn’t started on yet. If you queue a message with a selection attached from a [connected IDE](</docs/en/vs-code#the-built-in-ide-mcp-server>), it keeps the selection you had when you pressed `Enter`, whatever you select afterward.
+Type a message and press `Enter` while Claude is working. Claude Code queues the message instead of interrupting the turn, and lists the queued entries in the conversation until it sends them. You can queue `!` shell commands and most [commands](</docs/en/commands>) the same way, apart from the commands, such as `/status`, that Claude Code runs as soon as you send them. Sent and queued messages show in gray until Claude starts responding to them, so you can tell which messages Claude hasn’t started on yet. If you queue a message with a selection attached from a [connected IDE](</docs/en/vs-code-settings#the-built-in-ide-mcp-server>), it keeps the selection you had when you pressed `Enter`.
 
 ### When Claude Code sends what you queued
 
@@ -339,7 +339,7 @@ In shell mode, the key only queues your command. In terminals that don’t repor
 
 ### Background a session with messages queued
 
-When the session moves to the background after you [press `←`](</docs/en/agent-view#switch-sessions-without-leaving-the-terminal>), the messages you had queued move with it. Claude reads them there in the order you sent them. Commands and `!` shell commands can’t move, and neither can some messages, such as one with an [IDE selection](</docs/en/vs-code#the-built-in-ide-mcp-server>) attached. If you press `←` while one of them is queued, the session stays in the foreground and a notice that begins `Cannot open agents` appears. To background the session, get the entry out of the queue and then press `←` again:
+When the session moves to the background after you [press `←`](</docs/en/agent-view#switch-sessions-without-leaving-the-terminal>), the messages you had queued move with it. Claude reads them there in the order you sent them. Commands, `!` shell commands, and some messages can’t move, such as a message with an [IDE selection](</docs/en/vs-code-settings#the-built-in-ide-mcp-server>) attached. If you press `←` while one of them is queued, the session stays in the foreground and a notice that begins `Cannot open agents` appears. To background the session, get the entry out of the queue and then press `←` again:
 
   * **Commands and`!` shell commands**: wait for them to run at the end of the turn, or take them back and clear the input box. While anything else is queued, you can’t take `!` shell commands back, so wait for them to run.
   * **Messages that can’t move** : wait until Claude has read them
@@ -440,7 +440,7 @@ Claude Code can underline misspelled words in the prompt input while you type. I
 ### Prerequisites
 
   * Install [aspell](<https://github.com/GNUAspell/aspell>), [hunspell](<https://github.com/hunspell/hunspell>), or [ispell](<https://en.wikipedia.org/wiki/Ispell>) and make sure it’s on your `PATH`. Claude Code runs the first of the three it finds, in that order, on every platform, including a `.cmd` shim a package manager installs on Windows.
-  * To check that the program is on your `PATH`, run `aspell --version`, `hunspell --version`, or `ispell -v` in your terminal. A “command not found” error means it isn’t on your `PATH` yet.
+  * To check that the program is on your `PATH`, run `aspell --version`, `hunspell --version`, or `ispell -v` in your terminal.
 
 ### Turn spell checking on or off
 
@@ -476,11 +476,11 @@ Add `spellcheck` to one of your organization’s [managed settings sources](</do
 
 To check that spell checking is on, type a misspelled word and a space. Claude Code underlines the word. If it doesn’t, see When Claude Code underlines nothing. To turn spell checking off again, set `enabled` to `false` in the same place, or remove `spellcheck`. To choose which of the three programs Claude Code runs, which dictionary it uses, or the underline color, add any of these fields next to `enabled`, in the same place:
 
-  * `checker`: `aspell`, `hunspell`, or `ispell`. Claude Code doesn’t fall back from a checker you name, and treats any other value as `auto`.
+  * `checker`: `aspell`, `hunspell`, or `ispell`.
   * `language`: a dictionary name in your checker’s form, such as `en_GB`. Claude Code ignores any value that isn’t a plain dictionary name, such as a path or a name with spaces, and the checker uses its default dictionary.
   * `color`: a color name such as `yellow`, or a `#rrggbb`, `#rgb`, `rgb(r,g,b)`, `ansi256(n)`, or `ansi:<name>` value. Claude Code uses your theme’s error color by default and for any value it doesn’t recognize.
 
-For example, this `spellcheck` setting runs hunspell with its `en_GB` dictionary and underlines words in yellow. It works the same in `~/.claude/settings.json`, in the file you pass to `--settings`, and in managed settings:
+For example, this `spellcheck` setting runs hunspell with its `en_GB` dictionary and underlines words in yellow:
 
     {
       "spellcheck": {
@@ -564,20 +564,20 @@ Use `/btw` to ask a question about your current work without adding to the conve
 
     /btw what was the name of that config file again?
 
-Claude answers a side question from what’s already in the conversation: your messages, its replies, and the tool results it has gathered. You can ask about code Claude has already read, decisions it made earlier, or anything else from the session. A later side question also sees your earlier side questions: Claude Code replays the newest 20 exchanges with each ask, until you clear them. The question and answer never enter the conversation history. In the terminal, they appear in a dismissible overlay. The terminal keeps the thread in memory: press `x` to clear the earlier exchanges, and it’s gone when you exit Claude Code. In the [VS Code extension](</docs/en/vs-code#use-the-prompt-box>)’s chat panel, `/btw` opens a panel rather than the overlay this section describes, and you ask follow-up questions right in the panel. The panel’s thread survives window reloads, on the retention schedule that page describes. You need the extension at v2.1.227 or later. Earlier extension versions don’t offer `/btw`.
+Claude answers a side question from what’s already in the conversation: your messages, its replies, and the tool results it has gathered. You can ask about code Claude has already read, decisions it made earlier, or anything else from the session. A later side question also sees your earlier side questions: Claude Code replays the newest 20 exchanges with each ask, until you clear them. The question and answer never enter the conversation history. In the terminal, they appear in a dismissible overlay. The terminal keeps the thread in memory: press `x` to clear the earlier exchanges, and it’s gone when you exit Claude Code. For the VS Code extension, see Side questions in VS Code.
 
   * **Available while Claude is working** : you can run `/btw` while Claude is processing a response. The side question runs independently and doesn’t interrupt the main turn. It sees everything in the conversation so far, except the reply Claude is still writing.
-  * **No tool access** : side questions answer only from what is already in context. Claude can’t read files, run commands, or search when answering a side question. If Claude writes out tool calls as text anyway, the answer ends with a note that nothing was executed.
+  * **No tool access** : side questions answer only from what is already in context.
   * **Single response** : there are no follow-up turns in the overlay. To continue the thread, ask another `/btw` question. To continue with full tool access in a local session, press `f` to fork this question and answer into a [background subagent](</docs/en/sub-agents#fork-the-current-conversation>).
   * **Low cost** : while the conversation’s [prompt cache](</docs/en/prompt-caching>) is warm, a side question costs little beyond the answer itself.
 
-Your five newest earlier side questions appear as a dimmed list above the current answer, with a count of any older ones. They stay out of the conversation history. To return to the overlay after dismissing it, run `/btw` with no question. The overlay reopens on your most recent exchange. Once the answer appears, the overlay accepts these keys.
+Your five newest earlier side questions appear as a dimmed list above the current answer, with a count of any older ones. To return to the overlay after dismissing it, run `/btw` with no question. The overlay reopens on your most recent exchange. Once the answer appears, the overlay accepts these keys.
 
 Key| Action
 ---|---
 `Space`, `Enter`, `Escape`| Dismiss the answer and return to the prompt
 `Up` / `Down`| Scroll the answer
-`Shift+Left` / `Shift+Right`| Step between this answer and your earlier `/btw` answers. `Shift+Left` moves to older answers and `Shift+Right` returns toward the current one. `[` and `]` do the same, for terminals that don’t report `Shift` with arrow keys. `Tab` / `Shift+Tab` cycle through the same answers. Requires Claude Code v2.1.257 or later. Between v2.1.187 and v2.1.256, the keys were plain `Left` / `Right`
+`Shift+Left` / `Shift+Right`| Step between this answer and your earlier `/btw` answers. `Shift+Left` moves to older answers and `Shift+Right` returns toward the current one. `[` and `]` do the same, for terminals that don’t report `Shift` with arrow keys. `Tab` / `Shift+Tab` cycle through the same answers. Requires Claude Code v2.1.257 or later
 `c`| Copy the answer to your clipboard as raw Markdown. Use this instead of mouse selection, which captures the hard-wrapped terminal rendering rather than the source text
 `f`| Start a [forked subagent](</docs/en/sub-agents#fork-the-current-conversation>) that inherits the parent conversation plus this question and answer, so it can continue with full tool access. You stay in the current session and find the fork in the [panel below your prompt](</docs/en/sub-agents#observe-and-steer-running-forks>). Available in local sessions only
 `x`| Clear the list of earlier `/btw` exchanges shown above the current answer
@@ -588,12 +588,16 @@ In an attached [background session](</docs/en/agent-view#attach-to-a-session>), 
 
 With a [subagent’s transcript open](</docs/en/sub-agents#observe-and-steer-running-forks>), Claude answers `/btw` from that transcript instead of the main conversation, so you can ask what the subagent did. A later `/btw` from that transcript sees only the side questions you asked from it. Requires Claude Code v2.1.314 or later. From an [agent team](</docs/en/agent-teams>) teammate’s transcript, Claude answers from the main conversation.
 
+### Side questions in VS Code
+
+In the [VS Code extension](</docs/en/vs-code-guide#work-with-responses>)’s chat panel, `/btw` opens a side question panel rather than an overlay, and you ask follow-up questions there. You need the extension at v2.1.227 or later. Your side questions form a thread. The thread survives window reloads. Claude Code keeps the newest 20 exchanges and expires stored threads on the [`cleanupPeriodDays`](</docs/en/settings-reference#cleanupperioddays>) schedule, as long as Claude Code can [safely determine the retention period](</docs/en/claude-directory#cleaned-up-automatically>). To clear a thread, click the trash icon in the side question panel.
+
 ## Task list
 
 The task list is Claude’s to-do checklist: items Claude created to plan multi-step work, with indicators showing what’s pending, in progress, or complete. It’s separate from the background-task view. To see running shells and subagents, use [`/tasks`](</docs/en/commands>) instead. The list fills only in sessions that have the task-tracking tools, which Claude Code provides by default on [Opus 4.7, Sonnet 4.6, Haiku 4.5, and earlier models](</docs/en/tools-reference#task-tool-availability>). On any other model, including a model ID Claude Code doesn’t recognize, the list stays empty unless you opt in with `CLAUDE_CODE_ENABLE_TODO_TOOLS=1` or one of the other ways under [Task tool availability](</docs/en/tools-reference#task-tool-availability>). When the session has the tools, the task list works as follows:
 
   * Press `Ctrl+T` to toggle the task list view. The display shows up to five tasks at a time. When Claude hasn’t created any checklist items yet, the toggle has no visible effect because there’s nothing to display
-  * If you leave the list expanded, Claude Code restores the expanded view the next time you launch into a session that still has tasks, such as with `--resume` or `--continue`. When the task list is empty, Claude Code starts it collapsed
+  * If you leave the list expanded, Claude Code restores the expanded view the next time you launch into a session that still has tasks, such as with `--resume` or `--continue`
   * To see all tasks or clear them, ask Claude directly: “show me all tasks” or “clear all tasks”
   * Tasks persist across context compactions, helping Claude stay organized on larger projects
   * To share a task list across sessions, set `CLAUDE_CODE_TASK_LIST_ID` to use a named directory in `~/.claude/tasks/`: `CLAUDE_CODE_TASK_LIST_ID=my-project claude`
@@ -651,7 +655,7 @@ In those cases, and whenever automatic continue is off, Claude Code opens the us
 
 ### Turn automatic continue off
 
-In `/config`, turn off **Continue automatically at usage limit** , or set [`autoContinueAtUsageLimit`](</docs/en/settings-reference#autocontinueatusagelimit>) to `false` in your user settings. `/config autoContinueAtUsageLimit=false` also works, including with `-p`, but the `key=value` form can’t turn it back on, because the setting grants unattended execution. Which settings files Claude Code reads for this key is in the [settings reference](</docs/en/settings-reference#autocontinueatusagelimit>).
+In `/config`, turn off **Continue automatically at usage limit** , or set [`autoContinueAtUsageLimit`](</docs/en/settings-reference#autocontinueatusagelimit>) to `false` in your user settings. `/config autoContinueAtUsageLimit=false` also works, including with `-p`, but the `key=value` form can’t turn it back on, because the setting grants unattended execution.
 
 ## PR review status
 
@@ -672,7 +676,7 @@ PR status for GitHub repositories needs a GitHub token. Claude Code finds one ba
 
 ### GitLab merge requests
 
-When you work on a branch with an open GitLab merge request, Claude Code shows a clickable `MR !N` badge in the footer slot that otherwise holds the GitHub PR link. `!N` is GitLab’s own reference syntax for merge request number N. The colored underline shows the merge request’s state:
+When you work on a branch with an open GitLab merge request, Claude Code shows a clickable `MR !N` badge in the footer slot that otherwise holds the GitHub PR link. The colored underline shows the merge request’s state:
 
   * Green: GitLab reports the merge request as mergeable
   * Yellow: any other open state

@@ -59,6 +59,7 @@ Key| Description| Topic| Scope
 `copyFullResponse`| Make [`/copy`](</docs/en/commands>) copy the full response without showing the picker| Global config settings| Global config
 `copyOnSelect`| Turn off automatic copying of text you select with the mouse in [fullscreen rendering](</docs/en/fullscreen#use-the-mouse>) and agent view| Global config settings| Global config
 `crossSessionInbound`| Choose whether Claude Code delivers [messages from your other sessions](</docs/en/cross-session-messaging#control-inbound-messages>), shows a notice without delivering them, or refuses them| Agents, sessions, and worktrees| Any file
+`customHeadersHelper`| Generate rotating HTTP headers for a [gateway](</docs/en/llm-gateway>) with your own command| Authentication and providers| User or managed
 `defaultShell`| Choose whether Bash or PowerShell runs the shell commands you type with the [`!` prefix](</docs/en/interactive-mode#shell-mode-with-prefix>)| Interface and terminal| Any file
 `defaultToAgentsView`| Open [agent view](</docs/en/agent-view>) instead of a new conversation when you run `claude` with no arguments| Global config settings| Global config
 `deniedMcpServers`| Block specific [MCP servers](</docs/en/mcp>) by URL, command, or name| MCP| Any file
@@ -180,6 +181,7 @@ Key| Description| Topic| Scope
 `sandbox.credentials.awsPairs`| Link custom-named AWS key variables into one credential for [re-signing](</docs/en/sandboxing#re-sign-aws-requests>)| Sandbox settings| User or managed
 `sandbox.credentials.envVars`| Unset or mask an environment variable inside the [sandbox](</docs/en/sandboxing#mask-environment-variables>)| Sandbox settings| Any file
 `sandbox.credentials.files`| Block or mask reads of a credential file inside the [sandbox](</docs/en/sandboxing#mask-credential-files>)| Sandbox settings| Any file
+`sandbox.credentials.preset`| Choose whether the [sandbox](</docs/en/sandboxing#protect-credentials>) hides common credential locations such as `~/.ssh` and `~/.aws`| Sandbox settings| User or managed
 `sandbox.credentials.sigv4`| Choose whether streaming, presigned, or [SigV4A AWS requests](</docs/en/sandboxing#re-sign-aws-requests>) fail or pass through| Sandbox settings| User or managed
 `sandbox.enabled`| Turn on [Bash sandboxing](</docs/en/sandboxing#get-started>) on macOS, Linux, and WSL2| Sandbox settings| Any file
 `sandbox.enableWeakerNestedSandbox`| Run the Linux [sandbox](</docs/en/sandboxing>) inside an unprivileged container| Sandbox settings| Any file
@@ -188,7 +190,7 @@ Key| Description| Topic| Scope
 `sandbox.failIfUnavailable`| Refuse to start when the [sandbox](</docs/en/sandboxing>) can’t, instead of running unsandboxed, except in an Anthropic-hosted environment| Sandbox settings| Any file
 `sandbox.filesystem`| Control which paths [sandboxed](</docs/en/sandboxing#filesystem-isolation>) commands can read and write| Sandbox settings| Any file
 `sandbox.filesystem.allowManagedReadPathsOnly`| Honor `allowRead` entries only from [managed settings](</docs/en/sandboxing#keep-developers-from-widening-the-policy>)| Sandbox settings| Managed
-`sandbox.filesystem.allowRead`| Re-open reading inside a region `denyRead` blocks| Sandbox settings| Any file
+`sandbox.filesystem.allowRead`| Re-open reading inside a region that `denyRead` blocks or that’s hidden by default| Sandbox settings| Any file
 `sandbox.filesystem.allowWrite`| Add paths [sandboxed](</docs/en/sandboxing>) commands can write to| Sandbox settings| Any file
 `sandbox.filesystem.denyRead`| Block [sandboxed](</docs/en/sandboxing>) commands from reading specific paths| Sandbox settings| Any file
 `sandbox.filesystem.denyWrite`| Block [sandboxed](</docs/en/sandboxing>) commands from writing to specific paths| Sandbox settings| Any file
@@ -1199,7 +1201,7 @@ Isolate the Bash commands Claude runs from your filesystem and network with [san
   * **Type** : object with `enabled`, `failIfUnavailable`, `autoAllowBashIfSandboxed`, `excludedCommands`, `allowUnsandboxedCommands`, `enableWeakerNestedSandbox`, `enableWeakerNetworkIsolation`, `allowAppleEvents`, `allowNestedUserNamespaces`, `bwrapPath`, `socatPath`, `ignoreViolations`, and `ripgrep`, plus the `filesystem`, `network`, and `credentials` objects
   * **Default** : unset, so Claude Code runs commands without a sandbox
 
-This turns the sandbox on, skips permission prompts for sandboxed commands, runs `docker` outside the sandbox, opens two extra write paths, hides your AWS credentials file, and pre-allows GitHub and npm:
+This turns the sandbox on, skips permission prompts for sandboxed commands, runs `docker` outside the sandbox, opens two extra write paths, hides your PostgreSQL password file, and pre-allows GitHub and npm:
 
 settings.json
 
@@ -1210,7 +1212,7 @@ settings.json
         "excludedCommands": ["docker *"],
         "filesystem": {
           "allowWrite": ["/tmp/build", "~/.kube"],
-          "denyRead": ["~/.aws/credentials"]
+          "denyRead": ["~/.pgpass"]
         },
         "network": {
           "allowedDomains": ["github.com", "*.npmjs.org"]
@@ -1341,13 +1343,13 @@ A `false` from managed settings or `--settings` also makes the sandbox [admin-re
 
 ### `sandbox.filesystem`
 
-Control which paths sandboxed commands can read and write. By default they can write to the working directory, the per-user temp directory, and directories you add with `--add-dir`, `/add-dir`, or `permissions.additionalDirectories`, and can read the rest of the filesystem, including credential files. Widen or narrow that with the four path lists, or switch the filesystem layer off with `disabled`. See [Filesystem isolation](</docs/en/sandboxing#filesystem-isolation>) for the default boundaries.
+Control which paths sandboxed commands can read and write. By default they can write to the working directory, the per-user temp directory, and directories you add with `--add-dir`, `/add-dir`, or `permissions.additionalDirectories`. They can read most of the filesystem, including credential files that aren’t [hidden by default](</docs/en/sandboxing#credentials-hidden-by-default>). Widen or narrow that with the four path lists, or switch the filesystem layer off with `disabled`. See [Filesystem isolation](</docs/en/sandboxing#filesystem-isolation>) for the default boundaries.
 
   * **Scope** : `Any file`
   * **Type** : object with `allowWrite`, `denyWrite`, `denyRead`, and `allowRead` arrays, plus the `allowManagedReadPathsOnly` and `disabled` Booleans
   * **Default** : unset, so the default read and write boundaries apply
 
-This lets sandboxed commands write to a build directory and your kubeconfig, and hides your AWS credentials file:
+This example lets sandboxed commands write to a build directory and your kubeconfig, and hides your PostgreSQL password file:
 
 settings.json
 
@@ -1355,7 +1357,7 @@ settings.json
       "sandbox": {
         "filesystem": {
           "allowWrite": ["/tmp/build", "~/.kube"],
-          "denyRead": ["~/.aws/credentials"]
+          "denyRead": ["~/.pgpass"]
         }
       }
     }
@@ -1455,14 +1457,14 @@ Block sandboxed commands from reading specific paths, such as credential files t
 
   * **Scope** : `Any file`
   * **Type** : array of path strings, using the sandbox path prefixes
-  * **Default** : unset, so sandboxed commands keep the [default read access](</docs/en/sandboxing#filesystem-isolation>), which includes credential files such as `~/.aws/credentials`
+  * **Default** : unset, so sandboxed commands keep the [default read access](</docs/en/sandboxing#filesystem-isolation>), which excludes [common credential locations](</docs/en/sandboxing#credentials-hidden-by-default>)
 
 settings.json
 
     {
       "sandbox": {
         "filesystem": {
-          "denyRead": ["~/.aws/credentials"]
+          "denyRead": ["~/.pgpass"]
         }
       }
     }
@@ -1471,9 +1473,9 @@ Claude Code merges entries across every settings scope the session loads, and ad
 
 ### `sandbox.filesystem.allowRead`
 
-Re-open reading for specific paths inside a region that `denyRead` blocks, to build workspace-only read access. An exact or wildcard `denyRead` entry stays blocked inside a broader `allowRead`, as the [overlap table](</docs/en/sandboxing#configure-sandboxing>) shows. When a wildcard `denyRead` entry such as `~/**/.env` matches a directory, Claude Code blocks reads of its contents as well. Before v2.1.236 on macOS, Claude Code re-opened the paths a wildcard `denyRead` entry matched wherever a broader `allowRead` entry covered them, and left a matched directory’s contents readable.
+Re-open reading for specific paths inside a region that `denyRead` blocks or that’s [hidden by default](</docs/en/sandboxing#credentials-hidden-by-default>), for example to build workspace-only read access. An exact or wildcard `denyRead` entry stays blocked inside a broader `allowRead`, as the [overlap table](</docs/en/sandboxing#configure-sandboxing>) shows. When a wildcard `denyRead` entry such as `~/**/.env` matches a directory, Claude Code blocks reads of its contents as well. Before v2.1.236 on macOS, Claude Code re-opened the paths a wildcard `denyRead` entry matched wherever a broader `allowRead` entry covered them, and left a matched directory’s contents readable.
 
-  * **Scope** : `Any file`, with [limits on project and local settings](</docs/en/sandboxing#repository-settings-under-an-admin-required-sandbox>)
+  * **Scope** : `Any file`, with [limits on project and local settings](</docs/en/sandboxing#repository-settings-under-an-admin-required-sandbox>). In project or local settings, Claude Code ignores an entry for a credential location that’s [hidden by default](</docs/en/sandboxing#credentials-hidden-by-default>) or for a path inside one.
   * **Type** : array of path strings, using the sandbox path prefixes
   * **Default** : unset
 
@@ -1494,7 +1496,7 @@ Claude Code resolves a `.` entry to the project root in project settings and to 
 
 ### `sandbox.filesystem.allowManagedReadPathsOnly`
 
-Honor only the `allowRead` entries that come from managed settings. Claude Code still merges `denyRead` entries from every settings scope the session loads.
+Honor only the `allowRead` entries that come from managed settings. Claude Code still merges `denyRead` entries from every settings scope the session loads. If your organization sets Claude Desktop’s [`allowedWorkspaceFolders`](<https://claude.com/docs/third-party/claude-desktop/configuration#allowedworkspacefolders>) policy, Desktop turns this key on in the [settings it passes to Claude Code](</docs/en/managed-settings#let-an-embedding-host-add-policy>).
 
   * **Scope** : `Managed`
   * **Type** : Boolean
@@ -1522,7 +1524,7 @@ See [Keep developers from widening the policy](</docs/en/sandboxing#keep-develop
 
 Skip filesystem isolation while keeping network isolation. Sandboxed commands get unrestricted read and write access to the host filesystem.
 
-  * **Scope** : `User or managed`. When managed settings configure `sandbox.filesystem` at all, or list a `sandbox.credentials.files` entry with `"mode": "deny"`, only managed settings can set it.
+  * **Scope** : `User or managed`. When managed settings configure `sandbox.filesystem` at all, or list a `sandbox.credentials.files` entry with `"mode": "deny"`, or set `sandbox.credentials.preset` to `"standard"`, only managed settings can set it.
   * **Type** : Boolean
     * `true`: Claude Code skips filesystem isolation and keeps network isolation
     * `false`: filesystem isolation stays on
@@ -1544,7 +1546,7 @@ settings.json
       }
     }
 
-With the layer off, Claude Code doesn’t enforce `denyRead` or `credentials.files` `deny` entries, while `credentials.envVars` entries and applied `mask` entries keep working. See [Disable filesystem isolation](</docs/en/sandboxing#disable-filesystem-isolation>) for the full list of sources that can set it and what changes when isolation is off.
+With the layer off, Claude Code doesn’t enforce `denyRead`, `credentials.files` `deny` entries, or the list of [locations hidden by default](</docs/en/sandboxing#credentials-hidden-by-default>), while `credentials.envVars` entries and applied `mask` entries keep working. See [Disable filesystem isolation](</docs/en/sandboxing#disable-filesystem-isolation>) for the sources that can set it and what changes when isolation is off.
 
 ### `sandbox.ignoreViolations`
 
@@ -1706,20 +1708,20 @@ Linux and WSL2 only.
 
 ### `sandbox.credentials`
 
-Declare the credential files and environment variables to [protect from sandboxed commands](</docs/en/sandboxing#protect-credentials>). Each entry names a file `path` or a variable `name` and a `mode`: `deny` hides the credential inside the sandbox, and `mask` shows sandboxed commands a placeholder while the [sandbox proxy](</docs/en/sandboxing#mask-credentials>) substitutes the real value on outbound requests. Claude Code protects only the entries you list; there is no built-in credential deny list.
+Declare the credential files and environment variables to [protect from sandboxed commands](</docs/en/sandboxing#protect-credentials>). Each entry names a file `path` or a variable `name` and a `mode`. `deny` hides the credential inside the sandbox, and `mask` shows sandboxed commands a placeholder while the [sandbox proxy](</docs/en/sandboxing#mask-credentials>) substitutes the real value on outbound requests. Claude Code also hides common credential locations by default. The `preset` key controls that list.
 
-  * **Scope** : `Any file`. Claude Code honors `mask` entries, `allowPlaintextInject`, `awsPairs`, and `sigv4` only from user settings, managed settings, and the `--settings` flag.
-  * **Type** : object with `files`, `envVars`, `allowPlaintextInject`, `awsPairs`, and `sigv4`
-  * **Default** : unset, so no credentials are protected
+  * **Scope** : `Any file`. Claude Code honors `mask` entries, `preset`, `allowPlaintextInject`, `awsPairs`, and `sigv4` only from user settings, managed settings, and the `--settings` flag.
+  * **Type** : object with `preset`, `files`, `envVars`, `allowPlaintextInject`, `awsPairs`, and `sigv4`
+  * **Default** : unset, so only the [locations hidden by default](</docs/en/sandboxing#credentials-hidden-by-default>) are protected
 
-This hides your AWS credentials file and removes `GITHUB_TOKEN` from sandboxed commands:
+This hides your PostgreSQL password file and removes `GITHUB_TOKEN` from sandboxed commands:
 
 settings.json
 
     {
       "sandbox": {
         "credentials": {
-          "files": [{ "path": "~/.aws/credentials", "mode": "deny" }],
+          "files": [{ "path": "~/.pgpass", "mode": "deny" }],
           "envVars": [{ "name": "GITHUB_TOKEN", "mode": "deny" }]
         }
       }
@@ -1737,15 +1739,39 @@ When a managed `sandbox.credentials` entry fails validation, Claude Code keeps p
 
 Applies in v2.1.191 and later; before v2.1.221, every invalid entry was stripped. For the other managed keys with per-field handling, see [Invalid entries in managed settings](</docs/en/managed-settings#invalid-entries-in-managed-settings>).
 
+### `sandbox.credentials.preset`
+
+Choose whether sandboxed commands can read common credential locations, such as `~/.ssh` and `~/.aws`. [Credentials hidden by default](</docs/en/sandboxing#credentials-hidden-by-default>), on the sandboxing page, lists them. Requires Claude Code v2.1.341 or later.
+
+  * **Scope** : `User or managed`
+  * **Type** : string
+    * `"standard"`: hides the locations. `filesystem.allowRead` can open one again
+    * `"none"`: leaves them readable
+  * **Default** : `"standard"`. [Some Claude Desktop sessions](</docs/en/sandboxing#hidden-credentials-in-claude-desktop>) leave the locations readable even if you set `"standard"`.
+
+This example leaves the locations readable, including Claude Code’s sign-in token files:
+
+~/.claude/settings.json
+
+    {
+      "sandbox": {
+        "credentials": {
+          "preset": "none"
+        }
+      }
+    }
+
+When managed settings set `"standard"`, only managed settings can set `filesystem.disabled`. When the `filesystem.allowManagedReadPathsOnly` setting is on, Claude Code honors `"none"` only from managed settings.
+
 ### `sandbox.credentials.files`
 
 Protect credential files or directories from sandboxed commands. With `"mode": "deny"`, Claude Code blocks reads of the path inside the sandbox, the same read block as `sandbox.filesystem.denyRead`. With `"mode": "mask"`, sandboxed commands on Linux and WSL2 read a sentinel copy of the file, and the sandbox proxy substitutes the real value on outbound requests to that entry’s `injectHosts`; on macOS the file is unreadable inside the sandbox instead. `"mode": "mask"` requires Claude Code v2.1.221 or later.
 
   * **Scope** : `Any file`. Claude Code drops `mask` entries from project `.claude/settings.json` and local `.claude/settings.local.json`.
   * **Type** : array of objects, each with `path` and a `mode` of `"deny"` or `"mask"`, plus the optional mask fields for files
-  * **Default** : unset, so no credential files are protected
+  * **Default** : unset
 
-This hides your AWS credentials file and masks the `gh` hosts file, substituting the real value only on requests to `api.github.com`:
+This hides your PostgreSQL password file and masks the `gh` hosts file, substituting the real value only on requests to `api.github.com`:
 
 settings.json
 
@@ -1753,7 +1779,7 @@ settings.json
       "sandbox": {
         "credentials": {
           "files": [
-            { "path": "~/.aws/credentials", "mode": "deny" },
+            { "path": "~/.pgpass", "mode": "deny" },
             { "path": "~/.config/gh/hosts.yml", "mode": "mask", "injectHosts": ["api.github.com"] }
           ]
         }
@@ -1973,7 +1999,7 @@ settings.json
     {
       "sandbox": {
         "network": {
-          "allowUnixSockets": ["~/.ssh/agent-socket"]
+          "allowUnixSockets": ["~/.ssh-agent.sock"]
         }
       }
     }
@@ -3461,6 +3487,15 @@ When you set it to `true`, Claude Code changes which hooks and hook-like command
   * **Status line and file suggestion narrow to managed settings** : Claude Code reads [`statusLine`](</docs/en/statusline>) and `fileSuggestion` from managed settings only, following the status line and file suggestion gates
 
 The [`/goal`](</docs/en/goal>) command can’t run while this key is set, because it depends on hooks.
+
+#### Make force-enabled plugin hooks harder to edit
+
+If your managed settings force-enable a plugin, developers can edit its hooks when Claude Code runs it from [a copy in their `~/.claude/plugins` directory](</docs/en/plugins/loading#in-place-and-copied-plugins>). Plugins from a remote marketplace run from that copy. To make a hook harder to edit, choose one of these setups:
+
+  * **Move the hook to the managed settings where you set`allowManagedHooksOnly`**: it’s then as hard to edit as those settings, which a developer with admin rights on the machine [can still change](</docs/en/managed-settings#what-a-developer-can-change>). If the hook runs a script, put the script on each machine in a directory that only an administrator can write to, parent directories included.
+  * **Keep the hook in a plugin** : on each machine, deploy the plugin’s marketplace to a directory that only an administrator can write to, parent directories included. [Declare that directory](</docs/en/plugins/mods/admin#install-your-organizations-mods>) by absolute path in the managed `extraKnownMarketplaces` setting, and list the plugin in the marketplace by relative path so that Claude Code runs it from there.
+
+If you keep the hook in a plugin that needs [Node.js packages](</docs/en/plugins/loading#when-the-dependency-install-runs>), install them yourself in the plugin’s folder inside the marketplace directory. If you also restrict marketplaces with `strictKnownMarketplaces`, add the marketplace directory to that list, or Claude Code refuses to register the marketplace.
 
 ### `disableAllHooks`
 
@@ -5090,6 +5125,35 @@ settings.json
 
 Unlike `awsAuthRefresh`, Claude Code always runs this command when it’s set, without checking the ambient credentials first. See [advanced credential configuration](</docs/en/amazon-bedrock#advanced-credential-configuration>).
 
+### `customHeadersHelper`
+
+Run your own command to generate HTTP headers, for a gateway that requires a short-lived token in an extra header. The command must print a JSON object of string values, such as `{"X-Workspace-Token": "abc123"}`. Sessions that get their provider from [Claude Desktop’s configuration](<https://claude.com/docs/third-party/claude-desktop/configuration>) or the [Enterprise Admin Console](<https://claude.com/docs/third-party/claude-desktop/admin-console-claude-code>) ignore this key. Requires Claude Code v2.1.341 or later. Claude Code adds the headers to model requests, including ones that don’t go to your gateway. If you set the key in a [managed settings file or MDM policy](</docs/en/managed-settings#delivery-mechanisms>), they also go on [Claude apps gateway](</docs/en/claude-apps-gateway#send-a-short-lived-token-in-an-extra-header>) requests such as sign-in. Other traffic, such as MCP, WebFetch, plugin marketplace, and telemetry requests, doesn’t carry the headers. Requests that carry them don’t follow redirects.
+
+  * **Scope** : `User or managed`. If managed settings set [`ANTHROPIC_CUSTOM_HEADERS`](</docs/en/env-vars>), Claude Code ignores this key outside managed settings. A command you set in the same managed settings file or MDM policy as `forceLoginGatewayUrl` takes precedence over [server-managed settings](</docs/en/server-managed-settings#settings-precedence>).
+  * **Type** : string, an absolute executable path or a shell command line
+  * **Default** : unset
+
+settings.json
+
+    {
+      "customHeadersHelper": "/usr/local/bin/gateway-headers.sh"
+    }
+
+#### When the `customHeadersHelper` command reruns
+
+Claude Code caches the headers and reruns the command for a request in these cases:
+
+  * The headers are older than five minutes, or the interval you set with the [`CLAUDE_CODE_CUSTOM_HEADERS_HELPER_TTL_MS`](</docs/en/env-vars>) environment variable
+  * A JSON Web Token (JWT) in the headers expires within 30 seconds, and had more than 30 seconds left when the command printed it
+  * The request fails with `401` or `403`. If the new headers differ, Claude Code resends the request once.
+
+#### When the `customHeadersHelper` command fails
+
+Your command fails if, for example, it exits with a nonzero code, takes longer than 30 seconds, or sets an `Authorization`, `Host`, `x-api-key`, `If-*`, or `anthropic-*` header. What happens to requests depends on why the command ran:
+
+  * **A rerun after five minutes orthe interval you set**: requests keep the previous headers
+  * **The first run, or a rerun for an expiring JWT,`401`, or `403`**: requests go out without the command’s headers, and `/status` shows the error
+
 ### `enforceAnthropicSignIn`
 
 Require a claude.ai login on Anthropic’s API, or an [Enterprise Admin Console](<https://claude.com/docs/third-party/claude-desktop/admin-console-claude-code>) sign-in. An Enterprise Admin Console sign-in meets the requirement only when you list your organization in `forceLoginOrgUUID` or `allowedAdminConsoleOrgUUIDs` and leave `policyHelper` unset. Requires Claude Code v2.1.329 or later. The key also stops Claude Desktop sessions that run on a cloud provider or gateway, so read [Require the sign-in with managed settings](<https://claude.com/docs/third-party/claude-desktop/admin-console-claude-code#require-the-sign-in-with-managed-settings>) first.
@@ -5581,7 +5645,7 @@ Locks| Applies the strictest value any source sets. When no source sets a strict
 Restriction allowlists| Takes the list whole from the highest source that sets it, without adding entries from lower sources. When the highest source doesn’t set one, takes it whole from the next source down| `availableModels`, `allowedMcpServers`, `allowedProviders`, `strictKnownMarketplaces`, `allowedChannelPlugins`, and the `fallbackModel` chain
 Values taken whole| Takes the value whole from the highest source that sets it, without combining entries or fields from lower sources. When the highest source doesn’t set it, takes it whole from the next source down| `sandbox.credentials.awsPairs`, `sandbox.ripgrep`
 Provided MCP servers| Combines the server names from every source. When two sources set the same name, applies the higher source’s whole entry| `managedMcpServers`
-Read from the highest-priority source only| Reads the key only from the highest-priority source that carries a policy key, so a lower source’s value is ignored even when the highest source sets none| `apiKeyHelper`, `awsAuthRefresh`, `awsCredentialExport`, `gcpAuthRefresh`, `otelHeadersHelper`, `proxyAuthHelper`, `parentSettingsBehavior`, `modelPicker`, `policyHelper`, `permissions.defaultMode`
+Read from the highest-priority source only| Reads the key only from the highest-priority source that carries a policy key, so a lower source’s value is ignored even when the highest source sets none| `apiKeyHelper`, `awsAuthRefresh`, `awsCredentialExport`, `gcpAuthRefresh`, `otelHeadersHelper`, `proxyAuthHelper`, `parentSettingsBehavior`, `modelPicker`, `policyHelper`, `permissions.defaultMode`, `customHeadersHelper`. The `customHeadersHelper` Scope note gives an exception for a command set in the same source as `forceLoginGatewayUrl`.
 `env`| [Merges per variable across admin sources](</docs/en/managed-settings#keys-read-from-every-admin-source>), under both `"first-wins"` and `"merge"`| `env`
 Other strings, numbers, and Booleans| Takes the value from the highest source that sets it| `cleanupPeriodDays`, `model`
 
@@ -5781,7 +5845,7 @@ Claude Code ignores this key in `settings.json`.
 
 ### `claudeInChromeDefaultEnabled`
 
-Start every interactive CLI session with [Chrome integration](</docs/en/chrome>) on, without passing `--chrome` each time. If you run [`claude remote-control`](</docs/en/remote-control>), a session it starts for one of your [project](</docs/en/claude-projects>) threads follows this key too, except in `bypassPermissions` mode. With Claude Code v2.1.287 or later, this key also applies to sessions in the [VS Code extension](</docs/en/vs-code#automate-browser-tasks-with-chrome>): see [Enable Chrome by default](</docs/en/chrome#enable-chrome-by-default>). You set this key when you turn Chrome on by default from `/chrome` or answer the [“Claude in Chrome extension detected” dialog](</docs/en/chrome#answer-the-startup-dialog>). Appears in `/config` as **Claude in Chrome enabled by default**.
+Start every interactive CLI session with [Chrome integration](</docs/en/chrome>) on, without passing `--chrome` each time. If you run [`claude remote-control`](</docs/en/remote-control>), a session it starts for one of your [project](</docs/en/claude-projects>) threads follows this key too, except in `bypassPermissions` mode. With Claude Code v2.1.287 or later, this key also applies to sessions in the [VS Code extension](</docs/en/vs-code-guide#automate-browser-tasks-with-chrome>): see [Enable Chrome by default](</docs/en/chrome#enable-chrome-by-default>). You set this key when you turn Chrome on by default from `/chrome` or answer the [“Claude in Chrome extension detected” dialog](</docs/en/chrome#answer-the-startup-dialog>). Appears in `/config` as **Claude in Chrome enabled by default**.
 
   * **Scope** : `Global config`
   * **Type** : Boolean

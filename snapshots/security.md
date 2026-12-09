@@ -76,7 +76,7 @@ You can connect Claude Code to Model Context Protocol (MCP) servers. Project-sco
 
 ## IDE security
 
-See [The built-in IDE MCP server](</docs/en/vs-code#the-built-in-ide-mcp-server>) for more information on running Claude Code in an IDE.
+See [The built-in IDE MCP server](</docs/en/vs-code-settings#the-built-in-ide-mcp-server>) for more information on running Claude Code in an IDE.
 
 ## Cloud execution security
 

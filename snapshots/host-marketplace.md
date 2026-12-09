@@ -66,7 +66,7 @@ For plugins installed from a local path, or from a [`command` source](</docs/en/
 
 ## Distribute through organization settings
 
-On a Team or Enterprise plan, you can also distribute the marketplace through [**Organization settings > Plugins & skills**](<https://claude.ai/admin-settings/skills?tab=marketplaces>), or the **Marketplaces** page in the newer layout. Organization sync reads the repository through your organization’s GitHub or GitLab connection on claude.ai, so your users’ git credentials aren’t involved. Organization sync is stricter about the repository than `/plugin marketplace add` is:
+On a Team or Enterprise plan, you can also distribute the marketplace through the [**Marketplaces** tab or page in **Organization settings**](<https://claude.ai/admin-settings/skills?tab=marketplaces>). Organization sync reads the repository through your organization’s GitHub or GitLab connection on claude.ai, so your users’ git credentials aren’t involved. Organization sync is stricter about the repository than `/plugin marketplace add` is:
 
   * **Marketplace repository** : on github.com and gitlab.com, it must be private or internal
   * **Plugin sources** : organization sync accepts only some [source types](</docs/en/plugins/marketplace-reference#plugin-sources>)
@@ -297,7 +297,7 @@ A user accepts a plugin entry’s command each time they install or update that 
 
   * **Terminal session** : from the plugin’s own view in `/plugin`.
   * **Shell** : with `claude plugin install` or `claude plugin update`.
-  * **VS Code extension** : from the [**Manage plugins** dialog](</docs/en/vs-code#manage-plugins>), with version 2.1.290 or later of the extension.
+  * **VS Code extension** : from the [**Manage plugins** dialog](</docs/en/vs-code-guide#manage-plugins>), with version 2.1.290 or later of the extension.
 
 In a non-interactive shell, pass [`--yes`](</docs/en/plugins/cli-reference#plugin-install>) to accept the command. To accept only the command that a previous `--json` run displayed, pass [`--accept-command`](</docs/en/plugins/cli-reference#plugin-install>) with the `sha256` the run reported. Claude Code runs only the command it showed, for the archive URL it showed. If the entry’s command or archive URL changed in between, Claude Code refuses the install or update. A change in the query string alone doesn’t count, except in the VS Code extension or with `--accept-command`.
 

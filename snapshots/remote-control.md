@@ -158,7 +158,7 @@ Remote Control only activates when you explicitly run `claude remote-control`, `
 
 The VS Code extension and the Desktop app also have an auto-connect toggle:
 
-  * **VS Code extension** : **Enable Remote Control for all sessions** in the [command menu’s](</docs/en/vs-code#use-the-prompt-box>) Settings section.
+  * **VS Code extension** : **Enable Remote Control for all sessions** in the [command menu’s](</docs/en/vs-code-settings#command-menu>) Settings section.
   * **Desktop app** : **Connect new sessions to Remote Control** in **Settings > Code** or **Settings > Claude Code**. See [Control which sessions appear on your other devices](</docs/en/desktop#control-which-sessions-appear-on-your-other-devices>).
 
 To turn auto-connect on from settings instead, set [`remoteControlAtStartup`](</docs/en/settings-reference#remotecontrolatstartup>) to `true`. For terminal sessions, the result depends on where you set the key:
