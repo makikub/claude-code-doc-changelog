@@ -34,13 +34,11 @@ A fast agent optimized for searching and analyzing codebases.
 
 A user or project subagent named `Explore` overrides the built-in and keeps its own `model` field, so define one with `model: haiku` to run exploration on a lower-cost model. To force one model onto every subagent, Explore included, see Run every subagent on one model.Claude delegates to Explore when it needs to search or understand a codebase without making changes. This keeps exploration results out of your main conversation context.When invoking Explore, Claude specifies a thoroughness level: **quick** for targeted lookups, **medium** for balanced exploration, or **very thorough** for comprehensive analysis.
 
-A research agent used during [plan mode](</docs/en/permission-modes#analyze-before-you-edit-with-plan-mode>) to gather context before presenting a plan.
+A planning agent Claude can use during [plan mode](</docs/en/permission-modes#analyze-before-you-edit-with-plan-mode>) to design an implementation.
 
   * **Model** : inherits from the parent conversation, unless you set `CLAUDE_CODE_SUBAGENT_MODEL` and force it onto every subagent
   * **Tools** : includes Bash and MCP tools; excludes Edit, Write, and NotebookEdit
-  * **Purpose** : codebase research for planning
-
-When you’re in plan mode and Claude needs to understand your codebase, it delegates research to the Plan subagent so that exploration output stays in a separate context window while the main conversation remains read-only.
+  * **Purpose** : designing implementation plans
 
 A capable agent for complex, multi-step tasks that require both exploration and action.
 
@@ -498,7 +496,7 @@ Mode| Behavior
 `auto`| [Auto mode](</docs/en/permission-modes#eliminate-prompts-with-auto-mode>): a background classifier reviews commands and protected-directory writes
 `dontAsk`| Auto-denies calls that would prompt, though a [mod](</docs/en/plugins/mods/overview>) you installed can still approve [some of those calls](</docs/en/permissions#precedence-among-rules-hooks-and-mods>). Explicitly allowed tools still work. `AskUserQuestion`, MCP tools marked [`requiresUserInteraction`](</docs/en/mcp#require-approval-for-a-specific-tool>), [reads from network paths](</docs/en/permissions#network-paths>), and connector tools [your organization set to `ask`](</docs/en/mcp#organization-controls-on-connector-tools>) in sessions where that setting reaches Claude Code are denied even if you’ve allowed them
 `bypassPermissions`| [Skip permission prompts](</docs/en/permission-modes#skip-all-checks-with-bypasspermissions-mode>). A subagent runs in this mode only when the main conversation does
-`plan`| Plan mode (read-only exploration)
+`plan`| [Plan mode](</docs/en/permission-modes#analyze-before-you-edit-with-plan-mode>)
 
 #### Preload skills into subagents
 

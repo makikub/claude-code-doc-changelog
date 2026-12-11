@@ -49,7 +49,7 @@ Read the rule that GitHub’s merge box names. If it asks for a review, GitHub�
 
 ## Fix a policy file that Approvals refuses
 
-This table lists **Claude Approvals** check titles for a refused policy file, and which copy to fix:
+If the **Claude Approvals** check’s summary names your organization’s policy file, fix that file in the [config repository](</docs/en/approvals-policy#organization-policy>). This table lists **Claude Approvals** check titles for a refused policy file, and which copy to fix:
 
 Title| Copy at fault| Messages| What to do
 ---|---|---|---

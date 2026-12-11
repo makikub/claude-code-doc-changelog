@@ -846,19 +846,7 @@ If the sign-in page shows `Authorization failed` with the message `Claude Code a
 
 ### This organization has been disabled with an active subscription
 
-If you see `API Error: 400 ... "This organization has been disabled"` despite having an active Claude subscription, an `ANTHROPIC_API_KEY` environment variable is overriding your subscription. This commonly happens when an old API key from a previous employer or project is still set in your shell profile. When `ANTHROPIC_API_KEY` is present and you have approved it, Claude Code uses that key instead of your subscription’s OAuth credentials. In non-interactive mode with the `-p` flag, the key is always used when present. See [authentication precedence](</docs/en/authentication#authentication-precedence>) for the full resolution order. To use your subscription instead, unset the environment variable and remove it from your shell profile:
-
-  * macOS/Linux
-
-  * Windows PowerShell
-
-    unset ANTHROPIC_API_KEY
-    claude
-
-    Remove-Item Env:ANTHROPIC_API_KEY
-    claude
-
-Check `~/.zshrc`, `~/.bashrc`, or `~/.profile` for `export ANTHROPIC_API_KEY=...` lines and remove them to make the change permanent. On Windows, check your PowerShell profile at `$PROFILE` and your User environment variables for `ANTHROPIC_API_KEY`. Run `/status` inside Claude Code to confirm which authentication method is active.
+The API rejected the request because the credential Claude Code sent belongs to a disabled organization. That credential can be an API key that overrides your subscription login. To find and replace it, see [This organization has been disabled](</docs/en/errors#this-organization-has-been-disabled>) in the error reference.
 
 ### OAuth login fails in WSL2, SSH, or containers
 
@@ -893,7 +881,12 @@ This fallback also applies on native Windows or any terminal where pasting into 
 
 ### Not logged in or token expired
 
-If Claude Code prompts you to log in again after a session, your OAuth token may have expired. Run `/login` to re-authenticate. If this happens frequently, check that your system clock is accurate, as token validation depends on correct timestamps. Parallel sessions on one machine share a saved login and coordinate its renewal so that only one process refreshes the token at a time. For what the other sessions do after you sign in again in one of them, see [Not logged in](</docs/en/errors#not-logged-in>). Before v2.1.211, waking the machine from sleep could cause two sessions to renew with the same token, which revoked the saved login and prompted every open session to log in again at once. On macOS, Claude Code saves credentials to the login Keychain. When the Keychain rejects the write, such as when it’s locked in an SSH session or its password is out of sync with your account password, Claude Code saves your login to the plaintext `~/.claude/.credentials.json` file instead. A Console login that creates an API key fails until the Keychain is writable again. To make the Keychain writable again and move your login back into the encrypted Keychain:
+If Claude Code prompts you to log in again after a session, your OAuth token may have expired. Run `/login` to re-authenticate. If this happens frequently, check that your system clock is accurate, as token validation depends on correct timestamps. If you keep seeing `Login expired · Please run /login`, check what else uses your saved login:
+
+  * **Copied login** : if you copied your saved login, such as the [`.credentials.json` file](</docs/en/authentication#credential-management>), to another machine, run `/login` on each machine and don’t copy it again.
+  * **Another program** : if you run a program other than Claude Code that can use your saved login, such as a tool that shows your usage, quit it and run `/login`. If the logouts stop, keep that program from starting again.
+
+Parallel sessions on one machine share a saved login and coordinate its renewal so that only one process refreshes the token at a time. For what the other sessions do after you sign in again in one of them, see [Not logged in](</docs/en/errors#not-logged-in>). Before v2.1.211, waking the machine from sleep could cause two sessions to renew with the same token, which revoked the saved login and prompted every open session to log in again at once. On macOS, Claude Code saves credentials to the login Keychain. When the Keychain rejects the write, such as when it’s locked in an SSH session or its password is out of sync with your account password, Claude Code saves your login to the plaintext `~/.claude/.credentials.json` file instead. A Console login that creates an API key fails until the Keychain is writable again. To make the Keychain writable again and move your login back into the encrypted Keychain:
 
 1
 

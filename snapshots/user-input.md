@@ -252,7 +252,7 @@ TypeScript
         // User approved, but scope all commands to sandbox
         const sandboxedInput = {
           ...input,
-          command: input.command.replace("/tmp", "/tmp/sandbox")
+          command: (input.command as string).replace(/\/tmp/g, "/tmp/sandbox")
         };
         return { behavior: "allow", updatedInput: sandboxedInput };
       }

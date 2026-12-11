@@ -1,4 +1,4 @@
-The desktop app gives you Claude Code with a graphical interface. You can ask Claude to work on the code in a folder on your computer, then review the changes yourself, without using a terminal. Claude Code is in the **Code** tab at the top of the app’s sidebar. This page walks through installing the app and starting your first session there. Claude Code requires a [Pro, Max, Ultra, Team, or Enterprise subscription](<https://claude.com/pricing?utm_source=claude_code&utm_medium=docs&utm_content=desktop_quickstart_pricing>).
+The desktop app gives you Claude Code with a graphical interface. You can ask Claude to work on the code in a folder on your computer, then review the changes yourself, without using a terminal. Claude Code is in the **Code** tab at the top of the app’s sidebar. This page walks through installing the app and starting your first session there. You need a [Pro, Max, Ultra, Team, or Enterprise subscription](<https://claude.com/pricing?utm_source=claude_code&utm_medium=docs&utm_content=desktop_quickstart_pricing>) to follow along.
 
 ## Download for macOS
 
@@ -18,6 +18,7 @@ These cases are covered on other pages:
 
   * **Already set up** : see [Use Claude Code Desktop](</docs/en/desktop>) for everything the Code tab can do
   * **Want`claude` in your terminal**: [install the CLI](</docs/en/quickstart>) separately
+  * **Using an Anthropic Console API key or a third-party provider** : see [the exception for the desktop app](</docs/en/feature-availability#features-that-require-a-claude-subscription>) in features that require a Claude subscription
   * **Using chat or Cowork** : see the [Claude Help Center](<https://support.claude.com/>)
   * **Need more on installing or deploying the desktop app** : see the [Claude Desktop support articles](<https://support.claude.com/en/collections/16163169-claude-desktop>)
 
@@ -75,7 +76,7 @@ Type what you want Claude to do:
   * `Add tests for the main function`
   * `Create a CLAUDE.md with instructions for this codebase`
 
-A [session](</docs/en/desktop#work-in-parallel-with-sessions>) is a conversation with Claude about your code. Each session tracks its own context and changes.
+A [session](</docs/en/desktop#work-in-parallel-with-sessions>) is a conversation with Claude about your code.
 
 4
 
@@ -99,7 +100,7 @@ You’ve made your first edit. For the full reference on everything Desktop can 
   * **Auto** : a classifier reviews actions in the background and blocks the risky ones instead of asking you.
   * **Manual** : Claude asks before editing files or running commands.
   * **Accept edits** : Claude auto-accepts file edits for faster iteration.
-  * **Plan** : Claude proposes an approach without editing any files, which is useful before a large refactor.
+  * **Plan** : Claude proposes an approach before starting the work, which is useful before a large refactor.
 
 **Add plugins for more capabilities.** Install [plugins](</docs/en/desktop#install-plugins>) that add skills, agents, MCP servers, and more. **Arrange your workspace.** Drag the chat, diff, terminal, file, and browser panes into whatever layout you want. Open the terminal with **Ctrl+`** to run commands alongside your session, or click a file path to open it. See [Arrange your workspace](</docs/en/desktop#arrange-your-workspace>). **Preview your app.** When you run your dev server in the desktop, your app opens in the Browser pane, which can also [open external sites](</docs/en/desktop#browse-external-sites>). Claude can view the running app, test endpoints, inspect logs, and iterate on what it sees. See [Preview your app](</docs/en/desktop#preview-your-app>). **Track your pull request.** After opening a PR, Claude Code monitors CI check results and can automatically fix failures. See [Monitor pull request status](</docs/en/desktop#monitor-pull-request-status>). **Put Claude on a schedule.** Set up [scheduled tasks](</docs/en/desktop-scheduled-tasks>) to run Claude automatically on a recurring basis: a daily code review every morning, a weekly dependency audit, or a briefing that pulls from your connected tools. **Scale up when you’re ready.** Open [parallel sessions](</docs/en/desktop#work-in-parallel-with-sessions>) from the sidebar to work on multiple tasks at once, optionally each in its own Git worktree, and open the [tasks pane](</docs/en/desktop#watch-background-tasks>) to watch the subagents and background commands a session has running. Open a [side chat](</docs/en/desktop#ask-a-side-question-without-derailing-the-session>) to ask a question without derailing the main thread. Send [long-running work to the cloud](</docs/en/desktop#run-long-running-tasks-in-the-cloud>) so it continues even if you close the app, or [move a session you already started to the cloud](</docs/en/desktop#continue-in-another-surface>) if a task takes longer than expected. [Connect external tools](</docs/en/desktop#extend-claude-code>) like GitHub, Slack, and Linear to bring your workflow together.
 

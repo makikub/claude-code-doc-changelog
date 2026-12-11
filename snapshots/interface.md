@@ -472,6 +472,8 @@ Try the backdrop
 
 Start a new local session in the Code tab by sending a message. The background turns dark blue. If it doesn’t, turn off any other mod that sets a theme and start a new session, because a session has one theme. If the background still doesn’t change, [find out why the mod does nothing](</docs/en/plugins/mods/troubleshoot#find-out-why-a-mod-does-nothing>).Move the pointer. A blue light follows it, and fades when you stop. If no light appears, see Fix a backdrop that shows only the `Svg`.Click the empty space beside the conversation, then move the pointer again. The light is now orange. If it’s still blue, answer any permission prompt or question from Claude, then click once away from messages and buttons, without holding or dragging, and move the pointer.
 
+While you move the pointer, compare the orange light with this one:
+
 To try a change, save `glow.ts` or `register.js`, and the mod reloads in the running session. If the change doesn’t show within a few seconds, send a message to load it. To turn the mod off, move `glow` out of `~/.claude/skills/` and start a new session. Follow these rules for pointer input, the shader, and the `Svg` when you build on the example:
 
   * **Clicks** : your mod gets `ui.pointer` when it has set the theme and the user clicks a part of the backdrop that the app doesn’t cover. The app sends two clicks a second at most and drops the rest. To draw a press effect without changing your mod’s state, use `pointer.down * (1 - pointer.gone)` in the shader, which is `1` during a press and then fades.
@@ -659,7 +661,9 @@ Key| What it styles| What you can set
 `AssistantMessage`| Each block of text in Claude’s replies| Text properties, box properties, and `rotate`
 `ToolUse`| A tool call’s row| `color`, `fontFamily`, and box properties
 
-Other parts keep the app’s look, such as permission prompts, the questions Claude asks in a dialog, code blocks, and the prompt box. Write sizes as numbers of points, such as `lineHeight: 22`. For the format and range of every value, see `ThemeStyle` in [the types for your build](</docs/en/plugins/mods/create#get-the-types-for-your-build>).
+Other parts keep the app’s look, such as permission prompts, the questions Claude asks in a dialog, code blocks, and the prompt box. These labels show where each key applies in a conversation styled by the `bubbles` example, which sets `Text`, `UserMessage`, and `AssistantMessage`:
+
+Write sizes as numbers of points, such as `lineHeight: 22`. For the format and range of every value, see `ThemeStyle` in [the types for your build](</docs/en/plugins/mods/create#get-the-types-for-your-build>).
 
   * **Text properties** : `color`, `fontFamily`, `fontSize`, `fontWeight`, `italic`, `letterSpacing`, and `lineHeight`. Write `fontFamily` as a one-item list, such as `['serif']`. The item must be `sans`, `serif`, `mono`, `cursive`, or `code`, and `$.theme.set` rejects any other value. Use `code` for the app’s code font.
   * **Box properties** : `backgroundColor`, `radius`, `borderColor`, `borderWidth`, `shadow`, `fill`, and padding such as `padding` or `paddingTop`. Write a shadow as `{ x: 0, y: 2, blur: 8, color: 'rgba(0, 0, 0, 0.15)' }`. Use `fill` to draw a gradient or a vector drawing behind the text, as in `{ gradient: { stops: ['#dbe8ff', '#c4d6f5'] } }`.
@@ -740,7 +744,9 @@ Put the code in a [mod](</docs/en/plugins/mods/create#write-a-mod-yourself>), an
 
 Turn on theme sound
 
-If the speaker button is crossed out, select it. The three notes play once to confirm that sound is on, and the noise fades in. To change the volume or turn off the noise, open the menu beside the button.
+If the speaker button is crossed out, select it. The three notes play once to confirm that sound is on, and the noise fades in.With sound on, the speaker icon turns blue:
+
+To change the volume or turn off the noise, open the menu beside the button.
 
 3
 
@@ -844,7 +850,8 @@ Element| What it draws| Where
 `Shader`| A backdrop drawn on the GPU over an `Svg`| Desktop
 `Svg`| An SVG document| Desktop, VS Code
 `Client`| A region drawn by a second file of yours, for animation and pointer input. That file gets no mods API. It reaches your hooks by posting data, which arrives as a `ui.message` event. If it fails to load, draw, or run, your hooks receive a [`ui.fault`](</docs/en/plugins/mods/reference#interface>) event.| Terminal, Desktop
-`Raster`, `Image`| A grid of colored cells, and a picture| Terminal
+`Raster`| A grid of colored cells| Terminal
+`Image`| A [picture](</docs/en/plugins/mods/gallery#image-and-client>). In the Desktop app, requires Claude Code v2.1.337 or later [in the Code tab](</docs/en/desktop#claude-code-version-in-the-code-tab>).| Terminal, Desktop
 
 Spacing step names and the `Text` props `size`, `weight`, `mono`, and `tabular` require Claude Code v2.1.299 or later. On an earlier release, a tree that uses one doesn’t draw.
 
@@ -956,8 +963,8 @@ How a hotkey shows depends on the button and the app:
 
 Button| In the terminal| In the Desktop app| In the VS Code extension
 ---|---|---|---
-With brackets, the default| `[ Add one ]`, with no hotkey shown| The label with a small key beside it| The label, and the hotkey does nothing
-With `plain: true`| `1: One`| The label with a small key beside it| The label, and the hotkey does nothing
+With brackets, the default| `[ Add one ]`, with no hotkey shown| A small key beside the label, or beside the [children](</docs/en/plugins/mods/reference#button-children>) if the button has any| The label, and the hotkey does nothing
+With `plain: true`| `1: One`| A small key beside the label, or beside the children if the button has any| The label, and the hotkey does nothing
 
 In the terminal, name the key in a bracketed button’s label, or use `plain: true`, so the user can see what to press. The [type declarations](</docs/en/plugins/mods/reference#look-up>) have the other `Button` rules: `action`, digit hotkeys on the band, and two buttons on one hotkey.
 

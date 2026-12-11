@@ -1,4 +1,4 @@
-The Claude Code CLI and everything that runs locally work on every provider. For setup instructions per provider, see the [Enterprise deployment overview](</docs/en/third-party-integrations>). To skip straight to what is missing on your provider, see the summary by provider tabs. In the tables below, ✓ means available, ✗ means not available, and “See note” links to a footnote for partial support. A qualifier after ✓ narrows availability to that subset, and “Admin-enabled” means the feature is off until an organization admin turns it on.
+The Claude Code CLI works on every provider. For setup instructions per provider, see the [Enterprise deployment overview](</docs/en/third-party-integrations>). To skip straight to what is missing on your provider, see the summary by provider tabs. In the tables below, ✓ means available, ✗ means not available, and “See note” links to a footnote for partial support. A qualifier after ✓ narrows availability to that subset, and “Admin-enabled” means the feature is off until an organization admin turns it on.
 
 ## Availability by model provider
 
@@ -121,7 +121,7 @@ Each tab lists what is unavailable or partially supported on that provider, with
 
 If you set `CLAUDE_CODE_USE_VERTEX` to use Claude Code with Google Cloud’s Agent Platform, you’re on this provider.**Not available:** all features that require a Claude subscription, plus [Advisor](</docs/en/advisor>), [Channels](</docs/en/channels>), the [analytics dashboard](</docs/en/analytics>), [server-managed settings](</docs/en/server-managed-settings>), and the [`/design-sync` and `/import` commands](</docs/en/commands#all-commands>).**Partial support:**
 
-  * [Desktop](</docs/en/desktop>): via [managed settings](<https://claude.com/docs/third-party/claude-desktop/configuration>) or [Claude Desktop on 3P](<https://claude.com/docs/third-party/claude-desktop/overview>)
+  * [Desktop](</docs/en/desktop>): via [Claude Desktop on 3P](<https://claude.com/docs/third-party/claude-desktop/overview>)
   * [Web search](</docs/en/tools-reference#websearch-tool-behavior>): Opus 4, Sonnet 4, Haiku 4.5, and later models
   * [Fast mode](</docs/en/fast-mode#use-fast-mode-on-agent-platform>): Fable 5.2 in the `global`, `us`, and `eu` regions, or standard speed if Agent Platform refuses fast mode
   * [Auto mode](</docs/en/auto-mode-config>): Sonnet 5 or later, Opus 4.7 or later, Haiku 5.5, and Fable models only
@@ -155,7 +155,6 @@ Feature| Pro| Max| Ultra| Team| Enterprise
 [Channels](</docs/en/channels>)| ✓| ✓| ✓| Admin-enabled| Admin-enabled
 [Skills from MCP servers](</docs/en/mcp#requirements-for-skills-from-mcp-servers>)| ✓| ✓| ✓| Admin-enabled| Admin-enabled
 Computer use ([CLI](</docs/en/computer-use>))| ✓| ✓| ✓| Owner-enabled| Owner-enabled
-Dispatch ([Desktop](</docs/en/desktop#sessions-from-dispatch>))| Not available to new users| Not available to new users| Not available to new users| Not available to new users| Not available to new users
 [Code Review](</docs/en/code-review>)| ✗| ✗| ✗| ✓| ✓
 [PR Steward](</docs/en/pr-steward>)| ✗| ✗| ✗| ✓| ✓
 [Claude Approvals](</docs/en/approvals>)| ✗| ✗| ✗| ✓| ✓
@@ -168,7 +167,7 @@ SCIM| ✗| ✗| ✗| ✗| ✓
 [Compliance API](<https://platform.claude.com/docs/en/api/compliance>)| ✗| ✗| ✗| ✗| ✓
 [Zero Data Retention](</docs/en/zero-data-retention>)| ✗| ✗| ✗| ✗| ✓ 7
 
-6 On Enterprise, requires a premium seat or a Chat + Claude Code seat. See [Use Claude Code in the cloud](</docs/en/claude-code-on-the-web>).
+6 On Enterprise, requires [a seat that includes Claude Code](<https://support.claude.com/en/articles/11845131-use-claude-code-with-your-team-or-enterprise-plan>). See [Use Claude Code in the cloud](</docs/en/claude-code-on-the-web>).
 7 Not included in the standard Enterprise plan. Requires separate enablement by Anthropic for qualified accounts. See [Zero Data Retention](</docs/en/zero-data-retention>). For pricing and the full plan comparison, see [Team plans](<https://support.claude.com/en/articles/9266767-what-is-the-team-plan>) and [Enterprise plans](<https://support.claude.com/en/articles/9797531-what-is-the-enterprise-plan>).
 
 ### Ultra plan

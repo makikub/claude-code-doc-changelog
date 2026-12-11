@@ -109,7 +109,7 @@ Because the terminal sync runs in the background, it can finish after your sessi
 In your terminal, plugins sync only in sessions where you sign in with your claude.ai account. Claude Code neither downloads nor loads synced plugins in these terminal sessions, even after you sign in with `/login`:
 
   * A session where `ANTHROPIC_AUTH_TOKEN`, `CLAUDE_CODE_OAUTH_TOKEN`, or an `apiKeyHelper` script supplies the credential in place of that sign-in
-  * A session that doesn’t [fetch feature flags from Anthropic](</docs/en/env-vars#features-that-need-feature-flag-fetching>), such as one where you set `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC`
+  * A session that doesn’t [fetch feature flags from Anthropic](</docs/en/env-vars#features-that-need-feature-flag-fetching>), such as one where you set `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC`. If you set only `DISABLE_TELEMETRY` or `DO_NOT_TRACK`, plugins can still sync on v2.1.341 or later. Plugins don’t sync if you also point `ANTHROPIC_BASE_URL` at a host other than Anthropic’s
   * A session in [bare mode](</docs/en/headless#start-faster-with-bare-mode>) or one you start with `--safe-mode`
   * A session you start with a [`--setting-sources`](</docs/en/cli-reference#cli-flags>) list that leaves out `user`
 
@@ -325,7 +325,7 @@ If you set `DISABLE_UPDATES=1`, `DISABLE_AUTOUPDATER=1`, or `CLAUDE_CODE_DISABLE
 
 ### When a command source re-runs
 
-Plugins with a `command` source don’t wait for the auto-update pass. The printed directory reflects the tool’s state at the time the command ran, so Claude Code runs the [command you accepted](</docs/en/plugins/host-marketplace#change-the-command-of-a-command-source>) again at these times:
+Plugins with a `command` source don’t wait for the auto-update pass. The printed directory reflects the tool’s state at the time the command ran, so Claude Code runs the [command](</docs/en/plugins/host-marketplace#change-the-command-of-a-command-source>) again at these times:
 
   * Every time you install or update the plugin
   * Once per session for each enabled command-sourced plugin, in the background, shortly after the session starts. This run doesn’t depend on the marketplace’s auto-update setting or on `DISABLE_AUTOUPDATER`

@@ -214,7 +214,7 @@ A scaffold script starts in the empty workspace with a small fixed environment: 
 
 ### Mock MCP servers
 
-You can evaluate a plugin whose skills call MCP tools without the real service behind them. Put one Markdown file per tool under `evals/mocks/<server>/<tool>.md` for the whole suite, or under a case’s own `mocks/` directory for one case, where `<server>` is the server’s name in your plugin’s [MCP configuration](</docs/en/plugins/components#mcp-servers>). A run never starts your plugin’s real MCP servers unless you ask. Claude Code registers a substitute server under each server’s own name. Tools with a mock file answer from it and are allowed without an `--allow-tools` grant, and a tool with no mock file isn’t available to Claude. A server with no mocks at all appears in the case’s `mocked:` progress line as `plugin_<plugin>_<server>[not started: no mock]`. The file’s body is what the tool returns to Claude. This mock substitutes for a `create_issue` tool on a server named `tracker`, checks the input Claude sends, and echoes the title back. Save it as `evals/mocks/tracker/create_issue.md`:
+You can evaluate a plugin whose skills call MCP tools without the real service behind them. Put one Markdown file per tool under `evals/mocks/<server>/<tool>.md` for the whole suite, or under a case’s own `mocks/` directory for one case, where `<server>` is the server’s name in your plugin’s [MCP configuration](</docs/en/plugins/components#mcp-servers>). By default, Claude Code registers substitute servers under your plugin’s server names. On a substitute, tools with a mock file answer from it and are allowed without an `--allow-tools` grant, and a tool with no mock file isn’t available to Claude. A substitute with no mocks appears in the case’s `mocked:` progress line as `plugin_<plugin>_<server>[not started: no mock]`. Substitutes don’t sandbox the plugin, which runs as you. The file’s body is what the tool returns to Claude. This mock substitutes for a `create_issue` tool on a server named `tracker`, checks the input Claude sends, and echoes the title back. Save it as `evals/mocks/tracker/create_issue.md`:
 
     ---
     expect:
@@ -264,7 +264,10 @@ Runs never stop to ask for permission. Built-in tools that need a grant you didn
 
     claude plugin eval . --allow-tools Write Edit "Bash(npm test *)"
 
-When a case asked for a tool you didn’t grant, the progress output lists it as `not granted`. Tools on a mocked MCP server need no grant. Tools on a real plugin MCP server need both the server started, with `--allow-real-servers` or `--mocks off`, and a grant by name, such as `--allow-tools "mcp__plugin_my-plugin_github__*"`; a plugin’s MCP tools are named `mcp__plugin_<plugin>_<server>__<tool>`.
+When a case asked for a tool you didn’t grant, the progress output lists it as `not granted`. Claude can call mocked MCP tools without a grant. To let Claude call real servers, do both of these:
+
+  * Pass `--allow-real-servers` to start the servers that have no mock files, or `--mocks off` to start all of them.
+  * Grant their tools by name, in the form `mcp__plugin_<plugin>_<server>__<tool>`, such as `--allow-tools "mcp__plugin_my-plugin_github__*"`.
 
 #### Pre-approve reads from another path
 
@@ -308,7 +311,7 @@ Option| Default| Effect
 `--disallow-tools <tools...>`| None| Remove built-in tools from every case. See Remove a built-in tool from runs
 `--scaffold`| Off| Run each case’s `scaffold_script`
 `--trust-plugin`| Off| Skip the first-run trust prompt for a plugin whose code and suite you’d run yourself. Pass it in CI so the job is never refused by or left waiting at the prompt. See What a run can access
-`--mocks <mode>`| `record`| `record` answers MCP tool calls from mocks, doesn’t start the plugin’s real servers, and saves agent-mock answers for replay. `off` ignores mocks and starts the plugin’s real MCP servers
+`--mocks <mode>`| `record`| `record` answers MCP tool calls from mocks and saves agent-mock answers for replay. `off` ignores mocks and starts the plugin’s real MCP servers
 `--allow-real-servers`| Off| With `--mocks record`, also start the plugin’s real MCP servers for servers that have no mock
 `--json [path]`| Off| Print the result document to stdout, or write it to a path ending in `.json`. The run is quiet: no progress lines or summary table
 `--output-dir <dir>`| `<eval dir>/results/<timestamp>/`| Where `aggregate-result.json` and `report.html` go
@@ -390,9 +393,8 @@ The first time you run `claude plugin eval` against a directory, Claude Code ask
 
   * A case’s `scaffold_script` with `--scaffold`
   * Tools beyond the read-only set with `--allow-tools`
-  * The plugin’s real MCP servers with `--allow-real-servers` or `--mocks off`
 
-A case’s `allowed_tools` and a skill’s own `allowed-tools` frontmatter can’t widen any of them. When the plugin includes hooks you didn’t write, or you start its real MCP servers, treat its scores as advisory unless you ran it in an isolated environment such as a container or CI runner, since hooks and servers run outside the agent’s sandbox and could modify the files the graders read.
+A case’s `allowed_tools` and a skill’s own `allowed-tools` frontmatter can’t widen any of them. If someone else wrote any part of the plugin, or you start its real MCP servers, treat its scores as advisory. Hooks and servers run outside the agent’s sandbox and could modify the files the graders read.
 
 ### How runs are isolated
 
@@ -405,7 +407,7 @@ Each run gets a temporary home directory, working directory, and Claude Code con
   * **Managed policy can still restrict a run.** Restrictions in [managed settings](</docs/en/managed-settings>) an administrator deployed to the machine apply inside a run, so results on a managed machine can differ from an unmanaged one by that policy.
   * **The Artifact tool is off.** A skill that publishes an [artifact](</docs/en/artifacts>) can be graded only on what it produces before that step.
   * **The case definitions are hidden from the agent.** A run can’t read the eval directory, so Claude can’t see the case’s prompt, its graders, or sibling cases.
-  * **No network sandbox outside shell commands.** Shell commands you grant run under the sandbox’s network rules. A `WebFetch(domain:…)` grant reaches that domain directly, and the plugin’s own hooks and any real MCP servers you start can reach any host.
+  * **No network sandbox outside shell commands.** Shell commands you grant run under the sandbox’s network rules. A `WebFetch(domain:…)` grant reaches that domain directly, and the plugin’s own hooks and real MCP servers can reach any host.
 
 ## Eval suite reference
 
@@ -586,7 +588,7 @@ Your graders target `files`, the list of created paths, when you meant the file�
 
 ### Tools are denied, MCP tools are missing, or Bash won’t run
 
-Anything beyond the read-only set needs your grant, such as `--allow-tools Bash Write`. Your personal MCP servers never load in a run. The plugin’s own servers don’t start unless you opt in, and their tools then also need an `--allow-tools "mcp__plugin_<plugin>_<server>__*"` grant; a mocked tool needs neither. If you granted Bash and the runs are still refused, read the full error, which the per-run progress line cuts short. It is in the summary table’s `NOTES` column, or in the run’s `error` field under `--json`. See Shell grants refused on a managed machine when the full error names a managed setting, or Shell grants need a sandbox when it doesn’t.
+Built-in tools beyond the read-only set need your grant, such as `--allow-tools Bash Write`. Your personal MCP servers don’t load in a run. Runs use mocks by default, so add a mock file for a plugin MCP tool that’s missing. To use the plugin’s real servers instead of mocks, follow Grant tools. Mocked cases fail on a machine with a [`managed-mcp.json`](</docs/en/managed-mcp#exclusive-control-with-managed-mcp-json>) file, so run the suite on a machine without one. If you granted Bash and the runs are still refused, read the full error, which the per-run progress line cuts short. It is in the summary table’s `NOTES` column, or in the run’s `error` field under `--json`. See Shell grants refused on a managed machine when the full error names a managed setting, or Shell grants need a sandbox when it doesn’t.
 
 ### The run exits 1 but the results look fine
 

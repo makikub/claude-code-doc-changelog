@@ -20,7 +20,7 @@ In a terminal Claude Code session, install from the [official Anthropic marketpl
   * **VS Code extension** : install from the [**Manage plugins** dialog](</docs/en/vs-code-guide#manage-plugins>)
   * **Cloud sessions** : a cloud session doesn’t load plugins from your user settings, as [What carries over from your setup](</docs/en/cloud-environments#what-carries-over-from-your-setup>) explains. For plugins your organization distributes through managed settings, see [Manage plugins for your organization](</docs/en/plugins/org>)
 
-The terminal install prompts for a scope. Choose user scope to write the plugin to your user settings, so it loads in every new local session you start on this machine. If the install fails, match the message Claude Code reports:
+If you’re asked for a [scope](</docs/en/plugins/install#choose-an-install-scope>), choose user scope so the plugin loads in every new local session you start on this machine. If the install fails, match the message Claude Code reports:
 
   * `Marketplace "claude-plugins-official" not found`: add the marketplace with `/plugin marketplace add anthropics/claude-plugins-official`, then retry the install.
   * `Plugin "<name>" not found in marketplace "claude-plugins-official"`: your local copy of the marketplace catalog may be out of date. Refresh it with `/plugin marketplace update claude-plugins-official`, then retry the install. If the retry prints the same message, see [Plugin not found in marketplace](</docs/en/plugins/troubleshooting#plugin-not-found-in-marketplace>).

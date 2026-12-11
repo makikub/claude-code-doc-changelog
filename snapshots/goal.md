@@ -71,9 +71,9 @@ A goal that was still active when the session ended comes back when you [resume 
 
 ### Run non-interactively
 
-`/goal` works in [non-interactive mode](</docs/en/headless>), in the [desktop app](</docs/en/desktop>), and through [Remote Control](</docs/en/remote-control>). Setting a goal with `-p` runs the loop to completion in a single invocation:
+`/goal` works in [non-interactive mode](</docs/en/headless>), in the [desktop app](</docs/en/desktop>), and through [Remote Control](</docs/en/remote-control>). To run a goal’s loop in one invocation, use the `-p` flag as in this command, which adds [auto mode](</docs/en/permission-modes#eliminate-prompts-with-auto-mode>) so Claude can edit files:
 
-    claude -p "/goal CHANGELOG.md has an entry for every PR merged this week"
+    claude -p "/goal CHANGELOG.md has an entry for every PR merged this week" --permission-mode auto
 
 With the default text output, Claude’s final response prints when the loop ends, so a goal that runs many turns can look stuck. Add `--output-format stream-json --verbose` to emit each message as the loop runs. Interrupt the process with Ctrl+C to stop a non-interactive goal before it resolves.
 

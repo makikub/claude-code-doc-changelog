@@ -1,8 +1,7 @@
-A deep link is a `claude-cli://` URL that opens Claude Code in a new terminal window. The URL can carry a working directory and a prompt to pre-fill. The prompt is populated but not sent until you press Enter. To make links open on a machine, first send a prompt in an interactive Claude Code session there, so that Claude Code registers its `claude-cli://` handler. Because a deep link is a URL, you can put one anywhere a link can go:
+A deep link is a `claude-cli://` URL that opens Claude Code in a new terminal window. The URL can carry a working directory and a prompt to pre-fill. The prompt is populated but not sent until you press Enter. To make links open on a machine, first send a prompt in an interactive Claude Code session there, so that Claude Code registers its `claude-cli://` handler. You can put a deep link anywhere that allows custom URL schemes, for example:
 
   * An incident runbook step that opens the affected service’s repo with a diagnostic prompt
   * A monitoring alert or dashboard that links to an investigation prompt for a specific metric
-  * A README or wiki page that opens the project with an onboarding prompt
   * A CI failure notification that pre-fills the failing job’s name
 
 This page covers how to build a link, embed one in a runbook or trigger it from the shell, and manage or disable handler registration on each platform.

@@ -84,7 +84,7 @@ Set `ANTHROPIC_FOUNDRY_RESOURCE` to the resource name alone, such as `my-resourc
 
 Pin specific model versions for every deployment. Without pinning, model aliases such as `sonnet` and `opus` resolve to Claude Code’s built-in default for Microsoft Foundry. That default can lag the newest release and may not yet be available in your account.When your resource has no deployment for the default, Claude Code switches to an older model or the request fails. A switch shows a message that starts with `Switched to <fallback> because <model> is not available`. When you create Azure deployments, select a specific model version rather than “auto-update to latest.”
 
-Set the model variables to match the deployment names you created in step 1. Without `ANTHROPIC_DEFAULT_OPUS_MODEL`, the `opus` alias on Microsoft Foundry resolves to Opus 5.5. Before v2.1.332 it resolves to Opus 4.6. Set the variable to the ID of the Opus model you deployed, such as Opus 4.8:
+Without `ANTHROPIC_DEFAULT_OPUS_MODEL`, the `opus` alias on Microsoft Foundry resolves to Opus 5.5. Before v2.1.332 it resolves to Opus 4.6. For each model you deployed, set the matching variable, such as `ANTHROPIC_DEFAULT_OPUS_MODEL` for an Opus model, to the deployment name. This example uses deployments named after their model IDs:
 
     export ANTHROPIC_DEFAULT_OPUS_MODEL='claude-opus-4-8'
     export ANTHROPIC_DEFAULT_SONNET_MODEL='claude-sonnet-5'
@@ -110,7 +110,7 @@ If you authenticate with Microsoft Entra ID or a bearer token it issued, assign 
 
 ## 1M token context window
 
-On Microsoft Foundry, Fable models, Sonnet 5 and later, and Opus 4.7 and later run with the [1M token context window](<https://platform.claude.com/docs/en/build-with-claude/context-windows#context-window-sizes-by-model>) by default. This needs no `[1m]` suffix, as long as Claude Code can tell which model your deployment serves.
+On Microsoft Foundry, Fable models, Sonnet 5 and later, Haiku 5.5, and Opus 4.7 and later run with the [1M token context window](<https://platform.claude.com/docs/en/build-with-claude/context-windows#context-window-sizes-by-model>) by default. For these models, you can leave the `[1m]` suffix off a deployment name that Claude Code can match to its model.
 
 Claude Code reads the model from the deployment name in your model variables. Name each deployment with its model ID, such as `claude-opus-4-8`, or map the model to your deployment name with [`modelOverrides`](</docs/en/model-config#override-model-ids-per-version>).
 

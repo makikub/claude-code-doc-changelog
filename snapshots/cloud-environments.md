@@ -1,6 +1,6 @@
-Cloud environments apply to [cloud sessions](</docs/en/claude-code-on-the-web>), which are available on Pro, Max, Ultra, and Team plans, and for Enterprise users with [premium seats or Chat + Claude Code seats](<https://support.claude.com/en/articles/11845131-use-claude-code-with-your-team-or-enterprise-plan>).
+Cloud environments apply to [cloud sessions](</docs/en/claude-code-on-the-web>), which are available on Pro, Max, Ultra, and Team plans, and for Enterprise users with [a seat that includes Claude Code](<https://support.claude.com/en/articles/11845131-use-claude-code-with-your-team-or-enterprise-plan>).
 
-Each [cloud session](</docs/en/claude-code-on-the-web>) runs in a cloud environment. You can configure an environment to allow or deny network access, set environment variables for the session, store network secrets that sessions use without seeing them, and run a setup script before Claude starts working. The same environments apply wherever you start a cloud session:
+Each [cloud session](</docs/en/claude-code-on-the-web>) runs in a cloud environment. You can configure an environment to allow or deny network access, set environment variables for the session, store network secrets, and run a setup script before Claude starts working. The same environments apply wherever you start a cloud session:
 
   * The [Desktop app](</docs/en/desktop>)
   * The [Claude mobile app](</docs/en/mobile>)
@@ -50,7 +50,7 @@ Add or edit an environment
   * **Add an environment** : select **New environment** at the bottom of the menu to open the **New environment** dialog. Fill in the form and select **Add environment**. Your new session then uses the environment you added.
   * **Edit an environment** : find its row under **Cloud**. If **Cloud** is a single row, select it to open the list. If your environment isn’t listed under **Cloud** , select the **More** row under that heading. Hover over the environment’s row and select the settings icon that appears on its right to open its dialog.
 
-When you add an environment or edit one of your own, select the dialog’s **Network access**, **Setup script**, or **Environment variables** row to open that setting. After your last change, save with **Add environment** for a new environment or **Save changes** for an existing one. To store a key that sessions use without seeing it, see Add network secrets.
+When you add an environment or edit one of your own, select the dialog’s **Network access**, **Setup script**, or **Environment variables** row to open that setting. After your last change, save with **Add environment** for a new environment or **Save changes** for an existing one. To store an API key outside the session, see Add network secrets.
 
 ### Set environment variables
 
@@ -69,7 +69,7 @@ After you edit, add, or remove a variable, an existing session in an Anthropic-h
 
 ### Add network secrets
 
-A network secret is an API key or token you store on a cloud environment so Claude can call that API from any session in the environment without seeing the key. Anthropic’s agent proxy adds the key to requests for the hosts you list, after each request leaves the session’s VM, so the key itself stays outside the VM. Network secrets are available on Pro, Max, Ultra, Team, and Enterprise plans. To check whether you can add one yourself, see Requirements.
+A network secret is an API key or token you store on a cloud environment so Claude can call that API. The key is stored outside the session’s VM, and Anthropic’s agent proxy adds it to requests for the hosts you list, after each request leaves the VM. Network secrets are available on Pro, Max, Ultra, Team, and Enterprise plans. To check whether you can add one yourself, see Requirements.
 
 #### Requirements
 
@@ -109,7 +109,7 @@ Save the secret
 
 Select **Add**. The secret appears in the list with its hosts, saved without the dialog’s **Save changes** button. You can’t view the value again after saving.
 
-To confirm the secret works, start a session in the environment and ask Claude to call the API, for example with `curl`. The API answers as if the key were in the request, and the key doesn’t appear in the session’s environment variables or in any file. If the list marks a secret **Not sent** instead, the note under it says why and what to do. Two secrets whose hosts overlap without matching exactly get no marker, and the agent proxy sends only one of them.
+To confirm the secret works, start a session in the environment and ask Claude to call the API, for example with `curl`. The API answers as if the key were in the request, and the key doesn’t appear in the session’s environment variables. If the secrets list marks a secret **Not sent** , the note under it says why and what to do. For a host two secrets share, the agent proxy sends only one of them.
 
 #### Add a secret with the Admin or User role
 
@@ -152,7 +152,7 @@ On Team and Enterprise plans, an Owner can create cloud environments that are sh
   * **Create a shared environment** : use the **Cloud environments** page in [admin settings](<https://claude.ai/admin-settings>), which is also where Owners edit and archive shared environments. Each one has a name, a network access level, environment variables in `.env` format, and a setup script.
   * **Share a personal environment** : in the environment selector, open one of your own environments other than **Default** for editing, then share it from the **Who can use it** row. The environment keeps its ID, so sessions and scheduled tasks that already use it aren’t affected, and every member can then see it and start sessions in it.
 
-Owners choose the organization’s default environment separately, at [claude.ai/admin-settings/claude-code](<https://claude.ai/admin-settings/claude-code>). To give a shared environment’s sessions a key they can’t read, add a network secret when you edit the environment on the **Cloud environments** page. Don’t include secrets in its variables, because every member’s sessions read them.
+Owners choose the organization’s default environment separately, at [claude.ai/admin-settings/claude-code](<https://claude.ai/admin-settings/claude-code>). To let a shared environment’s sessions use an API key, add a network secret when you edit the environment on the **Cloud environments** page. Don’t include secrets in its variables, because every member’s sessions read them.
 
 ### Set the environment a Claude Tag channel uses
 
@@ -225,6 +225,8 @@ Cloud sessions in Anthropic-hosted environments run behind an HTTP/HTTPS network
   * Protection against malicious requests
   * Rate limiting and abuse prevention
 
+In an Anthropic-hosted session, if `curl` reports `CONNECT tunnel failed, response 403` or Chrome reports `net::ERR_TUNNEL_CONNECTION_FAILED`, check that network access allows the host.
+
 ## What’s available in cloud sessions
 
 In Anthropic-hosted environments, each session gets a fresh virtual machine (VM) running Ubuntu 24.04 on x86_64, regardless of your own operating system and CPU architecture, with your repository cloned and common toolchains pre-installed. When a dependency provides precompiled binaries, such as Ruby gems with native extensions or prebuilt Python wheels, use its x86_64 Linux build to match the VM. This section covers the Anthropic-hosted defaults, the built-in GitHub tools, how to run tests and services, the resource limits each VM gets, and the time limits on long-running work.
@@ -240,12 +242,13 @@ Cloud sessions start from a fresh clone of your repository. Your organization’
 | Available in cloud sessions| Why
 ---|---|---
 Your repo’s `CLAUDE.md`| Yes| Part of the clone
-Your repo’s `.claude/settings.json` hooks and permission rules| Yes, in a session with one repository| Part of the clone. For a session with several repositories, see [which settings it reads](</docs/en/settings#settings-in-cloud-sessions>)
+Your repo’s `.claude/settings.json` hooks, plus `deny` and `ask` permission rules| Yes, in a session with one repository| Part of the clone. For a session with several repositories, see [which settings it reads](</docs/en/settings#settings-in-cloud-sessions>)
+Your repo’s `.claude/settings.json` `allow` rules and [`additionalDirectories`](</docs/en/settings-reference#permissions-additionaldirectories>)| No, in an Anthropic-hosted environment| These need [workspace trust](</docs/en/permissions#project-allow-rules-and-workspace-trust>), which the session starts without
 Your repo’s `.mcp.json` MCP servers| Yes, in a session with one repository| Part of the clone, found from the session’s working directory. For a self-hosted environment, see [which repository’s settings apply](</docs/en/self-hosted-environments-configuration#repository-settings-in-sessions-with-several-repositories>)
 Your repo’s `.claude/rules/`| Yes| Part of the clone
 Your repo’s `.claude/skills/`, `.claude/agents/`, `.claude/commands/`| Yes| Part of the clone
 Marketplaces declared in your repo’s `.claude/settings.json`| No, in an Anthropic-hosted environment| The session doesn’t add the marketplaces a repository lists under [`extraKnownMarketplaces`](</docs/en/settings-reference#extraknownmarketplaces>). For a self-hosted environment, see [which repository’s settings apply](</docs/en/self-hosted-environments-configuration#repository-settings-in-sessions-with-several-repositories>)
-Your organization’s [server-managed settings](</docs/en/server-managed-settings>)| Yes, except in [Claude Tag](<https://claude.com/docs/claude-tag/overview>) sessions| Fetched from Anthropic’s servers when the session starts. See [Surface coverage](</docs/en/model-config#surface-coverage>) for how `availableModels` is enforced in cloud sessions. Settings deployed to your device through MDM or managed settings files don’t apply, because the session runs on an Anthropic-managed VM; in a [self-hosted environment](</docs/en/self-hosted-environments>), sessions also read the managed settings file in the runner image, per [how Claude Code combines managed sources](</docs/en/managed-settings#how-claude-code-combines-managed-sources>)
+Your organization’s [server-managed settings](</docs/en/server-managed-settings>)| Yes, except in [Claude Tag](<https://claude.com/docs/claude-tag/overview>) sessions and on a self-hosted runner that [uses Amazon Bedrock or Google Cloud’s Agent Platform](</docs/en/self-hosted-environments-configuration#what-differs-from-sessions-on-the-anthropic-api>)| Fetched from Anthropic’s servers when the session starts. See [Surface coverage](</docs/en/model-config#surface-coverage>) for how `availableModels` is enforced in cloud sessions. Settings deployed to your device through MDM or managed settings files don’t reach the cloud environment. In a [self-hosted environment](</docs/en/self-hosted-environments>), sessions also read the managed settings file in the runner image, per [how Claude Code combines managed sources](</docs/en/managed-settings#how-claude-code-combines-managed-sources>)
 Your user `~/.claude/CLAUDE.md`| No| Lives on your machine, not in the repo. See Add personal preferences without committing to the repo
 Your user `~/.claude/skills/`, `~/.claude/agents/`, `~/.claude/commands/`| No| Live on your machine, not in the repo. Commit them to the repo’s `.claude/` directory instead. Cloud sessions automatically load [skills you enable on claude.ai](</docs/en/skills#skills-in-cowork-and-cloud-sessions>)
 Plugins enabled only in your user settings| No| User-scoped `enabledPlugins` lives in `~/.claude/settings.json` on your machine. To use one, see the **Cloud session** tab under [Install a plugin](</docs/en/plugins/install#install-a-plugin>)
@@ -275,7 +278,7 @@ Cloud sessions come with common language runtimes, build tools, and databases pr
 Category| Included
 ---|---
 **Python**|  Python 3.x with pip, poetry, uv, black, mypy, pytest, ruff
-**Node.js**|  20, 21, and 22, with npm, yarn, pnpm, bun¹, eslint, prettier, chromedriver
+**Node.js**|  22 (default) and 24, with npm, yarn, pnpm, bun¹, eslint, prettier, chromedriver. To use 24, put `/opt/node24/bin` first on `PATH` in the same command as `node`
 **Ruby**|  3.1, 3.2, 3.3 with gem, bundler, rbenv
 **PHP**|  8.3 with Composer
 **Java**|  OpenJDK 21 with Maven and Gradle
@@ -287,7 +290,7 @@ Category| Included
 **Browser**|  Chrome for Testing at `/usr/bin/google-chrome`, with the `CHROME_PATH` environment variable set to that path
 **Utilities**|  git, gh, jq, yq, ripgrep, tmux, vim, nano
 
-¹ Bun is installed but has known proxy compatibility issues for package fetching. To get the versions of most of the tools in this table, ask Claude to run `check-tools` in a cloud session. It’s a shell command installed on the session VM, not a command you type with `/`; you ask Claude because Claude runs all VM commands for you. For a tool it doesn’t report, such as Ruby, PHP, bun, PostgreSQL, or Redis, ask Claude to run the tool’s own version command, for example `psql --version`. Node.js versions are installed at `/opt/node20`, `/opt/node21`, and `/opt/node22`, with 22 on `PATH` by default. To work with a different version, ask Claude to prepend that version’s `bin` directory, such as `/opt/node20/bin`, to `PATH`. Toolchains outside this list, such as the .NET SDK, aren’t pre-installed even when their package registries are on the default allowlist. Install them with a setup script.
+¹ Bun is installed but has known proxy compatibility issues for package fetching. To get the versions of most of the tools in this table, ask Claude to run `check-tools` in a cloud session. It’s a shell command installed on the session VM, not a command you type with `/`; you ask Claude because Claude runs all VM commands for you. For a tool it doesn’t report, such as Ruby, PHP, bun, PostgreSQL, or Redis, ask Claude to run the tool’s own version command, for example `psql --version`. Toolchains outside this list, such as the .NET SDK, aren’t pre-installed even when their package registries are on the default allowlist. Install them with a setup script.
 
 ### Work with GitHub issues and pull requests
 

@@ -62,9 +62,9 @@ On most models, changing the [effort level](</docs/en/model-config#adjust-effort
 
 ### Turning on fast mode
 
-[Fast mode](</docs/en/fast-mode>) and standard speed keep separate caches, so after you turn fast mode on or off, the next request can’t use what the other speed cached. The first time you turn fast mode on in a conversation, the next request reads the whole conversation so far uncached at [fast mode rates](</docs/en/fast-mode#understand-the-cost-tradeoff>). To keep that cost small, turn it on at the start of a session.
+[Fast mode](</docs/en/fast-mode>) and standard speed keep separate caches, so after you turn fast mode on or off, the next request can’t use what the other speed cached. The first time you turn fast mode on in a conversation, the whole conversation so far is billed as a [cache write](<https://platform.claude.com/docs/en/about-claude/pricing#prompt-caching>) at [fast mode pricing](</docs/en/fast-mode#understand-the-cost-tradeoff>). To keep that cost small, turn it on at the start of a session.
 
-  * If you turn it on while Claude is working, that turn finishes at standard speed, and you pay for any uncached read on your next turn’s first request.
+  * If you turn it on while Claude is working, that turn finishes at standard speed, and the charge applies to your next turn’s first request.
   * If running `/fast` also [switches your model](</docs/en/fast-mode#toggle-fast-mode>), that model switch starts a fresh cache on its own from the next request in the running turn.
 
 Each later toggle reads uncached whatever the speed you switch to doesn’t have cached. Speed changes Claude Code makes on its own, such as the [fallback to standard speed](</docs/en/fast-mode#handle-rate-limits>) after a rate limit and the return to fast mode later, count as toggles too.
@@ -74,9 +74,7 @@ Each later toggle reads uncached whatever the speed you switch to doesn’t have
 Tool definitions sit in the system prompt layer, so the cache invalidates when the set of tool definitions in the request changes between turns. Toggling the [advisor tool](</docs/en/advisor>) is an exception: its definition sits after the cache breakpoint, so enabling or disabling `/advisor` keeps the cached prefix intact. Whether an [MCP server](</docs/en/mcp>) change does this depends on whether [tool search](</docs/en/mcp#scale-with-mcp-tool-search>) defers the session’s MCP tools, the default on supported models:
 
   * **Tools deferred** : Claude Code keeps the tool list from the conversation’s first request for the whole conversation, so a server connecting or disconnecting mid-session doesn’t disturb anything already cached. A server that finishes connecting after the first request supplies its tools as deferred definitions that Claude loads on demand.
-  * **Tools loaded upfront** : adding a definition invalidates the cache, and so does removing one on purpose. This applies when tool search is [off or unavailable](</docs/en/mcp#configure-tool-search>), such as on:
-    * Google Cloud’s Agent Platform models earlier than Opus 4.5, Sonnet 4.5, and Haiku 4.5
-    * A Microsoft Foundry [deployment hosted on Azure](<https://platform.claude.com/docs/en/build-with-claude/claude-in-microsoft-foundry#hosting-options>) once Claude Code detects that the deployment rejects tool search
+  * **Tools loaded upfront** : adding a definition invalidates the cache, and so does removing one on purpose. This applies when tool search is [off or unavailable](</docs/en/mcp#configure-tool-search>), such as on Google Cloud’s Agent Platform models earlier than Opus 4.5, Sonnet 4.5, and Haiku 4.5.
 
 Without tool search, whether a mid-session server change invalidates the cache depends on what changed. For each change, this table gives whether the cache is kept and what happens to the tool definitions in the next request.
 
@@ -107,14 +105,14 @@ When you enable a [code intelligence plugin](</docs/en/plugins/code-intelligence
 
 #### When plugin changes apply
 
-A change you make in the `/plugin` menu goes through [`/reload-plugins`](</docs/en/plugins/cli-reference#reload-plugins>), which Claude Code runs for you when you close the menu. You pay the cost, whether appended announcements or a full re-read, on the first turn after the change applies. Claude Code can also apply a change on its own:
+A change you make in the `/plugin` menu goes through [`/reload-plugins`](</docs/en/plugins/cli-reference#reload-plugins>), which Claude Code runs for you when you close the menu. Any cost comes on the first turn after the change applies. Claude Code can also apply a change on its own:
 
   * For a plugin with a `command` source, Claude Code [can reload the plugin itself](</docs/en/plugins/loading#when-a-command-source-re-runs>).
   * When you [install a plugin from the `/plugin` interface](</docs/en/plugins/install#install-a-plugin>), Claude Code can activate it during the install. The install summary tells you whether it did.
   * When you [move the session with `/cd`](</docs/en/permissions#move-the-session-to-another-directory>) on v2.1.246 or later, Claude Code applies the plugins the new directory’s settings enable as part of the move, without the full re-read warning that holds a `/reload-plugins`.
   * In interactive sessions, when you add or remove a plugin in a [folder of plugins](</docs/en/plugins/create#load-a-directory-or-archive-for-one-session>) you passed with `--plugin-dir`, the change applies right away. If applying it would trigger a full re-read, Claude Code holds the change instead and shows a notice to run `/reload-plugins`. Requires Claude Code v2.1.265 or later.
 
-When `/reload-plugins` runs and the reload would trigger a full re-read, Claude Code shows a warning and doesn’t apply the reload. Run `/reload-plugins --force` to apply it anyway. `/reload-plugins` also runs in sessions without an interactive terminal, such as the desktop app, the Agent SDK, and [non-interactive mode](</docs/en/headless>) with `-p`, when you type it into the session directly. Requires Claude Code v2.1.260 or later. In those sessions the reload applies everything except plugin MCP server changes, which [take effect in your next session](</docs/en/plugins/cli-reference#reload-plugins>) and so never cost a full re-read mid-session.
+When `/reload-plugins` runs and the reload would trigger a full re-read, Claude Code shows a warning and doesn’t apply the reload. Run `/reload-plugins --force` to apply it anyway. `/reload-plugins` also runs in sessions without an interactive terminal, such as the desktop app, the Agent SDK, and [non-interactive mode](</docs/en/headless>) with `-p`, when you type it into the session directly. Requires Claude Code v2.1.260 or later. In those sessions the reload applies everything except [plugin MCP server changes](</docs/en/plugins/cli-reference#reload-plugins>).
 
 #### Plugins you enable and then disable in one session
 
@@ -205,7 +203,7 @@ Claude Code decides the TTL per request, and every request falls in one of two f
 
 Unless you choose a TTL yourself, Claude Code requests the one-hour TTL only on a Claude subscription within your plan’s included usage. There it requests the hour for the main conversation, plus a small set of helper requests that Anthropic controls server-side. This table gives each bucket’s default TTL under both kinds of billing.
 
-Request bucket| Claude subscription, within plan usage| Usage credits, API key, or cloud provider
+Request bucket| Claude subscription, within plan usage| Usage credits past your plan’s limit, API key, or cloud provider
 ---|---|---
 Main conversation| One hour| Five minutes
 Everything else| Five minutes, except the server-controlled helper requests, which get one hour| Five minutes
@@ -284,7 +282,7 @@ Variable| Effect
 `DISABLE_PROMPT_CACHING_OPUS`| Disable for the default Opus model
 `DISABLE_PROMPT_CACHING_FABLE`| Disable for Fable only
 
-`DISABLE_PROMPT_CACHING_HAIKU` applies to the default Haiku model, the model the `haiku` alias resolves to. It disables caching wherever that model runs, including the main conversation when it is your main model. Covering the main conversation requires Claude Code v2.1.283 or later. The variable also covers a background model you set with the deprecated `ANTHROPIC_SMALL_FAST_MODEL` variable, when that model differs from your main model. A different Haiku version that you pin as your main model keeps caching; set `DISABLE_PROMPT_CACHING` to disable caching for it. `DISABLE_PROMPT_CACHING_SONNET` and `DISABLE_PROMPT_CACHING_OPUS` each apply to the model the `sonnet` or `opus` alias resolves to. If you set any other Sonnet or Opus model ID as your main model, that model keeps caching. For example, a session on `claude-sonnet-5` keeps caching while `sonnet` resolves to `claude-sonnet-5-5`. To disable caching for that model, set `DISABLE_PROMPT_CACHING`. To set caching policy across an organization, put any of these or the TTL variables in the `env` block of [managed settings](</docs/en/managed-settings>). For normal use, leave caching enabled.
+The `DISABLE_PROMPT_CACHING_HAIKU` variable applies to the default Haiku model, the model the `haiku` alias resolves to. It disables caching wherever that model runs, including the main conversation when it is your main model. Covering the main conversation requires Claude Code v2.1.283 or later. A different Haiku version that you pin as your main model keeps caching; set `DISABLE_PROMPT_CACHING` to disable caching for it. `DISABLE_PROMPT_CACHING_SONNET` and `DISABLE_PROMPT_CACHING_OPUS` each apply to the model the `sonnet` or `opus` alias resolves to. If you set any other Sonnet or Opus model ID as your main model, that model keeps caching. For example, a session on `claude-sonnet-5` keeps caching while `sonnet` resolves to `claude-sonnet-5-5`. To disable caching for that model, set `DISABLE_PROMPT_CACHING`. To set caching policy across an organization, put any of these or the TTL variables in the `env` block of [managed settings](</docs/en/managed-settings>). For normal use, leave caching enabled.
 
 ## Related resources
 

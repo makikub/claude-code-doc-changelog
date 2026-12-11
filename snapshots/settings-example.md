@@ -88,7 +88,7 @@ One team’s shared settings, committed to the repository so everyone who clones
   * **Telemetry goes in managed or personal settings.** Claude Code ignores the [OpenTelemetry exporter variables](</docs/en/settings-reference#variables-claude-code-ignores-in-env>) in a repository’s settings files, apart from some values that turn telemetry off. Set them in [managed settings](</docs/en/monitoring-usage#administrator-configuration>) for your organization, or in each person’s `~/.claude/settings.json`.
   * **Allow rules wait for trust.** Allow rules and `extraKnownMarketplaces` entries take effect after each person [trusts this folder itself](</docs/en/permissions#project-allow-rules-and-workspace-trust>), not only a parent folder; deny and ask rules apply in every session, trusted or not.
   * **The hook is a script in the repo.** This file’s hook runs `.claude/hooks/block-rm.sh`; [How a hook resolves](</docs/en/hooks#how-a-hook-resolves>) walks through writing it.
-  * **Rules match the command and path as written.** `Bash(git push *)` doesn’t match [`git -C . push`](</docs/en/permissions#bash-rule-limits>). Outside the sandbox, some Bash commands [can still read a file that a `Read` deny rule covers](</docs/en/permissions#what-read-and-edit-rules-cover>), such as `grep -r` run from the directory that holds the file.
+  * **Rules match the command and path as written.** `Bash(git push *)` doesn’t match [`git -C . push`](</docs/en/permissions#bash-rule-limits>). Some Bash commands [can still read a file that a `Read` deny rule covers](</docs/en/permissions#what-read-and-edit-rules-cover>), such as `grep -r` run from the directory that contains the file.
 
   * Copyable settings file
 
@@ -340,7 +340,7 @@ managed-settings.json
           "repo": "acme-corp/approved-plugins"
         }
       ],
-      // Sandbox every command Claude runs, refuse to start if the sandbox can't be
+      // Turn on the sandbox, refuse to start if it can't be
       // set up, and never let a blocked command retry outside the sandbox; network
       // limited to npm and GitHub, and users can't add domains
       "sandbox": {

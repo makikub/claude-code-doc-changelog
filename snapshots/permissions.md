@@ -40,7 +40,7 @@ Apply the active permission mode:
 
 Allow rules
 
-Check `allow` rules (from `allowed_tools` and settings.json). If a rule matches, the tool is approved. A call the tool approves on its own is resolved at this step too, with no rule needed: for example a file read inside your working directories or a [read-only Bash command](</docs/en/permissions#read-only-commands>).Recognized [critical-path removals](</docs/en/permission-modes#critical-paths>) aren’t approved by an allow rule, and commands flagged `Dangerous rm operation not ruled out` aren’t approved by a `Bash` or `Bash(*)` rule. Whether they then reach your callback depends on the permission mode: in an Agent SDK session in `auto` mode, for example, Claude Code denies them by default without calling it. The [Critical paths mode table](</docs/en/permission-modes#critical-path-removals-in-each-permission-mode>) lists what each mode does with them.An allow rule doesn’t approve a read from a [network path](</docs/en/permissions#network-paths>).
+Check `allow` rules (from `allowed_tools` and settings.json). If a rule matches, the tool is approved. A call the tool approves on its own is resolved at this step too, with no rule needed: for example a file read inside your working directories or a [read-only Bash command](</docs/en/permissions#read-only-commands>).Recognized [critical-path removals](</docs/en/permission-modes#critical-paths>) aren’t approved by an allow rule, and commands flagged `Dangerous rm operation not ruled out` aren’t approved by a `Bash` or `Bash(*)` rule. Whether they then reach your callback [depends on the permission mode](</docs/en/permission-modes#critical-path-removals-in-each-permission-mode>). In an Agent SDK session in `auto` mode, for example, Claude Code denies `rm -rf ~` by default without calling it.An allow rule doesn’t approve a read from a [network path](</docs/en/permissions#network-paths>).
 
 6
 
@@ -98,7 +98,7 @@ You can also configure allow, deny, and ask rules declaratively in `.claude/sett
 
 Scoped rules for `Read` and `Edit` take a path pattern. `Edit(path)` rules govern all built-in tools that write files, including `Write` and `NotebookEdit`, so write a path rule for any of them as `Edit(path)`. If you write a path rule as `Write(path)` or `NotebookEdit(path)`, it [matches no call](</docs/en/permissions#path-rules-that-never-match>) and has no effect. In `allowed_tools` and `disallowed_tools`, start a path pattern with `//` for an absolute path, or with a single `/` for a path inside the session’s working directory:
 
-  * **`//path`** : with a deny rule of `Edit(//secrets/**)`, Claude Code blocks writes under `/secrets` on disk from Claude’s file tools and from [Bash commands such as `tee` and `> file` redirection](</docs/en/permissions#what-read-and-edit-rules-cover>). A script that Claude runs and that opens files itself can still write under `/secrets`. For enforcement by the operating system, see [Configure the sandboxed Bash tool](</docs/en/sandboxing>).
+  * **`//path`** : with a deny rule of `Edit(//secrets/**)`, Claude Code blocks Claude’s file tools from writing under `/secrets` on disk. A script that Claude runs and that opens files itself can still write under `/secrets`. To limit where shell commands and scripts can write, see [Configure the sandboxed Bash tool](</docs/en/sandboxing>).
   * **`/path`** : `Edit(/secrets/**)` matches the `secrets` directory inside the working directory.
 
 For other ways to start a path pattern, see [Read and Edit rules](</docs/en/permissions#read-and-edit>).
@@ -272,7 +272,7 @@ This review is on by default. To turn it off, set [`useAutoModeDuringPlan`](</do
 Call during planning| Review on| Review off, or auto mode not available
 ---|---|---
 A [read-only](</docs/en/permissions#read-only-commands>) shell command, such as `ls`| Runs without reaching your callback| Runs without reaching your callback
-Any other shell command that no allow rule approves, except a [critical-path removal](</docs/en/permission-modes#critical-paths>)| Goes to the classifier, which approves or refuses it without your callback| Reaches your callback
+Any other shell command that no allow rule approves, except some [critical-path removals](</docs/en/permission-modes#critical-paths>)| Goes to the classifier, which approves or refuses it without your callback| Reaches your callback
 A `WebFetch` call to a [preapproved documentation domain](</docs/en/tools-reference#webfetch-tool-behavior>)| Runs without reaching your callback| Runs without reaching your callback
 Any other `WebFetch` call that no allow rule approves| Goes to the classifier, which approves or refuses it without your callback| Reaches your callback
 

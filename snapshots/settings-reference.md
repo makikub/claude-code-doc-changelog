@@ -477,7 +477,7 @@ settings.json
 
 ### `maxEffortLevel`
 
-Cap the [effort level](</docs/en/model-config#adjust-effort-level>) a session can use, leaving lower levels available. Any higher level runs at the cap instead, including one from `/effort`, the `/model` picker, `--effort`, [`CLAUDE_CODE_EFFORT_LEVEL`](</docs/en/env-vars>), a skill’s or subagent’s `effort` frontmatter, or the model’s own default. Claude Code applies the cap itself before each request, so it holds on every provider, including Amazon Bedrock, Google Cloud’s Agent Platform, and Microsoft Foundry. Requires Claude Code v2.1.267 or later.
+Cap the [effort level](</docs/en/model-config#adjust-effort-level>) a session can use, leaving lower levels available. Requires Claude Code v2.1.267 or later. Claude Code applies the cap on the client, so some requests can run above it. Apart from those, a request for a higher level runs at the cap on every provider, including Amazon Bedrock, Google Cloud’s Agent Platform, and Microsoft Foundry. That covers a level from `/effort`, the `/model` picker, `--effort`, [`CLAUDE_CODE_EFFORT_LEVEL`](</docs/en/env-vars>), a skill’s or subagent’s `effort` frontmatter, or the model’s own default.
 
   * **Scope** : `Any file`. Deploy it in managed settings to enforce it for an organization. When several scopes set a cap, the lowest applies
   * **Type** : string, one of `"low"`, `"medium"`, `"high"`, `"xhigh"`, or `"max"`. A `"max"` value sets no cap
@@ -875,7 +875,7 @@ The three rule arrays share one syntax; see Permission rule syntax under `permis
 
 ### `useAutoModeDuringPlan`
 
-Choose whether Claude Code uses the auto mode classifier to review shell commands in plan mode. With the default `true`, the classifier reviews each command during planning when auto mode is available and you see no prompt, except for [critical-path removals](</docs/en/permission-modes#critical-paths>). Set `false` to get a permission prompt for every command outside the built-in read-only set. Appears in `/config` as **Use auto mode during plan**.
+Choose whether Claude Code uses the auto mode classifier to review shell commands in plan mode. Appears in `/config` as **Use auto mode during plan**.
 
   * **Scope** : `User, local, or managed`.
     * A `false` in any of these files or in `--settings` turns it off, unless you leave that user or local file out with an option such as [`--setting-sources`](</docs/en/cli-reference#cli-flags>). Ignoring a left-out file requires Claude Code v2.1.314 or later
@@ -1070,7 +1070,7 @@ Set the default [permission mode](</docs/en/permission-modes>) for new sessions.
   * **Type** : string, one of:
     * `"default"`: Claude Code runs file reads inside your working directories and [some other actions](</docs/en/permission-modes#available-modes>) without asking
     * `"acceptEdits"`: Claude Code also runs file edits and common filesystem commands such as `mkdir` and `mv` without asking
-    * `"plan"`: Claude Code reads and plans but blocks edits until you approve a plan
+    * `"plan"`: Claude Code reads and plans; see [plan mode](</docs/en/permission-modes#analyze-before-you-edit-with-plan-mode>) for what runs during planning
     * `"auto"`: Claude Code runs without routine prompts; before actions such as shell commands and network requests run, a background classifier checks that they align with your request
     * `"dontAsk"`: Claude Code auto-denies every call that would otherwise prompt, though a [mod](</docs/en/plugins/mods/overview>) you installed can still approve [some of those calls](</docs/en/permissions#precedence-among-rules-hooks-and-mods>). File reads inside your working directories, other actions that need no approval, and pre-approved tools still run, apart from reads from [network paths](</docs/en/permissions#network-paths>)
     * `"bypassPermissions"`: Claude Code runs everything without asking
@@ -1117,7 +1117,7 @@ With the setting on, Claude Code also stops these requests for an answer:
 
   * **Question and plan tools** : Claude Code leaves out [`AskUserQuestion`](</docs/en/tools-reference#askuserquestion-tool-behavior>), `EnterPlanMode`, and `ExitPlanMode`, so a session in plan mode can’t leave it on its own. A teammate in an agent team keeps `EnterPlanMode` and `ExitPlanMode`
   * **MCP elicitation** : Claude Code cancels an [elicitation request](</docs/en/mcp#respond-to-mcp-elicitation-requests>) unless an [`Elicitation` hook](</docs/en/hooks#elicitation>) answers it
-  * **Permission hosts** : Claude Code doesn’t ask your [`canUseTool` callback](</docs/en/agent-sdk/user-input>) or [`--permission-prompt-tool`](</docs/en/cli-reference#cli-flags>). To approve calls from code, answer from a `PermissionRequest` hook. Some calls are denied before any hook is asked, such as a [critical-path removal](</docs/en/permission-modes#critical-path-removals-in-each-permission-mode>) in `auto` mode that no ask rule covers.
+  * **Permission hosts** : Claude Code doesn’t ask your [`canUseTool` callback](</docs/en/agent-sdk/user-input>) or [`--permission-prompt-tool`](</docs/en/cli-reference#cli-flags>). To approve calls from code, answer from a `PermissionRequest` hook. Some calls are denied before any hook is asked, such as [`rm -rf ~`](</docs/en/permission-modes#critical-path-removals-in-each-permission-mode>) in `auto` mode when no ask rule covers it.
   * **Classifier billing notice** : where the [notice about billed classifier requests](</docs/en/auto-mode-classifier-billing>) would open a dialog, Claude Code doesn’t show it and denies the actions that need those requests
 
 A session can still wait on the [workspace trust dialog](</docs/en/permissions#project-allow-rules-and-workspace-trust>) and on [project MCP server approval](</docs/en/mcp#project-server-approvals-and-workspace-trust>). Answer both before you leave the session running.
@@ -1362,7 +1362,7 @@ settings.json
       }
     }
 
-Claude Code enforces these lists at the OS sandbox boundary, so they apply to every subprocess a sandboxed command starts, such as `kubectl`, `terraform`, or `npm`. Claude Code adds your [permission rules](</docs/en/sandboxing#permission-rules>) to the same lists: `Edit` allow and deny rules to `allowWrite` and `denyWrite`, `Read` deny rules to `denyRead`, and `WebFetch(domain:...)` allow and deny rules to the `network` domain lists. Unless a lock applies, Claude Code merges these lists across the settings files the session loads. `allowManagedReadPathsOnly` limits `allowRead` to entries from managed settings, and `allowManagedDomainsOnly` does the same for allowed domains. [Repository locks](</docs/en/sandboxing#repository-settings-under-an-admin-required-sandbox>) leave out entries from a repository’s settings files. [Configure sandboxing](</docs/en/sandboxing#configure-sandboxing>) covers sources you exclude with `--setting-sources`. When you edit a list during a session, Claude Code [applies the change to the running session](</docs/en/settings#when-edits-take-effect>).
+Claude Code enforces these lists at the OS sandbox boundary, so they apply to every subprocess a sandboxed command starts, such as `kubectl`, `terraform`, or `npm`. Claude Code adds [permission rules](</docs/en/sandboxing#permission-rules>) in your settings to the same lists: `Edit` allow and deny rules to `allowWrite` and `denyWrite`, `Read` deny rules to `denyRead`, and `WebFetch(domain:...)` allow and deny rules to the `network` domain lists. Unless a lock applies, Claude Code merges these lists across the settings files the session loads. `allowManagedReadPathsOnly` limits `allowRead` to entries from managed settings, and `allowManagedDomainsOnly` does the same for allowed domains. [Repository locks](</docs/en/sandboxing#repository-settings-under-an-admin-required-sandbox>) leave out entries from a repository’s settings files. [Configure sandboxing](</docs/en/sandboxing#configure-sandboxing>) covers sources you exclude with `--setting-sources`. When you edit a list during a session, Claude Code [applies the change to the running session](</docs/en/settings#when-edits-take-effect>).
 
 #### Sandbox path prefixes
 
@@ -1449,7 +1449,7 @@ settings.json
       }
     }
 
-Claude Code merges entries across every settings scope the session loads, and adds the paths from your `Edit(...)` deny permission rules.
+Claude Code merges entries across every settings scope the session loads.
 
 ### `sandbox.filesystem.denyRead`
 
@@ -1469,7 +1469,7 @@ settings.json
       }
     }
 
-Claude Code merges entries across every settings scope the session loads, and adds the paths from your `Read(...)` deny permission rules. When `filesystem.disabled` is `true`, Claude Code doesn’t enforce these entries.
+Claude Code merges entries across every settings scope the session loads. When `filesystem.disabled` is `true`, Claude Code doesn’t enforce these entries.
 
 ### `sandbox.filesystem.allowRead`
 
@@ -1984,7 +1984,7 @@ settings.json
       }
     }
 
-Claude Code merges the array sub-keys across settings scopes, so a project can add domains to your user list unless a [repository lock](</docs/en/sandboxing#repository-settings-under-an-admin-required-sandbox>) applies. `WebFetch(domain:...)` allow and deny [permission rules](</docs/en/sandboxing#permission-rules>) feed the same allow and deny lists.
+Claude Code merges the array sub-keys across settings scopes, so a project can add domains to your user list unless a [repository lock](</docs/en/sandboxing#repository-settings-under-an-admin-required-sandbox>) applies. Claude Code adds `WebFetch(domain:...)` allow and deny [permission rules](</docs/en/sandboxing#permission-rules>) in your settings to the domain lists.
 
 ### `sandbox.network.allowUnixSockets`
 
@@ -2070,7 +2070,7 @@ settings.json
 
 ### `sandbox.network.allowedDomains`
 
-Pre-allow domains for outbound traffic from sandboxed commands, so the sandbox doesn’t prompt for them. Wildcards such as `*.example.com` match subdomains, and an optional `:port` suffix limits an entry to one port; an entry without a port matches every port.
+Pre-allow domains for outbound traffic from sandboxed commands, so the sandbox doesn’t prompt for them. Wildcards such as `*.example.com` match subdomains, and an optional `:port` suffix limits an entry to one port; an entry without a port matches every port. A domain entry without a wildcard matches only the exact host it names, so `bitbucket.org` doesn’t match `ssh.bitbucket.org`, Bitbucket Cloud’s SSH host.
 
   * **Scope** : `Any file`, with [limits on project and local settings](</docs/en/sandboxing#repository-settings-under-an-admin-required-sandbox>). Only managed settings when `allowManagedDomainsOnly` is set.
   * **Type** : array of strings, each a domain, wildcard pattern, or IP literal, with an optional `:port` suffix
@@ -2092,7 +2092,7 @@ Write IPv6 literals bracketed, with an optional port: `"[::1]"` allows every por
 
 ### `sandbox.network.deniedDomains`
 
-Block domains for outbound traffic from sandboxed commands, using the same wildcard, port, and IPv6 syntax as `allowedDomains`. A denied domain stays blocked even when an `allowedDomains` entry matches it too.
+Block domains for outbound traffic from sandboxed commands, using the same wildcard, port, and IPv6 syntax as `allowedDomains`. A denied domain stays blocked even when an `allowedDomains` entry matches it too. A domain entry without a wildcard blocks only the exact host it names, so `bitbucket.org` doesn’t block `ssh.bitbucket.org`, Bitbucket Cloud’s SSH host. To block both and every other subdomain, list `bitbucket.org` and `*.bitbucket.org`.
 
   * **Scope** : `Any file`
   * **Type** : array of strings, each a domain, wildcard pattern, or IP literal, with an optional `:port` suffix
@@ -2362,7 +2362,7 @@ settings.json
 #### How `env` values interact with your shell
 
   * A value here overwrites the same variable exported in your shell, and when more than one settings file sets a variable, the [highest-precedence](</docs/en/settings#settings-precedence>) one applies. Variables Claude Code ignores in `env` lists the exceptions.
-  * When the Claude Desktop app or a [self-hosted environment](</docs/en/self-hosted-environments>) runner starts the session, the launch environment it builds takes precedence instead. Claude Code ignores an `env` value from a settings file for a variable that environment already sets. The [debug log](</docs/en/debug-your-config>) can name an ignored variable.
+  * When the Claude Desktop app or a [self-hosted environment](</docs/en/self-hosted-environments>) runner starts the session, the launch environment it builds takes precedence instead. Claude Code ignores an `env` value from a settings file for most variables that environment already sets. The [debug log](</docs/en/debug-your-config>) can name an ignored variable. Managed settings from an [admin source](</docs/en/managed-settings#how-claude-code-combines-managed-sources>) override the launch environment of local Code tab sessions for some TLS trust variables such as `CLAUDE_CODE_CERT_STORE`, `NODE_EXTRA_CA_CERTS`, and `NODE_TLS_REJECT_UNAUTHORIZED`. Requires Claude Code v2.1.314 or later.
   * To cancel a shell export, set the variable to `""`. Claude Code treats an empty value as unset for provider selection, and subprocesses inherit the empty value.
   * `NO_COLOR` and `FORCE_COLOR` set here reach only subprocesses. To change Claude Code’s own interface colors, set them in your shell before launching `claude`.
   * Values here are plain text in the settings file and reach every subprocess Claude Code starts. For an OTLP bearer token that rotates, use `otelHeadersHelper`; for API credentials, use `apiKeyHelper`.
@@ -3849,7 +3849,7 @@ A name takes effect only when the marketplace is registered on the machine and i
 
 ### `pluginTrustMessage`
 
-Add your organization’s own text to the plugin trust warning in the `/plugin` details pane, for example to confirm that plugins from your internal marketplace are vetted. Users who [install from a git address](</docs/en/plugins/install#install-from-a-git-address>) see your text after the install succeeds.
+Add your organization’s own text to the plugin trust warning in the `/plugin` details pane, for example to confirm that plugins from your internal marketplace are vetted. On v2.1.339 or later, users who [type `/plugin install`](</docs/en/plugins/install#install-a-plugin>) with `name@marketplace` or a [git address](</docs/en/plugins/install#install-from-a-git-address>) see your text after the install succeeds.
 
   * **Scope** : `Managed`
   * **Type** : string
@@ -4295,7 +4295,7 @@ A `deniedMcpServers` entry for `claude-in-chrome` still blocks the server with t
 
 ### `allowedMcpServers`
 
-Allowlist the MCP servers people can add. Claude Code blocks any server that doesn’t match an entry wherever it’s defined, including plugin servers, servers a user passes with `--mcp-config`, and servers from claude.ai. For the servers it doesn’t block, see [Servers that skip the allowlist check](</docs/en/managed-mcp#servers-that-skip-the-allowlist-check>). [Some servers skip the allowlist](</docs/en/managed-mcp#servers-that-skip-the-allowlist-check>), such as `managedMcpServers` entries. A [Claude Tag](</docs/en/claude-tag>) session’s Slack tools skip it on v2.1.268 or later. Denylist entries in managed or user settings still apply to these servers. In-process `type: "sdk"` servers are exempt from both lists.
+Allowlist the MCP servers people can add. Claude Code blocks any server that doesn’t match an entry wherever it’s defined, including plugin servers, servers a user passes with `--mcp-config`, and servers from claude.ai. For the servers it doesn’t block, see [Servers that skip the allowlist check](</docs/en/managed-mcp#servers-that-skip-the-allowlist-check>). [Some servers skip the allowlist](</docs/en/managed-mcp#servers-that-skip-the-allowlist-check>), such as `managedMcpServers` entries. A [Claude Tag](</docs/en/claude-tag>) session’s Slack tools skip it on v2.1.268 or later. A matching denylist entry in managed or user settings still blocks a `managedMcpServers` entry or those Slack tools.
 
   * **Scope** : `Any file`. For servers users add, entries from every file merge into one allowlist unless `allowManagedMcpServersOnly` is set. To keep users from adding entries, deploy both keys in managed settings.
   * **Type** : array of objects, each with exactly one key. Use `serverName`, a string limited to letters, numbers, hyphens, and underscores; `serverCommand`, an array of the command and its arguments matched exactly; or `serverUrl`, a URL pattern with `*` wildcards
@@ -4311,17 +4311,17 @@ settings.json
       ]
     }
 
-A `deniedMcpServers` entry takes precedence, so a server on both lists is blocked. Once the list contains any `serverCommand` entry, a stdio server must match a `serverCommand` entry, and once it contains any `serverUrl` entry, a remote server must match a `serverUrl` entry: a `serverName` match no longer admits that kind of server. See [Policy-based control with allowlists and denylists](</docs/en/managed-mcp#policy-based-control-with-allowlists-and-denylists>).
+Once the allowlist contains any `serverCommand` entry, a stdio server must match a `serverCommand` entry. Once the allowlist contains any `serverUrl` entry, a remote server must match a `serverUrl` entry. See [Policy-based control with allowlists and denylists](</docs/en/managed-mcp#policy-based-control-with-allowlists-and-denylists>).
 
 ### `allowManagedMcpServersOnly`
 
-Make the managed allowlist the only one that applies. Claude Code then reads `allowedMcpServers` from managed settings alone and ignores allowlists in user, project, and local settings; `deniedMcpServers` still merges from every settings scope, so users can still block servers for themselves. Administrators set it so a user’s own settings can’t broaden what the managed allowlist permits.
+Make the managed allowlist the only one that applies. Users can still block servers with `deniedMcpServers` entries in their user settings.
 
   * **Scope** : `Managed`
   * **Type** : Boolean
     * `true`: Claude Code reads `allowedMcpServers` from managed settings alone and ignores allowlists in user, project, and local settings
     * `false`: allowlists from every settings scope merge
-  * **Default** : `false`, so allowlists from every settings scope merge
+  * **Default** : `false`
 
 This example locks the allowlist to managed settings and allows only the server named `github`:
 
@@ -4338,10 +4338,10 @@ Users can still add MCP servers of their own; only servers that match the manage
 
 ### `deniedMcpServers`
 
-Block specific MCP servers. Claude Code refuses to load a matching server wherever it’s defined, including plugin servers, servers passed with `--mcp-config`, servers from `managed-mcp.json`, servers from `managedMcpServers`, and the claude.ai connectors [it fetches itself](</docs/en/mcp#how-connectors-reach-claude-code>). In-process `type: "sdk"` servers are exempt; the app that started the session registers them.
+Block specific MCP servers. An entry in managed or user settings blocks a matching server that Claude Code [loads itself](</docs/en/managed-mcp#how-a-server-is-evaluated>). The entry can block servers from `managed-mcp.json` or `managedMcpServers`, and the claude.ai connectors [Claude Code fetches itself](</docs/en/mcp#how-connectors-reach-claude-code>).
 
-  * **Scope** : `Any file`. Entries from every file merge into one denylist, and `allowManagedMcpServersOnly` doesn’t change that. Deploy it in managed settings to enforce it.
-  * **Type** : array of objects, each with exactly one key: `serverName`, a string, so a claude.ai connector’s display name such as `"claude.ai Slack"` works; `serverCommand`, an array of the command and its arguments matched exactly; or `serverUrl`, a URL pattern with `*` wildcards
+  * **Scope** : `Any file`. For servers users add, entries from every file merge into one denylist. Deploy entries in managed settings to enforce them.
+  * **Type** : array of objects, each with exactly [one key](</docs/en/managed-mcp#match-servers-by-url-command-or-name>): `serverName`, `serverCommand`, or `serverUrl`. Denylist `serverName` entries also accept a claude.ai connector’s display name, such as `"claude.ai Slack"`
   * **Default** : unset, so no server is blocked; an empty array also blocks nothing
 
 settings.json
@@ -4352,7 +4352,7 @@ settings.json
       ]
     }
 
-The denylist takes precedence over `allowedMcpServers`, so a server on both lists is blocked. See [Policy-based control with allowlists and denylists](</docs/en/managed-mcp#policy-based-control-with-allowlists-and-denylists>).
+A denied server stays blocked even if it matches an `allowedMcpServers` entry. See [Policy-based control with allowlists and denylists](</docs/en/managed-mcp#policy-based-control-with-allowlists-and-denylists>).
 
 ### `desktopMcpServersListScope`
 
@@ -5186,7 +5186,7 @@ settings.json
       "forceLoginMethod": "claudeai"
     }
 
-Every first-party login path applies the restriction, including the [VS Code extension](</docs/en/vs-code>), the Agent SDK, `claude setup-token`, and `/install-github-app`, except the terminal’s interactive login screen, reached by `/login` or first-run onboarding, which can pre-select the method without enforcing it. Before v2.1.212, only terminal logins applied the restriction. See [Restrict login to your organization](</docs/en/authentication#restrict-login-to-your-organization>) for how each login path, environment credentials, and third-party providers are handled. When a managed source on the machine sets `"gateway"`, Claude Code doesn’t use a leftover login, API key, or `apiKeyHelper` credential. See [Administrator policy requires a Cloud gateway sign-in](</docs/en/errors#administrator-policy-requires-a-cloud-gateway-sign-in>) for the message each one produces. If you select a cloud provider through `CLAUDE_CODE_USE_BEDROCK` or a similar environment variable, the session doesn’t need the gateway sign-in. Before v2.1.261, Claude Code used a leftover login on these machines.
+Every first-party login path applies the restriction, including the [VS Code extension](</docs/en/vs-code>), the Agent SDK, `claude setup-token`, and `/install-github-app`, except the terminal’s interactive login screen, reached by `/login` or first-run onboarding, which can pre-select the method without enforcing it. Before v2.1.212, only terminal logins applied the restriction. See [Restrict login to your organization](</docs/en/authentication#restrict-login-to-your-organization>) for how each login path, environment credentials, and third-party providers are handled. When a managed source on the machine sets `"gateway"`, Claude Code doesn’t accept a leftover login, API key, or `apiKeyHelper` credential as a sign-in. See [Administrator policy requires a Cloud gateway sign-in](</docs/en/errors#administrator-policy-requires-a-cloud-gateway-sign-in>) for the message each one produces. If you select a cloud provider through `CLAUDE_CODE_USE_BEDROCK` or a similar environment variable, the session doesn’t need the gateway sign-in. Before v2.1.261, Claude Code used a leftover login on these machines.
 
 ### `forceLoginGatewayUrl`
 

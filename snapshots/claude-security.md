@@ -34,7 +34,7 @@ In the VS Code extension or the desktop app, install it by following [Install a 
 
     /plugin install claude-security@claude-plugins-official
 
-The command opens the plugin’s details, where you choose an [installation scope](</docs/en/plugins/install#install-a-plugin>) to start the install. Choose user scope to have the plugin in every project. If the install fails, match the message Claude Code reports:
+If you’re asked for an [install scope](</docs/en/plugins/install#choose-an-install-scope>), choose user scope to have the plugin in every project. If the install fails, match the message Claude Code reports:
 
   * `Marketplace "claude-plugins-official" not found`: add the marketplace with `/plugin marketplace add anthropics/claude-plugins-official`, then retry the install.
   * `Plugin "claude-security" not found in marketplace "claude-plugins-official"`: your local copy of the marketplace catalog may be out of date. Refresh it with `/plugin marketplace update claude-plugins-official`, then retry the install. If the retry prints the same message, see [Plugin not found in marketplace](</docs/en/plugins/troubleshooting#plugin-not-found-in-marketplace>).

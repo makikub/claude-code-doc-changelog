@@ -286,7 +286,7 @@ Type a prompt in the input at the bottom of agent view and press `Enter` to star
 
 Input| Effect
 ---|---
-`<agent-name> <prompt>`| If the first word matches a custom [subagent](</docs/en/sub-agents>) name, that subagent runs as the session’s main agent with the configuration from its frontmatter
+`<agent-name> <prompt>`| If the first word matches a custom [subagent](</docs/en/sub-agents>) name, that subagent runs as the session’s main agent
 `@<agent-name>`| Mention a custom subagent anywhere in the prompt to run it as the main agent
 `@<repo>`| Mention a repository to run the session there. See Dispatch to a specific directory for which repositories are listed
 `/<command>`| Suggest [skills](</docs/en/skills>) and [commands](</docs/en/commands>) to dispatch as the prompt

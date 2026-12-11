@@ -1,4 +1,4 @@
-The Bash sandbox is a boundary that the operating system enforces around the shell commands Claude runs on your machine. You set which files and network domains those commands can reach, and the limits apply to Bash, PowerShell, and Monitor commands and the processes they start. Sandboxed commands still go through the regular permission flow unless you choose auto-allow mode, which can run them without asking you. The sandbox covers shell commands only. Claude’s file tools, MCP servers, and hooks run outside it. The sandbox runs on macOS, Linux, and WSL2. On native Windows, Claude Code runs commands unsandboxed. To use the sandbox on a Windows machine, run Claude Code inside a WSL2 distribution.
+The Bash sandbox is a boundary that the operating system enforces around the shell commands Claude runs on your machine. You set which files and network domains those commands can reach, and the limits apply to Bash, PowerShell, and Monitor commands and the processes they start. Sandboxed commands still go through the regular permission flow unless you choose auto-allow mode, which can run them without asking you. The sandbox covers shell commands only. Claude’s file tools, MCP servers, and command hooks run outside it. The sandbox runs on macOS, Linux, and WSL2. On native Windows, Claude Code runs commands unsandboxed. To use the sandbox on a Windows machine, run Claude Code inside a WSL2 distribution.
 
 This page covers the sandbox around shell commands on your own machine. Other pages cover related questions:
 
@@ -581,12 +581,12 @@ Setting or rule| What it does
 `sandbox.filesystem.allowRead`| Re-allows reading specific paths within a `denyRead` region or a location that’s hidden by default
 `sandbox.filesystem.disabled`| Turns the filesystem layer off entirely while keeping network isolation
 `Edit` allow rules| Grant write access to specific paths, the same way `sandbox.filesystem.allowWrite` does
-`Read` and `Edit` deny rules| Block access to specific files or directories
+`Read` and `Edit` deny rules| Add paths to the `denyRead` and `denyWrite` lists, respectively
 `WebFetch(domain:...)` allow and deny rules| Control domain access
 Sandbox `allowedDomains`| Pre-allows domains for sandboxed commands
 Sandbox `deniedDomains`| Blocks specific domains even when a broader `allowedDomains` wildcard would otherwise permit them
 
-Paths and domains from both sandbox settings and permission rules are merged into the final sandbox configuration. The [claude-code repository’s examples directory](<https://github.com/anthropics/claude-code/tree/main/examples/settings>) includes starter settings configurations for common deployment scenarios, including sandbox-specific examples. Use these as starting points and adjust them to fit your needs.
+Claude Code merges paths and domains from sandbox settings and from these rules in your [`permissions.allow`](</docs/en/settings-reference#permissions-allow>) and [`permissions.deny`](</docs/en/settings-reference#permissions-deny>) settings into the final sandbox configuration. The [claude-code repository’s examples directory](<https://github.com/anthropics/claude-code/tree/main/examples/settings>) includes starter settings configurations for common deployment scenarios, including sandbox-specific examples. Use these as starting points and adjust them to fit your needs.
 
 ### Permission modes
 
@@ -771,6 +771,14 @@ A top-level `objects` or `refs` folder that appeared during the session can be r
 
 To keep a new folder from being renamed, move any top-level `HEAD` file or symlink out of your working directory before you start a new session there. With no `HEAD`, leave something in a folder to keep it. Before v2.1.315, a folder could be deleted with its contents. On an earlier version, [update Claude Code](</docs/en/setup#update-claude-code>).
 
+### Writes to an allowed path fail when your home directory is behind a symlink
+
+If the path to your home directory goes through a symlink, sandboxed commands can’t write to `~/` paths that you allow with [`allowWrite`](</docs/en/settings-reference#sandbox-filesystem-allowwrite>), [`permissions.additionalDirectories`](</docs/en/settings-reference#permissions-additionaldirectories>), or an [`Edit` rule](</docs/en/permissions#read-and-edit>). On Claude Code v2.1.341 or later, the CLI warns `Sandboxed commands can't write through your symlinked home folder`. To list the affected paths, run `/status` in a CLI session. To allow the writes, keep your `~/` allow and deny entries and add their real paths. If an administrator manages your sandbox settings, ask them to follow these steps. Update the deny entries before the allowed paths:
+
+  1. In your shell, run `cd ~ && /bin/pwd -P` to find your home directory’s real path, such as `/data/you`.
+  2. For each deny entry that matches, contains, or is inside an allowed path, add that entry’s real path beside it. Otherwise the sandbox may not enforce the entry. Check [`denyRead`](</docs/en/settings-reference#sandbox-filesystem-denyread>), [`denyWrite`](</docs/en/settings-reference#sandbox-filesystem-denywrite>), [`credentials.files`](</docs/en/settings-reference#sandbox-credentials-files>), and the `Read` and `Edit` deny rules in each [settings file](</docs/en/settings>). In a permission rule, start the real path with `//`, as in `Read(//data/you/work/secrets/**)`.
+  3. Add the real path of each allowed `~/` path. For example, add `/data/you/work` beside `~/work` in `allowWrite`, or `Edit(//data/you/work/**)` beside `Edit(~/work/**)`. Do the same for [`allowRead`](</docs/en/settings-reference#sandbox-filesystem-allowread>) entries inside those paths.
+
 ### Bubblewrap fails to start inside a container
 
 In an unprivileged container, bubblewrap can’t mount a fresh `/proc` filesystem, so sandboxed commands fail with a `bwrap` error such as `Can't mount proc on /newroot/proc: Operation not permitted`. Set [`enableWeakerNestedSandbox`](</docs/en/settings-reference#sandbox-enableweakernestedsandbox>) to `true` so the sandbox bind-mounts the container’s existing `/proc` instead. Only use this setting when the outer container already provides the isolation boundary you need, since the setting exposes process information to sandboxed commands that a fresh `/proc` mount would hide.
@@ -806,7 +814,7 @@ Until you delete a leftover placeholder, creating a file or folder with the same
 
 On macOS, `git fetch`, `git pull`, and `git push` against an SSH remote can fail inside the sandbox even when the host is allowed. On Linux and WSL2, if the connection fails, check these:
 
-  * **The host is allowed on port 22** : an `allowedDomains` entry with no port, such as `"git.example.com"`, covers it
+  * **The host is allowed on port 22** : an `allowedDomains` entry with no port, such as `"git.example.com"`, covers it. If your Bitbucket Cloud remote uses `ssh.bitbucket.org`, add that host too, because an entry for `bitbucket.org` doesn’t cover it.
   * **Your corporate proxy permits port 22** : if your network requires an upstream proxy, the connection goes through it too
   * **The key is readable as a file** : the sandbox can block the `ssh-agent` socket, and `~/.ssh` is hidden by default, apart from its public files. To let Git use a key file, add that file, and `~/.ssh/config` if you use it, to `filesystem.allowRead` in your user settings. Any sandboxed command can then read that key. If your organization [restricts `allowRead` to managed settings](</docs/en/settings-reference#sandbox-filesystem-allowmanagedreadpathsonly>), ask your administrator.
 

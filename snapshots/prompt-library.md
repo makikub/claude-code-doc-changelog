@@ -1,4 +1,4 @@
-This is a library of prompts to copy into Claude Code. Use it to explore ways of working you haven’t tried, or when you’re not sure where to start. The prompts are collected from various Anthropic guides, including [Common workflows](</docs/en/common-workflows>), [Best practices](</docs/en/best-practices>), and [How Anthropic teams use Claude Code](<https://claude.com/blog/how-anthropic-teams-use-claude-code>). They’re starting points rather than scripts. Open **Why this works** under any prompt to see the pattern behind it so you can write your own.
+This is a library of prompts to copy into Claude Code. Use it to explore ways of working you haven’t tried, or when you’re not sure where to start. The prompts are collected from various Anthropic guides, including [Common workflows](</docs/en/common-workflows>), [Best practices](</docs/en/best-practices>), and [How Anthropic teams use Claude Code](<https://claude.com/blog/how-anthropic-teams-use-claude-code>). They’re starting points rather than scripts. Select a prompt’s title and read **Why this works** to see the pattern behind it so you can write your own.
 
 ## What makes these prompts work
 
@@ -30,7 +30,7 @@ For more on each pattern, see [best practices](</docs/en/best-practices>).
 
 ## Where these come from
 
-These prompts are based on patterns from published Anthropic resources. Each card links to its source:
+These prompts are based on patterns from published Anthropic resources:
 
   * [Common workflows](</docs/en/common-workflows>): step-by-step guides for the core tasks
   * [Best practices](</docs/en/best-practices>): prompting patterns and project setup
