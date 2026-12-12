@@ -382,7 +382,7 @@ Setting one lock doesn’t restrict the others; each key is documented in the [s
 
   * **Network domains** : locking with an empty managed domain list blocks all sandboxed outbound traffic.
   * **MCP servers** : the lock blocks servers only when a managed source or the parent-supplied settings include an `allowedMcpServers` list.
-  * **Read paths** : `allowRead` entries only re-allow paths that are otherwise denied, such as by a managed `denyRead` or the list of [credentials hidden by default](</docs/en/sandboxing#credentials-hidden-by-default>).
+  * **Read paths** : `allowRead` entries only re-allow paths that are otherwise denied, such as by a managed `denyRead` or the list of [credentials hidden by default](</docs/en/sandbox-reference#credentials-hidden-by-default>).
 
 #### Settings the locks don’t cover
 

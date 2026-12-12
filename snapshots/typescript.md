@@ -526,6 +526,7 @@ Property| Type| Default| Description
 `sessionStore`| [`SessionStore`](</docs/en/agent-sdk/session-storage#the-sessionstore-interface>)| `undefined`| Mirror session transcripts to an external backend so another host can resume them. See [Persist sessions to external storage](</docs/en/agent-sdk/session-storage>)
 `sessionStoreFlush`| `'batched' | 'eager'`| `'batched'`| _Alpha._ Flush mode for `sessionStore`. Ignored when `sessionStore` is not set
 `settings`| `string | Settings`| `undefined`| Inline [settings](</docs/en/settings>) object, a settings file path, or an inline JSON string. Populates the flag-settings layer in the [precedence order](</docs/en/settings#settings-precedence>). Change at runtime with `applyFlagSettings()`
+`settingsDelivery`| `'argv' | 'initialize'`| `'argv'`| How the inline `settings` and `sandbox` options reach Claude Code. The `'argv'` value passes them as a command-line argument, and `'initialize'` sends them over stdin. Requires Agent SDK v0.3.345 or later. The `'initialize'` value also requires Claude Code v2.1.327 or later
 `settingSources`| `SettingSource``[]`| CLI defaults (all sources)| Control which filesystem settings to load. Pass `[]` to disable user, project, and local settings. [Endpoint-managed policy](</docs/en/managed-settings#delivery-mechanisms>) loads regardless; server-managed settings are fetched when the session authenticates with an organization credential on an [eligible configuration](</docs/en/server-managed-settings#platform-availability>). See [Use Claude Code features](</docs/en/agent-sdk/claude-code-features#what-settingsources-does-not-control>)
 `skills`| `string[] | 'all'`| `undefined`| Limits the main agent’s skills. Pass `'all'` to enable every discovered skill, or a list of skill names. Pass exact names only. On Agent SDK v0.3.221 or later, the SDK rejects malformed and wildcard-form names with an error before starting the Claude Code process. If you also pass `tools`, include `'Skill'` in that list. See [Skills](</docs/en/agent-sdk/skills>)
 `spawnClaudeCodeProcess`| `(options: SpawnOptions) => SpawnedProcess`| `undefined`| Custom function to spawn the Claude Code process. Use to run Claude Code in VMs, containers, or remote environments
@@ -649,7 +650,7 @@ Method| Description
 `setMcpServers(servers)`| Replace the MCP servers this method manages: servers added through it and in-process SDK servers. Resolves with an `McpSetServersResult` naming which servers were added and removed, and any errors; that section says which other servers stay connected
 `setMcpPermissionModeOverride(serverName, mode)`| Overrides the permission mode for one MCP server’s tools with a stricter mode than the session’s, or clears the override with `null`. Only available in streaming input mode. See `setMcpPermissionModeOverride()`. Requires TypeScript SDK v0.3.187 or later
 `readMcpResource(serverName, uri)`| _Alpha._ Reads one MCP Apps `ui://` resource from a connected MCP server so your application can render a tool’s widget. Resolves with an `SDKControlMcpReadResourceResponse`. Requires TypeScript Agent SDK v0.3.280 or later
-`streamInput(stream)`| Stream input messages to the query for multi-turn conversations
+`streamInput(stream)`| Stream user messages to the session. The SDK closes the session’s input when the stream ends
 `stopTask(taskId)`| Stop a running background task by ID
 `backgroundTasks(toolUseId?)`| Moves the running Bash commands and subagents that the turn is waiting on to the background, the same as pressing Ctrl+B in the interactive terminal. See `backgroundTasks()`. Requires TypeScript SDK v0.2.139 or later
 `close()`| Close the query and terminate the underlying process. Forcefully ends the query and cleans up all resources
@@ -721,6 +722,8 @@ Disabling a server disconnects it and removes its tools from the session. For se
 
   * A stdio, SSE, or HTTP server you added mid-session with `setMcpServers()`: removing its tools requires Claude Code v2.1.285 or later.
   * An in-process server you created with `createSdkMcpServer()`, whether you passed it in `mcpServers` or with `setMcpServers()`: disconnecting it and removing its tools requires Claude Code v2.1.286 or later. Disabling one also fails its tool calls that are still running, so Claude receives an error result for each of them immediately, without waiting for your handler to return.
+
+For a stdio, SSE, or HTTP server, Claude Code also [saves your choice for the project](</docs/en/mcp#disable-a-server-without-removing-it>).
 
 ### `WarmQuery`
 
@@ -1136,7 +1139,7 @@ Field| Required| Description
 
 ### `AgentMcpServerSpec`
 
-Specifies MCP servers available to a subagent. Can be a server name (string referencing a server from the parent’s `mcpServers` config) or an inline server configuration record mapping server names to configs.
+Specifies one MCP server for a subagent. Pass the name of a server configured at [local, project, or user scope](</docs/en/mcp#mcp-installation-scopes>), or a record mapping one server name to its config.
 
     type AgentMcpServerSpec = string | Record<string, McpServerConfigForProcessTransport>;
 
@@ -2400,6 +2403,8 @@ Base interface that all hook input types extend.
       prompt_id?: string;
       permission_mode?: string;
       effort?: { level: string };
+      model?: string;
+      context_window?: { context_window_size: number };
       agent_id?: string;
       agent_type?: string;
     };
@@ -3797,6 +3802,8 @@ Field| What it carries
       timeoutMs: number;
       persistent?: boolean;
       keptInSandboxByCheck?: boolean;
+      /** True when the monitor stops at the calling subagent's final response. */
+      endsWithFinalResponse?: true;
     };
 
 Returns the background task ID for the running monitor. Use this ID with `TaskStop` to cancel the watch early.
@@ -3847,6 +3854,8 @@ Returns the structured diff of the edit operation.
             totalLines: number;
             /** True when a whole-file read was auto-paginated because it exceeded the token cap (the content is a partial first page). */
             truncatedByTokenCap?: boolean;
+            /** Why the Edit tool would refuse the file. */
+            notText?: "utf16be" | "utf32le" | "not_utf8" | "nul" | "utf16le_odd_length";
           };
         }
       | {
@@ -3868,6 +3877,8 @@ Returns the structured diff of the edit operation.
           file: {
             filePath: string;
             cells: unknown[];
+            /** Set when cells holds only some of a notebook too large to read whole. */
+            part?: { firstCell: number; totalCells: number };
           };
         }
       | {
@@ -4938,7 +4949,7 @@ Options passed to the custom spawn function.
       signal: AbortSignal;
     }
 
-The `signal` field tells your spawn function when to tear down the process. Pass it as the `signal` option to Node’s `spawn()`, or pass it to your VM or container teardown handler.This signal does not fire the instant `Options.abortController` aborts. The SDK first closes the process’s stdin and waits about two seconds so the CLI can shut down cleanly, then aborts this signal. To react the moment the caller aborts instead, listen on your own `Options.abortController.signal`, which your spawn function can reference from its enclosing scope.
+To stop the process after you abort the query, pass the `signal` field as the `signal` option to Node’s `spawn()`. If the process runs in a VM or container, tear down the VM or container when the signal fires or the process exits.This signal does not fire the instant `Options.abortController` aborts. The SDK first closes the process’s stdin and waits about two seconds so the CLI can shut down cleanly, then aborts this signal. To react the moment the caller aborts instead, listen on your own `Options.abortController.signal`, which your spawn function can reference from its enclosing scope.
 
 ### `McpSetServersResult`
 
@@ -5421,7 +5432,7 @@ Property| Type| Default| Description
 `filesystem`| `SandboxFilesystemConfig`| `undefined`| Filesystem-specific sandbox configuration for read/write restrictions
 `ignoreViolations`| `Record<string, string[]>`| `undefined`| Violations to leave out of the sandbox’s violation report. Each key matches part of a command, or `*` for every command, and each value lists text to match in a violation line: `{ "*": ['/etc/hosts'] }` hides violations that mention `/etc/hosts`. See [`sandbox.ignoreViolations`](</docs/en/settings-reference#sandbox-ignoreviolations>)
 `enableWeakerNestedSandbox`| `boolean`| `false`| Enable a weaker nested sandbox for compatibility
-`allowNestedUserNamespaces`| `boolean`| `false`| Let sandboxed commands on Linux and WSL2 create user namespaces. Before you set it to `true`, read [`sandbox.allowNestedUserNamespaces`](</docs/en/settings-reference#sandbox-allownestedusernamespaces>), which covers the tools that need it and the security boundary you turn off. Requires Claude Code v2.1.305 or later
+`allowNestedUserNamespaces`| `boolean`| `false`| Let sandboxed commands on Linux and WSL2 create user namespaces. Before you set it to `true`, read [`sandbox.allowNestedUserNamespaces`](</docs/en/settings-reference#sandbox-allownestedusernamespaces>), which covers the tools that need it and how it loosens Bash sandboxing. Requires Claude Code v2.1.305 or later
 `ripgrep`| `{ command: string; args?: string[] }`| `undefined`| Custom ripgrep binary configuration for sandbox environments
 
 The sandbox depends on platform support and, on Linux, tools like `bubblewrap` and `socat`. When `enabled` is `true` and the sandbox can’t start, `query()` reports a `result` message with `subtype: "error_during_execution"` and the reason in `errors`. For a single message `query()` call, the SDK throws after yielding that error result, so wrap the loop in a try block to continue past it. See [Handle the result](</docs/en/agent-sdk/agent-loop#handle-the-result>) for the error contract.To run unsandboxed instead, set `failIfUnavailable: false`.
@@ -5471,9 +5482,9 @@ Network-specific configuration for sandbox mode. These settings apply to sandbox
 
 Property| Type| Default| Description
 ---|---|---|---
-`allowedDomains`| `string[]`| `[]`| Domain names that sandboxed processes can access [without approval](</docs/en/sandboxing#hosts-outside-your-allowed-domains>)
+`allowedDomains`| `string[]`| `[]`| Domain names that sandboxed processes can access [without approval](</docs/en/sandbox-reference#hosts-outside-your-allowed-domains>)
 `deniedDomains`| `string[]`| `[]`| Domain names that sandboxed processes cannot access. Takes precedence over `allowedDomains`
-`strictAllowlist`| `boolean`| `false`| Deny sandboxed commands access to hosts outside the [network allowlist](</docs/en/sandboxing#network-isolation>) instead of prompting. Enforced for sandboxed commands only; in-process tools such as WebFetch aren’t gated by it. Only honored from user, managed, or CLI `--settings` settings; project settings are ignored. Requires Claude Code v2.1.219 or later
+`strictAllowlist`| `boolean`| `false`| Deny sandboxed commands access to hosts outside the [network allowlist](</docs/en/sandbox-setup#network-isolation>) instead of prompting. In-process tools such as WebFetch aren’t gated by it. Only honored from user, managed, or CLI `--settings` settings; project settings are ignored. Requires Claude Code v2.1.219 or later
 `allowManagedDomainsOnly`| `boolean`| `false`| Managed-settings only. When set in [managed settings](</docs/en/managed-settings>), only `allowedDomains` entries and `WebFetch(domain:...)` allow rules from managed settings are honored, and allow entries from user, project, or local settings are ignored. From the SDK, pass it through the `managedSettings` option
 `allowLocalBinding`| `boolean`| `false`| On macOS, allow processes such as dev servers to listen on ports and connect to localhost
 `allowUnixSockets`| `string[]`| `[]`| macOS only: Unix socket paths that processes can access, such as the Docker socket
@@ -5491,6 +5502,7 @@ Filesystem-specific configuration for sandbox mode.
       allowWrite?: string[];
       denyWrite?: string[];
       denyRead?: string[];
+      allowRead?: string[];
     };
 
 Property| Type| Default| Description
@@ -5498,10 +5510,11 @@ Property| Type| Default| Description
 `allowWrite`| `string[]`| `[]`| File path patterns to allow write access to
 `denyWrite`| `string[]`| `[]`| File path patterns to deny write access to. To block sandboxed writes to a file in the session’s working directory, list its absolute path.
 `denyRead`| `string[]`| `[]`| File path patterns to deny read access to
+[`allowRead`](</docs/en/settings-reference#sandbox-filesystem-allowread>)| `string[]`| `[]`| File path patterns to re-open for reading inside a `denyRead` path. If you set `denyRead` in the `sandbox` option, set `allowRead` in the same option
 
 ### Permissions Fallback for Unsandboxed Commands
 
-When the `allowUnsandboxedCommands` option is enabled, the model can request to run commands outside the sandbox by setting `dangerouslyDisableSandbox: true` in the tool input. Claude Code [evaluates permissions](</docs/en/agent-sdk/permissions#how-permissions-are-evaluated>) for these requests, and some skip your `canUseTool` handler. For example, Claude Code skips the handler when an [allow rule like `Bash(curl *)`](</docs/en/sandboxing#the-unsandboxed-retry-escape-hatch>) approves the command. Your `excludedCommands` entries instead take a call out of the sandbox with no model involvement; [`sandbox.excludedCommands`](</docs/en/settings-reference#sandbox-excludedcommands>) covers when an entry applies. This example’s handler denies the unsandboxed Bash requests it receives unless your `isCommandAuthorized` function approves them:
+When the `allowUnsandboxedCommands` option is enabled, the model can request to run commands outside the sandbox by setting `dangerouslyDisableSandbox: true` in the tool input. Claude Code [evaluates permissions](</docs/en/agent-sdk/permissions#how-permissions-are-evaluated>) for these requests, and some skip your `canUseTool` handler. For example, Claude Code skips the handler when an [allow rule like `Bash(curl *)`](</docs/en/sandbox-setup#the-unsandboxed-retry-escape-hatch>) approves the command. Your `excludedCommands` entries instead take a call out of the sandbox with no model involvement; [`sandbox.excludedCommands`](</docs/en/settings-reference#sandbox-excludedcommands>) covers when an entry applies. This example’s handler denies the unsandboxed Bash requests it receives unless your `isCommandAuthorized` function approves them:
 
     import { query } from "@anthropic-ai/claude-agent-sdk";
 

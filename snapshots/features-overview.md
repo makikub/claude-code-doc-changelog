@@ -95,7 +95,6 @@ Both store instructions, but they load differently and serve different purposes.
 Aspect| CLAUDE.md| Skill
 ---|---|---
 **Loads**|  Every session, automatically| On demand
-**Can include files**|  Yes, with `@path` imports| Yes, with `@path` imports
 **Can trigger workflows**|  No| Yes, with `/<name>`
 **Best for**|  ”Always do X” rules| Reference material, invocable workflows
 

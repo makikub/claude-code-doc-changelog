@@ -173,7 +173,7 @@ What you want| Settings
 No installed mod runs, with settings hooks untouched| In managed settings, set `allowManagedModsOnly` and don’t enable a plugin that contains a mod
 No installed mods and no hooks at all, your managed hooks included| Set `disableAllHooks` to `true`
 Only your organization’s mods| Set the guard’s `allowManagedModsOnly` option, and install your mods so that they count as yours
-Any mod from marketplaces you approve outside claude.ai| Set a [marketplace allowlist](</docs/en/plugins/org#restrict-what-users-can-install>) without `skills-dir`, set `disableSideloadFlags` to `true`, and set [`syncClaudeAiPlugins`](</docs/en/settings-reference#syncclaudeaiplugins>) to `false`
+Any mod from marketplaces you approve outside claude.ai| Set a [marketplace allowlist](</docs/en/plugins/org#restrict-what-users-can-install>) without `skills-dir`, set `disableSideloadFlags` to `true`, and [stop plugins synced from claude.ai](</docs/en/plugins/org#lock-every-source-out>)
 Any mod, with your own mod checking the others| Install your mod, and list it with `sec-default@builtin` in `prependPlugins`
 
 What each setting does:

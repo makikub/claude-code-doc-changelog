@@ -82,11 +82,11 @@ Run `/artifacts` in Claude Code to list the artifacts you own and the ones share
   * **`c`** : copies its link
   * **`d`** : outside a [cloud session](</docs/en/claude-code-on-the-web>), permanently deletes an artifact you own after you confirm. Its link stops working for everyone, including you
 
-Claude Code reads the list from your claude.ai account, so `/artifacts` works in a new session and after `/clear`, when an artifact’s link has scrolled out of the terminal.
+Claude Code reads the list from your claude.ai account, so `/artifacts` works in a new session and after `/clear`, when an artifact’s link has scrolled out of the terminal. In a browser, your gallery at [claude.ai/code/artifacts](<https://claude.ai/code/artifacts>) lists the artifacts you’ve created.
 
 ## Share an artifact
 
-A new artifact is visible only to you. To share it, open the artifact in your browser and use the **Share** control in the page header. The header also links to your gallery at [claude.ai/code/artifacts](<https://claude.ai/code/artifacts>), which lists every artifact you have created. Viewers in your organization can see who published the page: on an artifact shared within your organization, your name is in the title menu, and on a public artifact it’s in the page header for signed-in viewers in your organization. A viewer who opens a public link without signing in, or from outside your organization, sees the label `Content is user-generated and unverified.` instead of your name. Who you can share with depends on your plan:
+A new artifact is visible only to you. To share it, open the artifact in your browser and use the **Share** control in the page header. Viewers in your organization can see who published the page: on an artifact shared within your organization, your name is in the title menu, and on a public artifact it’s in the page header for signed-in viewers in your organization. A viewer who opens a public link without signing in, or from outside your organization, sees the label `Content is user-generated and unverified.` instead of your name. Who you can share with depends on your plan:
 
   * **Within your organization** : on Team and Enterprise plans, grant access to specific people in your organization, or to everyone in it. Viewers sign in to claude.ai as members of your organization to see the page.
   * **People with access to a shared folder** : on Team and Enterprise plans, move the artifact to a folder that you own or are an editor of. Move it from the [Artifacts page](<https://claude.ai/artifacts>), which is available if you can use claude.ai chat. Everyone with access to the folder can then open it, and the folder’s owner and editors can change it.
@@ -175,11 +175,11 @@ When a connector-backed page renders but its live sections stay empty for a view
 
 ## Offer a file download
 
-An artifact can offer viewers a file the page generates, such as a CSV export of a table or a PNG of a chart. The viewer saves it through a download control on the page, such as a button. File downloads are a runtime capability that claude.ai enables per account, so Claude checks whether your account has it before it builds the control. Viewers can’t save a file from an ordinary download link or a script on the page, because the artifact viewer on claude.ai blocks any download the page starts itself, including links to `data:` or `blob:` URLs. If a page has download buttons built that way, ask Claude to rebuild them with the downloads capability. To offer a file, ask for the control and the file format in your prompt:
+An artifact can offer people a file the page generates, such as a CSV export of a table or a PNG of a chart. They save it through a button or other control that uses the downloads capability claude.ai gives artifacts. The artifact viewer on claude.ai blocks any download the page starts itself, including links to `data:` or `blob:` URLs. If a page has download buttons built that way, ask Claude to rebuild them with the downloads capability. To offer a file, ask for the control and the file format in your prompt:
 
     Add a button that downloads this table as a CSV file.
 
-Claude declares the downloads capability as part of publishing.
+Claude declares the downloads capability as part of publishing. To let someone in your Team or Enterprise organization save the file, give them a role above **Viewer** , such as **Commenter** , in the share dialog. People outside your organization whose only access is a public link can’t save it.
 
 ## What you can build
 
@@ -316,7 +316,7 @@ Constraint| Effect
 External fonts and scripts| The page can load typefaces from Google Fonts. It can load scripts from [six public CDN hosts](</docs/en/network-config#third-party-hosts-for-artifact-fonts-and-libraries>): cdnjs, Tailwind, jQuery, unpkg, Plotly, and selected paths on jsDelivr such as `/npm/`.
 Other external requests| The CSP blocks all other third-party scripts. An image from your server or a `fetch`, XHR, or WebSocket call to your API fails. Claude therefore loads any library the page needs from one of the allowed CDNs, inlines all other CSS and JavaScript, and embeds images as data URIs. Connector calls go through claude.ai, which makes the network call itself.
 No backend| An artifact is a static page. It can’t authenticate viewers itself.
-Downloads| The page can’t start a download itself. To let viewers save a file the page generates, Claude declares the downloads capability. See Offer a file download.
+Downloads| To let people save a file the page generates, Claude declares the downloads capability. See Offer a file download.
 Source file types| The published file must be `.html`, `.htm`, or `.md`, and must decode as UTF-8, or as little-endian UTF-16 by its byte-order mark. Markdown files render as styled document pages with syntax-highlighted code. A file that doesn’t decode, or that contains the replacement character `U+FFFD`, is [refused with the line and column to fix](</docs/en/errors#the-source-file-is-not-valid-utf-8-text>).
 Source location| A file at a path that names a network host is refused without being read. See [Not published: that file is on a network share](</docs/en/errors#not-published-that-file-is-on-a-network-share>) for which paths are refused and the mapped-drive exception on Windows.
 Rendered size| The rendered page must be 16 MiB or smaller. Large embedded images are the usual cause when a publish fails for size.

@@ -20,7 +20,7 @@ These cases are covered on other pages:
 
 Every cloud session runs in a [cloud environment](</docs/en/cloud-environments>), the saved configuration that controls network access, environment variables, and setup scripts.
 
-  * **Your first environment** : if you don’t have one yet, onboarding sets up a **Default** environment with [**Limited** network access](</docs/en/cloud-environments#access-levels>). See [The Default environment](</docs/en/cloud-environments#the-default-environment>) for how that works on your plan
+  * **Your first environment** : if you don’t have one yet, onboarding can set up a **Default** environment with [**Limited** network access](</docs/en/cloud-environments#access-levels>). See [The Default environment](</docs/en/cloud-environments#the-default-environment>) for when it does
   * **Which environment a session uses** : see [The Default environment](</docs/en/cloud-environments#the-default-environment>) for how sessions choose an environment when you have more than one
   * **Change what sessions can reach or run at startup** : see [Configure cloud environments](</docs/en/cloud-environments>)
   * **What’s installed without any configuration** : see [Installed tools](</docs/en/cloud-environments#installed-tools>)
@@ -65,11 +65,7 @@ Start a cloud session from the command line with the `--cloud` flag:
 
     claude --cloud "Fix the authentication bug in src/auth/login.ts"
 
-This creates a new cloud session on claude.ai. The cloud VM clones your current directory’s GitHub remote at your current branch, not your local checkout, so push first if you have local commits. See Send local repositories without GitHub for the cases where Claude Code uploads your local repository instead of cloning. If the terminal prints `Branch <name> is not on GitHub`, see Branch is not on GitHub. `--cloud` works with a single repository at a time. The task runs in the cloud while you continue working locally. The older `--remote` spelling still works as a deprecated alias for `--cloud`.
-
-`--cloud` creates cloud sessions. `--remote-control` is unrelated: it lets you monitor and steer a local CLI session from claude.ai or the Claude app. See [Remote Control](</docs/en/remote-control>).
-
-Open the session on claude.ai or the Claude mobile app to check progress or interact directly. If Claude asks a question and the session sits idle, you can still answer when you come back, up to environment expiry, and the session continues from your answer.
+This creates a new cloud session on claude.ai. The cloud VM clones your current directory’s GitHub remote at your current branch, so push first if you have local commits. See Send local repositories without GitHub for cases where Claude Code uploads your local repository. If the terminal prints `Branch <name> is not on GitHub`, see Branch is not on GitHub. `--cloud` works with a single repository at a time. The task runs in the cloud while you continue working locally. Open the session on claude.ai or the Claude mobile app to check progress or interact directly. If Claude asks a question and the session sits idle, you can still answer when you come back, up to environment expiry, and the session continues from your answer.
 
 #### Tips for cloud tasks
 
@@ -81,7 +77,7 @@ In plan mode, Claude reads files, runs commands to explore, and proposes a plan 
 
     claude --cloud "Execute the migration plan in docs/migration-plan.md"
 
-**Run tasks in parallel** : each `--cloud` command creates its own cloud session that runs independently. You can start multiple tasks and they’ll all run simultaneously in separate sessions:
+**Run tasks in parallel** : each `--cloud` command creates its own cloud session that runs independently:
 
     claude --cloud "Fix the flaky test in auth.spec.ts"
     claude --cloud "Update the API documentation"
@@ -91,7 +87,7 @@ When a session completes, you can create a PR from claude.ai/code or teleport th
 
 #### Send local repositories without GitHub
 
-When you run `claude --cloud` from a repository that has no git remote, or from a github.com repository that the Claude GitHub App isn’t installed on, Claude Code bundles your local repository and uploads it directly to the cloud session. This applies even if you connected GitHub with `/web-setup`. For a full clone, the bundle includes your repository history across all branches, plus uncommitted changes to tracked files. What happens to uncommitted changes in sensitive files depends on your platform:
+When you run `claude --cloud` with [feature-flag fetching](</docs/en/env-vars#features-that-need-feature-flag-fetching>) on, Claude Code can bundle your local repository and upload it for the cloud session. For example, it uploads a repository that has no git remote, or a github.com repository without the Claude GitHub App, even if you connected GitHub with `/web-setup`. For a full clone, the bundle includes your repository history across all branches, plus uncommitted changes to tracked files. What happens to uncommitted changes in sensitive files depends on your platform:
 
   * **macOS, Linux, and WSL** : Claude Code leaves uncommitted changes to files named like credentials or keys out of the upload. This includes `.env` files, Terraform `*.tfvars` files, and key files such as `id_rsa` and `*.pem`. It also leaves out uncommitted changes to files that a git filter such as Git LFS manages. A `Left on this machine:` notice names the files left out, and the session starts with the committed version of each, or without the file if none is committed.
   * **Native Windows** : uncommitted changes to tracked files upload as they are, whatever the file’s name. Stash or revert an edit you don’t want in the cloud session before you start it.
@@ -108,7 +104,7 @@ Bundled repositories must meet these limits:
   * On macOS, Linux, and WSL, Claude Code refuses the upload when it can’t follow a git setting that affects which attribute rules apply to your files, such as `core.attributesFile` set in an included config file. The [refusal message](</docs/en/errors#the-repository-upload-cant-follow-a-git-setting>) names the setting and the fix
   * Sessions created from a bundle can push back to a GitHub remote only when your GitHub connection has push access to that repository
 
-On macOS, Linux, and WSL, the upload also needs git 2.31 or later and a checkout layout it supports, while on native Windows Claude Code uploads without either check. When a checkout doesn’t meet those requirements, Claude Code doesn’t start the session. It prints an error that contains `Not uploading this working tree:`, names the cause, and says what to change. These are the common causes:
+On macOS, Linux, and WSL, the upload also needs git 2.31 or later and a checkout layout it supports. When a checkout doesn’t meet those requirements, Claude Code doesn’t start the session. It prints an error that contains `Not uploading this working tree:`, names the cause, and says what to change. These are the common causes:
 
   * **Older git** : the installed git is older than 2.31. Update git, then retry.
   * **A checkout layout the upload doesn’t support** : you started inside a submodule, in a clone made with `git clone --separate-git-dir`, `--shared`, or `--reference`, in a checkout with `core.worktree` set, or in a repository that keeps its refs in the reftable format. Start from the main checkout of a clone made with a plain `git clone` instead.
@@ -179,7 +175,7 @@ Sessions appear in the sidebar at claude.ai/code. From there you can review chan
 
 ### Permission modes in cloud sessions
 
-You pick a cloud session’s [permission mode](</docs/en/permission-modes>) from the [mode dropdown](</docs/en/permission-modes#switch-permission-modes>), both when you create the task and while the session runs. Claude Code resumes a session in the permission mode it was in when you do either of these:
+Outside [Projects](</docs/en/claude-projects>), you pick a cloud session’s [permission mode](</docs/en/permission-modes>) from the [mode dropdown](</docs/en/permission-modes#switch-permission-modes>), both when you create the session and while it runs. Claude Code resumes a session in the permission mode it was in when you do either of these:
 
   * Reopen a session whose Anthropic-hosted environment expired
   * Send a message to a session that a self-hosted runner [released while it was idle](</docs/en/self-hosted-environments-reference#runner-cli-flags>)

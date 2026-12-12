@@ -322,7 +322,7 @@ The `experimental.monitors` manifest key takes the same array inline or a path t
 
 ## Ask the user for configuration values
 
-Declare the values your plugin needs from the user in the `userConfig` manifest key, so users don’t edit `settings.json` themselves. Each option appears in a dialog with its `title` as the label and its `description` beneath it. Set `"sensitive": true` for a token or password. The dialog then masks the input, and the value is stored in secure storage rather than `settings.json`. This manifest asks for an endpoint and a token:
+Declare the values your plugin needs from the user in the `userConfig` manifest key, so users don’t edit `settings.json` themselves. Each option appears in a dialog with its `title` as the label and its `description` beneath it. Set `"sensitive": true` for a token or password. The dialog then masks the input, and the value is stored in [Claude Code’s credential store](</docs/en/settings-reference#pluginconfigs>) rather than `settings.json`. This manifest asks for an endpoint and a token:
 
 .claude-plugin/plugin.json
 
