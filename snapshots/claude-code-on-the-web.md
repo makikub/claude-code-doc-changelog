@@ -41,7 +41,7 @@ These features depend on the Claude GitHub App being installed on the repository
 
 In Anthropic-hosted environments, your GitHub credentials stay encrypted on Anthropic’s servers and never enter a session’s VM. GitHub operations from the VM go through the [GitHub proxy](</docs/en/cloud-environments#github-proxy>), which attaches the credential on the server side. See [Connect from your terminal](</docs/en/web-quickstart#connect-from-your-terminal>) for the `/web-setup` walkthrough, including what `/web-setup` stores and how to remove it.
 
-Organizations with [Zero Data Retention](</docs/en/zero-data-retention>) enabled, or with the [HIPAA configuration](</docs/en/hipaa-setup>) applied, can’t use `/web-setup` or other cloud session features. Organizations that use [customer-managed encryption keys](<https://platform.claude.com/docs/en/manage-claude/cmek>) (CMEK) can’t start cloud sessions either.
+Organizations with [Zero Data Retention](</docs/en/zero-data-retention>) enabled can’t use `/web-setup` or other cloud session features. Organizations that use [customer-managed encryption keys](<https://platform.claude.com/docs/en/manage-claude/cmek>) (CMEK) can’t start cloud sessions either.If your organization has the [HIPAA configuration](</docs/en/hipaa-setup>) applied, you can’t use `/web-setup`. An Owner can turn on cloud sessions once the [unified HIPAA configuration](</docs/en/hipaa-setup#cloud-sessions-and-remote-control-under-the-hipaa-configuration>) is applied, so ask an Owner whether it’s applied and cloud sessions are on.
 
 ### Quick setup for Team and Enterprise
 
@@ -87,7 +87,11 @@ When a session completes, you can create a PR from claude.ai/code or teleport th
 
 #### Send local repositories without GitHub
 
-When you run `claude --cloud` with [feature-flag fetching](</docs/en/env-vars#features-that-need-feature-flag-fetching>) on, Claude Code can bundle your local repository and upload it for the cloud session. For example, it uploads a repository that has no git remote, or a github.com repository without the Claude GitHub App, even if you connected GitHub with `/web-setup`. For a full clone, the bundle includes your repository history across all branches, plus uncommitted changes to tracked files. What happens to uncommitted changes in sensitive files depends on your platform:
+When you run `claude --cloud` with [feature-flag fetching](</docs/en/env-vars#features-that-need-feature-flag-fetching>) on, Claude Code can bundle your local repository and upload it for the cloud session. For example, it uploads a repository that has no git remote, or a github.com repository without the Claude GitHub App, even if you connected GitHub with `/web-setup`.
+
+With the [HIPAA configuration](</docs/en/hipaa-setup>) applied, Claude Code refuses to upload a local repository.
+
+For a full clone, the bundle includes your repository history across all branches, plus uncommitted changes to tracked files. What happens to uncommitted changes in sensitive files depends on your platform:
 
   * **macOS, Linux, and WSL** : Claude Code leaves uncommitted changes to files named like credentials or keys out of the upload. This includes `.env` files, Terraform `*.tfvars` files, and key files such as `id_rsa` and `*.pem`. It also leaves out uncommitted changes to files that a git filter such as Git LFS manages. A `Left on this machine:` notice names the files left out, and the session starts with the committed version of each, or without the file if none is committed.
   * **Native Windows** : uncommitted changes to tracked files upload as they are, whatever the file’s name. Stash or revert an edit you don’t want in the cloud session before you start it.

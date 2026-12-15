@@ -1,4 +1,4 @@
-[Bash sandboxing](</docs/en/sandboxing>) limits where Claude’s shell commands can write and which websites and servers they can connect to. Use this page to turn it on and change those limits. Bash sandboxing [isn’t a security boundary](</docs/en/sandboxing#limitations>).
+[Bash sandboxing](</docs/en/sandboxing>) limits where Claude’s shell commands can write and which websites and servers they can connect to. Use this page to turn it on and change those limits. Bash sandboxing [isn’t a security boundary](</docs/en/sandboxing>).
 
 ## Prerequisites
 

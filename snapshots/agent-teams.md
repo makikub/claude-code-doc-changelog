@@ -70,7 +70,7 @@ Agent teams support two display modes:
   * **In-process** : all teammates run inside your main terminal. Use the up and down arrow keys in the agent panel to select a teammate, then press Enter to view it and type to message it directly. Works in any terminal.
   * **Split panes** : each teammate gets its own pane. You can see everyone’s output at once and click into a pane to interact directly. Requires tmux, or iTerm2.
 
-`tmux` has known limitations on certain operating systems and traditionally works best on macOS. Using `tmux -CC` in iTerm2 is the suggested entrypoint into `tmux`.
+`tmux` has known limitations on certain operating systems and traditionally works best on macOS. Using `tmux -CC` in iTerm2 is the suggested entrypoint into `tmux`.If you use split panes and set usage tags with [`/tags`](</docs/en/commands>), use tmux, including `tmux -CC` in iTerm2. Usage from teammates in iTerm2 panes without tmux isn’t tagged.
 
 With agent teams enabled, follow these steps to give each teammate its own pane:
 

@@ -21,7 +21,7 @@ If you set the `enabled` key and omit the `failIfUnavailable` key, Bash commands
 
 To require Bash sandboxing, [deliver a policy as managed settings](</docs/en/managed-settings#delivery-mechanisms>). Start with one test computer per platform.
 
-Some tools and commands run unsandboxed under your policy, and developers can exclude more commands with the [`excludedCommands`](</docs/en/settings-reference#sandbox-excludedcommands>) key. Bash sandboxing [isn’t a security boundary](</docs/en/sandboxing#limitations>).
+Some tools and commands run unsandboxed under your policy, and developers can exclude more commands with the [`excludedCommands`](</docs/en/settings-reference#sandbox-excludedcommands>) key. Bash sandboxing [isn’t a security boundary](</docs/en/sandboxing>).
 
 This example policy requires Bash sandboxing, sets a managed list of allowed hosts, and denies two credential paths and one environment variable. Replace the hosts and credential entries with your own.
 
