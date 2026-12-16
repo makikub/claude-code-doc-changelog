@@ -148,7 +148,7 @@ The finished plan opens in the editor as a Markdown document. To give feedback b
 
 ### Review a proposed edit
 
-When Claude asks permission to edit a text file, as it does in Manual mode, a diff opens in the editor. Leave the diff open and unsaved until you click **Yes** or **No** in the chat panel. If you save the diff, you can accept the edit by accident. If you close it, you lose your adjustments and can reject the edit. For example, this screenshot shows a proposed edit to a Python file and the permission prompt: You can adjust the edit in these ways:
+When Claude asks permission to edit a text file, as it does in Manual mode, a diff opens in the editor. Leave the diff open and unsaved until you click **Yes** or **No** in the chat panel. If you save the diff, you can accept the edit by accident. If you close it, you might lose your adjustments or reject the edit. For example, this screenshot shows a proposed edit to a Python file and the permission prompt: You can adjust the edit in these ways:
 
   * **Keep some of the changes** : use the **Accept this change** and **Reject this change** buttons under a change, in diffs with up to 100 changes. With the [**New Look** setting](</docs/en/vs-code-settings#turn-the-new-look-on-or-off>) on, you see the buttons on one change at first, and they move to the next as you decide.
   * **Rewrite a change** : type in the diff.
@@ -157,7 +157,7 @@ To finish, click **Yes** in the chat panel to apply the edit with your adjustmen
 
 ### Review changes after Claude edits
 
-To see the files Claude edited in this session, run **Claude Code: Review Session Changes** from the Command Palette. A read-only diff tab opens. The tab omits some files, such as those changed only by shell commands.
+To see the files Claude edited in this session, run **Claude Code: Review Session Changes** from the Command Palette. A read-only diff tab opens. The tab can omit some files, such as those changed only by shell commands.
 
 ### Rewind with checkpoints
 

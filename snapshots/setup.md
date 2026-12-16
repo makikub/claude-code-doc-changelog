@@ -415,6 +415,15 @@ In addition to the signed manifest, individual binaries carry platform-native co
   * **Windows** : signed by “Anthropic, PBC”. Verify with `Get-AuthenticodeSignature .\claude.exe`.
   * **Linux** : binaries are not individually code-signed. If you download directly from the `claude-code-releases` bucket or use the native installer, verify integrity with the manifest signature above. If you install with apt, dnf, or apk, your package manager verifies signatures automatically using the repository signing key.
 
+#### Allowlist Claude Code in macOS endpoint security software
+
+If endpoint security software blocks Claude Code on macOS, allowlist it by its Team ID and signing identifier so your allowlist rule keeps matching after an update. The Claude Code CLI and the binary bundled in the [VS Code extension](</docs/en/vs-code>) are both signed with these values:
+
+  * **Team ID** : `Q6L2SF6YDW`, which other Anthropic apps such as Claude Desktop also use
+  * **Signing identifier** : `com.anthropic.claude-code`
+
+If your rule matches a file hash or an exact path, an update can break it. Each release has a new hash, and the native installer, Homebrew, and the VS Code extension put each version’s binary at a new path.
+
 ## Uninstall Claude Code
 
 To remove Claude Code, follow the instructions for your installation method. If `claude` still runs afterward, you likely have a second installation or a leftover shell alias from an older installer. See [Check for conflicting installations](</docs/en/troubleshoot-install#check-for-conflicting-installations>) to find and remove it.
