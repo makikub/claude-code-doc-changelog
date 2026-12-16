@@ -430,6 +430,7 @@ Parameter| Type| Default| Description
 `options.settingSources`| `SettingSource``[]`| All sources| Which filesystem sources to load. Pass `[]` to skip user, project, and local settings. [Endpoint-managed policy](</docs/en/managed-settings#delivery-mechanisms>) loads in all cases. `resolveSettings()` includes server-managed settings only when you pass `options.serverManagedSettings`
 `options.managedSettings`| `Settings`| `undefined`| Policy-tier settings supplied by the embedding host. Follows the same rules as `managedSettings` in `Options`, except that `resolveSettings()` doesn’t execute a configured [`policyHelper`](</docs/en/settings-reference#policyhelper>), so the snapshot can include settings that a live session drops
 `options.serverManagedSettings`| `Settings`| `undefined`| Server-managed settings payload from `/api/claude_code/settings`. Non-restrictive keys pass through unfiltered
+`options.readRegistryPolicy`| `() => { hklm: string | null; hkcu: string | null } | undefined`| `undefined`| On native Windows, a synchronous function that returns the string in the [policy registry value](</docs/en/managed-settings#delivery-mechanisms>) named `Settings` from each hive, so the SDK doesn’t start `reg.exe`. Return `null` for a hive with no value. If the function returns `undefined` or throws, the SDK starts `reg.exe`. Requires Agent SDK v0.3.345 or later
 
 #### Return type: `ResolvedSettings`
 
@@ -1093,7 +1094,7 @@ Return type of `readMcpResource()`, carrying the MCP server’s `resources/read`
       }[];
     };
 
-Pass `readMcpResource()` the server name as `mcpServerStatus()` reports it and a `ui://` URI, such as the `ui.resourceUri` a tool declares in its `_meta`. The call rejects for any other URI scheme, for an SDK MCP server your application hosts itself, and for a server that isn’t connected. It’s available when the init message’s `capabilities` include `mcp_read_resource_v1`. Each `contents` entry is one content item as the server sent it, minus any `_meta` key under the `com.anthropic/` prefix, which is reserved for Claude Code. `blob` holds base64 data for a binary item, and `_meta` is the item’s own `_meta`, where an MCP Apps server puts the resource’s `ui.csp` and `ui.permissions`. The contents are untrusted third-party HTML, so render them in a sandbox.
+Pass `readMcpResource()` the server name as `mcpServerStatus()` reports it and a `ui://` URI, such as the `ui.resourceUri` a tool declares in its `_meta`. The call rejects for any other URI scheme, for an SDK MCP server your application hosts itself, and for a server that isn’t connected. It’s available when the init message’s `capabilities` include `mcp_read_resource_v1`. Each `contents` entry is one content item from the server, minus any `_meta` key under the `com.anthropic/` prefix, which is reserved for Claude Code. The `blob` field contains base64 data for a binary item. An MCP Apps server puts the resource’s `ui.csp` and `ui.permissions` in the entry’s `_meta` field. The contents are untrusted third-party HTML, so render them in a sandbox.
 
 ### `AgentDefinition`
 
@@ -1827,6 +1828,7 @@ The `SDKStartupFailureReason` type lists the values `startup_failure_reason` can
       | "cli_version_too_old"
       | "bypass_root"
       | "initialize_not_first"
+      | "initialize_fields_not_delivered"
       | "org_config_required_unavailable"
       | "org_config_refused"
       | "sandbox_required_unavailable"
@@ -1855,9 +1857,10 @@ Value| What stopped the session
 `cli_version_too_old`| This Claude Code version is below the minimum Anthropic requires
 `bypass_root`| Bypass permissions mode was requested while running as root
 `initialize_not_first`| The first line on Claude Code’s stdin wasn’t the expected `initialize` control request. In a wrapper script that starts Claude Code, pass stdin through unchanged. Requires Claude Code v2.1.317 or later
+`initialize_fields_not_delivered`| You set the `settingsDelivery` option to `'initialize'` and Claude Code couldn’t use the settings the SDK sent over stdin, such as when `extraArgs` also passes `--settings`. Requires Agent SDK v0.3.345 or later
 `org_config_required_unavailable`| The session needs the organization’s policies and managed settings before it can start, and they couldn’t be loaded, for example because of a network failure or an Anthropic server error. Requires Agent SDK v0.3.293 or later
 `org_config_refused`| Anthropic refused to provide the organization’s policies and managed settings for this sign-in, for example because the sign-in expired or was revoked, or the organization doesn’t allow Claude Code for this account. Requires Agent SDK v0.3.293 or later
-`sandbox_required_unavailable`| `failIfUnavailable` is on and the sandbox can’t start. The text in `errors` ends with `Set sandbox.failIfUnavailable=false to allow unsandboxed execution.` Requires Agent SDK v0.3.314 or later
+`sandbox_required_unavailable`| `failIfUnavailable` is on and the sandbox can’t start. The text in `errors` can end with `Set sandbox.failIfUnavailable=false to allow unsandboxed execution.` Requires Agent SDK v0.3.314 or later
 `config_file_invalid`| `~/.claude.json` isn’t valid JSON. Claude Code leaves the file unchanged, so a retry fails the same way until someone repairs it. `errors` names the file and says how to restore or repair it. See [Configuration error in ~/.claude.json](</docs/en/errors#configuration-error-in-claude-json>). Requires TypeScript Agent SDK v0.3.318 or later and Claude Code v2.1.318 or later
 `sideload_flags_disabled`| A flag or launch option violates managed [`disableSideloadFlags`](</docs/en/settings-reference#disablesideloadflags>). Requires TypeScript Agent SDK v0.3.331 or later and Claude Code v2.1.331 or later
 
@@ -3999,7 +4002,7 @@ Returns file paths matching the glob pattern, sorted by modification time. `tota
       timedOut?: boolean;
     };
 
-Returns search results. The shape varies by `mode`: file list, content with matches, or match counts. In `count` mode, `numFiles` and `numMatches` are totals over the full result set, not the paginated slice. Before v2.1.208, a `head_limit` or `offset` that truncated the listed entries also truncated those totals. `totalFiles` requires Claude Code v2.1.208 or later and reports the total number of results before `head_limit` and `offset` pagination in `files_with_matches` mode. `totalLines` requires Claude Code v2.1.210 or later and reports the total number of lines before pagination in `content` mode. `timedOut` requires Claude Code v2.1.317 or later and is `true` when the search ran out of time, so results may be incomplete.
+Returns search results. The shape varies by `mode`: file list, content with matches, or the number of matching lines per file. When the `multiline` input is `true` and the pattern can match a line break, `count` mode counts matches. In `count` mode, `numFiles` and `numMatches` are totals over the full result set. Before v2.1.208, a `head_limit` or `offset` that truncated the listed entries also truncated those totals. `totalFiles` requires Claude Code v2.1.208 or later and reports the total number of results before `head_limit` and `offset` pagination in `files_with_matches` mode. `totalLines` requires Claude Code v2.1.210 or later and reports the total number of lines before pagination in `content` mode. `timedOut` requires Claude Code v2.1.317 or later and is `true` when the search ran out of time, so results may be incomplete.
 
 ### TaskStop
 
@@ -4955,7 +4958,7 @@ Options passed to the custom spawn function.
       signal: AbortSignal;
     }
 
-To stop the process after you abort the query, pass the `signal` field as the `signal` option to Node’s `spawn()`. If the process runs in a VM or container, tear down the VM or container when the signal fires or the process exits.This signal does not fire the instant `Options.abortController` aborts. The SDK first closes the process’s stdin and waits about two seconds so the CLI can shut down cleanly, then aborts this signal. To react the moment the caller aborts instead, listen on your own `Options.abortController.signal`, which your spawn function can reference from its enclosing scope.
+To stop the process after you abort the query, pass the `signal` field as the `signal` option to Node’s `spawn()`. If the process runs in a VM or container, tear down the VM or container when the signal fires or the process exits.After `Options.abortController` aborts, the SDK closes the process’s stdin so the CLI can shut down cleanly. The SDK aborts the `signal` field up to about two seconds later, or up to seven seconds later on Windows. To react the moment the caller aborts instead, listen on your own `Options.abortController.signal`, which your spawn function can reference from its enclosing scope.
 
 ### `McpSetServersResult`
 

@@ -78,7 +78,7 @@ On a Team or Enterprise plan, you can also distribute the marketplace through th
 
 When a user adds, installs from, or updates your marketplace, Claude Code runs `git` on their machine with interactive prompts turned off and relies on whatever credentials that machine already holds. Claude Code has no git token of its own, and `marketplace.json` has no field for one. You choose whether the clone runs over SSH or HTTPS by the form of the add command you send users:
 
-  * **GitHub`owner/repo`**: Claude Code probes `ssh -T git@github.com` and clones over SSH when the probe succeeds. If the probe fails, or the SSH clone itself fails, it clones over HTTPS. Users on machines without a GitHub SSH key can set `CLAUDE_CODE_PLUGIN_PREFER_HTTPS=1` to skip the probe and clone over HTTPS.
+  * **GitHub`owner/repo`**: Claude Code probes `ssh -T git@github.com` and clones over SSH when the probe succeeds. If the probe fails, or the SSH clone itself fails, it usually clones over HTTPS. Users on machines without a GitHub SSH key can set `CLAUDE_CODE_PLUGIN_PREFER_HTTPS=1` to skip the probe and clone over HTTPS.
   * **`git@host:path.git`** : SSH.
   * **`https://example.com/repo.git`** : HTTPS.
 
@@ -145,7 +145,7 @@ Background auto-update is off for your marketplace by default, and `marketplace.
   * **Tell users to turn it on** : each user goes to **Marketplaces** in `/plugin`, selects your marketplace, and turns on auto-update.
   * **Ask an admin to set it** : if an admin sets `"autoUpdate": true` on your marketplace’s `extraKnownMarketplaces` entry in managed settings, it’s on for everyone who receives those settings. See [Set update policy](</docs/en/plugins/org#set-update-policy>).
 
-Without auto-update, users receive your changes when they run `/plugin marketplace update <name>` in a session or `claude plugin update <plugin>@<name>` in the shell. For what users see when an update reaches them, see [When auto-update runs](</docs/en/plugins/loading#when-auto-update-runs>).
+Without auto-update, users receive your changes when they run `/plugin marketplace update <name>` in a session or `claude plugin update <plugin>@<name>` in the shell. For auto-update timing, see [When auto-update runs](</docs/en/plugins/loading#when-auto-update-runs>).
 
 ### Release a new version
 

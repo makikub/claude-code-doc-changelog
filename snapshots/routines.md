@@ -44,13 +44,11 @@ Scope each of those to what the task needs. Scheduled tasks belong to your indiv
 
 Open the creation dialog
 
-Go to [claude.ai/code/routines](<https://claude.ai/code/routines>) and click **New task** or **New** to open the **New scheduled task** dialog. Check for these screens before you continue:
+Go to [claude.ai/code/routines](<https://claude.ai/code/routines>), or click **Scheduled** in the sidebar of the Desktop app’s **Code** tab or in the sidebar’s **More** menu.Click **New task** or **New** to open the **New scheduled task** dialog. Check for these screens before you continue:
 
-  * In the Desktop app, if a menu with **Local** and **Cloud** opens, go to Full-page form.
+  * If a menu with **Local** and **Cloud** opens in the Desktop app, select **Cloud**.
   * If a menu with **Set up manually** opens, select **Set up manually** to open the dialog.
   * If a full page opens in place of the dialog, go to Full-page form.
-
-If **Repositories** and **Environment** are already showing when the dialog opens, see how that dialog differs.
 
 2
 
@@ -116,13 +114,9 @@ Create the task
 
 Click **Create**. The dialog closes and the new task’s detail page opens. The task runs the next time one of its triggers matches. To start a run immediately, click **Run now** on the detail page.To see what a run did, click it in the **History** list on the detail page. The run opens as a full session, a new one for each run, where you can see what Claude did, review changes, and create a pull request.
 
-#### Dialog with Repositories and Environment in the main view
-
-Follow the steps to create from the web, and fill in each field in the dialog’s main view rather than under **Advanced settings**. This dialog creates only Claude Code tasks. Select the repository before you add a GitHub event trigger, because that trigger is unavailable until a repository is selected.
-
 #### Full-page form
 
-In the Desktop app, if a menu with **Local** and **Cloud** opens, select **Cloud**. A page titled **New scheduled task** opens. Fill in its fields:
+If a page titled **New scheduled task** opens in place of the dialog, fill in its fields:
 
   * **Name** : enter one.
   * **Instructions** : enter the prompt. In the same box, select the model, the effort level if the model offers one, the repositories, and the environment. For what each one controls, see the steps under Create from the web.

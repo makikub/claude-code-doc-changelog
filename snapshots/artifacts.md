@@ -286,13 +286,13 @@ If someone else owns the artifact, ask them to make you an editor.
 
 Start the sync
 
-Run `/design-sync`. Claude looks up the old design system first, so complete any sign-in or consent step it asks for, such as typing `/design-login`.
+Run `/design-sync`.
 
 4
 
 Give Claude the artifact's link
 
-When Claude reports that it can’t reach standalone projects and asks where to sync, answer with the artifact’s link. If the sync stops without asking, check the `/design-sync` requirements.
+When Claude asks where to sync, answer with the artifact’s link. If the sync stops without asking, check the `/design-sync` requirements.
 
 5
 

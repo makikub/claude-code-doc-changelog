@@ -24,6 +24,9 @@ To see what a plugin adds to Claude’s context, run [`claude plugin details`](<
       MCP servers (1)  formatter-tools  (tool schemas resolved at runtime; not counted)
       LSP servers (0)
 
+    Permissions
+      Hook PostToolUse: ${CLAUDE_PLUGIN_ROOT}/scripts/format.sh
+
     Projected token cost
       Always-on:   ~146 tok   added to every session
 
@@ -37,7 +40,7 @@ To see what a plugin adds to Claude’s context, run [`claude plugin details`](<
       On-invoke cost is paid each time a skill or agent fires.
       Token counts are estimates and may differ from actual usage.
 
-Each part of the output answers a different question:
+These parts of the output help you measure cost:
 
   * **Component inventory** : what Claude Code found in the plugin. Commands are counted with skills, so `format-all` appears under `Skills`. Hooks and MCP servers get no cost estimate and no per-component row; to see what a plugin’s MCP tools add, run `/context` in a session with the plugin enabled and read the `MCP tools` category.
   * **Always-on** : the tokens that the names and descriptions of the plugin’s skills, agents, and commands add to every session where the plugin is enabled, whether or not anything runs. This is the number every user carries, and the one to reduce.
@@ -73,6 +76,7 @@ On the **Installed** tab of `/plugin`, an enabled marketplace plugin the user in
   * Plugins loaded with `--plugin-dir` or from a skills directory
   * Plugins enabled through managed settings, or mounted from a [seed directory](</docs/en/plugins/org#seed-containers-and-ci>)
   * Plugins that include a theme, output style, monitor, or workflow, because those are in use without a tracked invocation
+  * Plugins the user marked as favorites
 
 A plugin’s [language server](</docs/en/plugins/components#lsp-servers>) counts as used when it delivers diagnostics or answers a code navigation request, so an LSP plugin whose server is active in your sessions isn’t listed as unused. When the user’s organization sets [`strictKnownMarketplaces`](</docs/en/plugins/org#restrict-what-users-can-install>), neither the header nor the last-used time appears.
 

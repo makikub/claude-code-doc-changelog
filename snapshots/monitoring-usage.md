@@ -226,11 +226,11 @@ Attribute| Description| Gated by
 `duration_ms`| Wall-clock duration including retries|
 `ttft_ms`| Time from request start until the first event of the API’s response stream arrives, in milliseconds. That stream event comes before the first token|
 `first_content_ms`| Time from request start to the first content block of the successful attempt, in milliseconds. Absent on requests that fell back to the non-streaming path. Requires Claude Code v2.1.268 or later|
-`input_tokens`| Input token count from the API usage block. Excludes tokens read from or written to the prompt cache, which are reported in `cache_read_tokens` and `cache_creation_tokens`|
+`input_tokens`| Input token count. Excludes tokens read from or written to the prompt cache, which are reported in `cache_read_tokens` and `cache_creation_tokens`|
 `output_tokens`| Output token count|
 `cache_read_tokens`| Tokens read from prompt cache|
 `cache_creation_tokens`| Tokens written to prompt cache|
-`request_id`| API request ID. Same value as the `request_id` event correlation attribute|
+`request_id`| API request ID of the final attempt. Same value as that attempt’s `request_id` event correlation attribute|
 `gen_ai.response.id`| Same value as `request_id`. OpenTelemetry GenAI semantic convention|
 `client_request_id`| Client-generated `x-client-request-id` of the final attempt|
 `attempt`| Total attempts made for this request|
@@ -242,7 +242,7 @@ Attribute| Description| Gated by
 `stop_reason`| API response `stop_reason`, such as `end_turn`, `tool_use`, `max_tokens`, `stop_sequence`, `pause_turn`, or `refusal`|
 `gen_ai.response.finish_reasons`| Same value as `stop_reason`, wrapped in a string array. OpenTelemetry GenAI semantic convention|
 
-Each retry attempt is also recorded as a `gen_ai.request.attempt` span event with `attempt` and `client_request_id` attributes. **`claude_code.tool`**
+Each retry attempt is also recorded as a `gen_ai.request.attempt` span event with `attempt` and `client_request_id` attributes. From v2.1.349, when a request’s attempts log several `api_request` events, each token count on the `claude_code.llm_request` span is the sum across those events. **`claude_code.tool`**
 
 Attribute| Description| Gated by
 ---|---|---
@@ -418,7 +418,7 @@ On each remote machine, add `OTEL_RESOURCE_ATTRIBUTES` to the `env` block that t
   * **You set it on the computer that runs Desktop** : Desktop doesn’t pass a value you set there to the SSH session
   * **You exported it in`/etc/profile` or another file that only login shells read**: the name arrives when you run `claude` from a login shell, but not in a Desktop SSH session. Desktop doesn’t start Claude Code through a login shell. Set the variable under `env` in the [managed settings file](</docs/en/desktop#managed-settings>) on the remote machine instead.
   * **A value has a space inside it** : Claude Code can then leave `host.name` off events and datapoints. To see which value has the space, run `/status` in a session on the remote machine. Take the space out of the value.
-  * **Something else already sets the variable** : in a session that the desktop app starts, a variable already set in the launch environment [takes precedence over settings files](</docs/en/settings-reference#how-env-values-interact-with-your-shell>). The [debug log](</docs/en/debug-your-config>) can name an ignored variable. When a third-party Desktop deployment names an OTLP endpoint in the environment it provides, that environment carries Desktop’s own `OTEL_RESOURCE_ATTRIBUTES`.
+  * **Something else already sets the variable** : in a session that the desktop app starts, a variable already set in the launch environment [can take precedence over settings files](</docs/en/settings-reference#how-env-values-interact-with-your-shell>). The [debug log](</docs/en/debug-your-config>) can name an ignored variable. When a third-party Desktop deployment names an OTLP endpoint in the environment it provides, that environment carries Desktop’s own `OTEL_RESOURCE_ATTRIBUTES`.
 
 ### Example configurations
 
@@ -620,11 +620,11 @@ Incremented after each API request. **Attributes** :
 
 #### Code edit tool decision counter
 
-Incremented when user accepts or rejects Edit, Write, or NotebookEdit tool usage. **Attributes** :
+Incremented on Edit, Write, and NotebookEdit permission decisions, including those by a permission mode, rule, or hook. Most Edit and Write calls that a `Read` or `Edit` deny rule refuses don’t increment it. **Attributes** :
 
   * All standard attributes
   * `tool_name`: Tool name (`"Edit"`, `"Write"`, `"NotebookEdit"`)
-  * `decision`: User decision (`"accept"`, `"reject"`)
+  * `decision`: Either `"accept"` or `"reject"`
   * `source`: Where the decision came from. One of `"config"`, `"hook"`, `"user_permanent"`, `"user_temporary"`, `"user_abort"`, or `"user_reject"`. See the Tool decision event for what each value means.
   * `language`: Programming language of the edited file, such as `"TypeScript"`, `"Python"`, `"JavaScript"`, or `"Markdown"`. Returns `"unknown"` for unrecognized file extensions.
 
@@ -648,8 +648,8 @@ Attribute| Description
 `prompt.id`| UUID v4 identifier linking all events produced while processing a user prompt
 `event.sequence`| 0-based counter for ordering events, counted per Claude Code process rather than per session
 `message.uuid`| UUID of the message as persisted in the session transcript, the `~/.claude/projects/*/*.jsonl` files. Present on `assistant_response`, on `api_response_body`, and on `user_prompt` except for command dispatches, which can produce zero or many messages. On `api_response_body`, and on an `assistant_response` event without a `tool_use_id`, this is the response’s final transcript entry, which the next turn’s `parentUuid` chains from. Requires Claude Code v2.1.274 or later on `api_response_body`
-`request_id`| Server-assigned ID of the API request, read from the `request-id` response header, such as `req_011...`. On a response with no `request-id` header, as on [Amazon Bedrock](</docs/en/amazon-bedrock>), the value comes from the `x-amzn-requestid` header instead. Present on `api_request`, `api_error`, `api_refusal`, `assistant_response`, `api_response_body`, `tool_result`, and `tool_decision` when the response carries either header. Matches the same attribute on the `llm_request` trace span. The `x-amzn-requestid` source requires Claude Code v2.1.282 or later
-`client_request_id`| Client-generated UUID sent as the `x-client-request-id` request header. Present on `api_request` and `api_error` on first-party API connections; absent on third-party provider backends and when the request was retried through the non-streaming fallback. Pairs a request with its response and remains available for failures such as timeouts that never produced a server `request_id`. Matches the same attribute on the `llm_request` trace span
+`request_id`| Server-assigned ID of the API request, read from the `request-id` response header, such as `req_011...`. On a response with no `request-id` header, as on [Amazon Bedrock](</docs/en/amazon-bedrock>), the value comes from the `x-amzn-requestid` header instead. Present on `api_request`, `api_error`, `api_refusal`, `assistant_response`, `api_response_body`, `tool_result`, and `tool_decision` when the response carries either header. The `x-amzn-requestid` source requires Claude Code v2.1.282 or later
+`client_request_id`| Client-generated UUID sent as the `x-client-request-id` request header. Present on `api_request` and `api_error` on first-party API connections. Absent on third-party provider backends, some background requests, and retries through the non-streaming fallback. Pairs a request with its response and remains available for failures such as timeouts that didn’t produce a server `request_id`. Unless the request was cancelled, the `llm_request` trace span has the final attempt’s value
 
 To trace all activity triggered by a prompt, filter your events by a specific `prompt.id` value. This returns the user_prompt events, any api_request events, and any tool_result events that occurred while processing that prompt. `event.sequence` starts at 0 each time a Claude Code process starts and counts up for the life of that process. It keeps counting across `/clear`, which assigns a new `session.id`. If you [resume a session without forking](</docs/en/how-claude-code-works#resume-or-fork-sessions>), the session keeps its `session.id` but takes its `event.sequence` values from the process that resumed it, so within one session a later event can carry a lower value than an earlier one, or repeat one. To order a session’s events, sort by `event.timestamp` and use `event.sequence` to order events that share a timestamp. For message-level reconstruction, each event class carries a key that matches a field in the session transcript. The transcript entry format is [internal to Claude Code](</docs/en/sessions#where-transcripts-are-stored>) and changes between versions, so a pipeline that joins on these fields can break on any release; treat the joins as version-specific rather than a stable contract:
 
@@ -725,7 +725,7 @@ Logged when a tool completes execution. Not emitted if the tool call was rejecte
 
 #### API request event
 
-Logged for each API request to Claude. **Event Name** : `claude_code.api_request` **Attributes** :
+Logged for API responses. **Event Name** : `claude_code.api_request` **Attributes** :
 
   * All standard attributes
   * `event.name`: `"api_request"`
@@ -743,6 +743,7 @@ Logged for each API request to Claude. **Event Name** : `claude_code.api_request
   * `cache_creation_5m_tokens`, `cache_creation_1h_tokens`: the number of tokens the API response reports as written to the cache with a five-minute [cache lifetime](</docs/en/prompt-caching#cache-lifetime>) and the number written with a one-hour lifetime. Both are `0` when the API response doesn’t report them, even when `cache_creation_tokens` is above zero. Requires Claude Code v2.1.300 or later
   * `request_id`: API request ID, such as `"req_011..."`, described under Event correlation attributes.
   * `client_request_id`: Client-generated UUID sent as the `x-client-request-id` request header; see the event correlation attributes table for when it’s present
+  * `request_status`: `"cancelled"` if Claude Code stopped reading the response, `"failed"` if the response stream broke, otherwise absent. With either value, `output_tokens` can be an estimate. Requires Claude Code v2.1.349 or later
   * `speed`: `"fast"` or `"normal"`, indicating whether fast mode was active
   * `query_source`: Subsystem that issued the request, such as `"repl_main_thread"`, `"compact"`, or a subagent name
   * `effort`: [Effort level](</docs/en/model-config#adjust-effort-level>) applied to the request: `"low"`, `"medium"`, `"high"`, `"xhigh"`, or `"max"`. Absent when Claude Code sends no effort level, for example on a model that doesn’t support effort.
@@ -825,7 +826,7 @@ Logged for each successful API response when `OTEL_LOG_RAW_API_BODIES` is set. I
 
 #### Tool decision event
 
-Logged when a tool permission decision is made (accept/reject). **Event Name** : `claude_code.tool_decision` **Attributes** :
+Logged when a tool permission decision is made (accept/reject). Most Read, Write, and Edit calls that a `Read` or `Edit` deny rule refuses are still refused but don’t send it. **Event Name** : `claude_code.tool_decision` **Attributes** :
 
   * All standard attributes
   * `event.name`: `"tool_decision"`
@@ -897,7 +898,7 @@ Claude Code has stopped sending `claude_code.safety_event`:
   * **v2.1.312 and later** : these versions don’t send the event, and no setting turns it on
   * **v2.1.307 through v2.1.311** : a session stops sending the event at its next feature-flag refresh. A session that doesn’t [fetch feature flags](</docs/en/env-vars#features-that-need-feature-flag-fetching>), such as on Amazon Bedrock, Google Cloud’s Agent Platform, or Microsoft Foundry, can keep sending it.
 
-To see refused tool calls, query `tool_decision` events, which show that a call was refused but not always which check refused it. The event details here describe events from v2.1.307 through v2.1.311, where a safety event records cases such as these:
+For refused tool calls, use the Tool decision event. The event details here describe events from v2.1.307 through v2.1.311, where a safety event records cases such as these:
 
   * A check refuses a tool call or requires a permission prompt, except for calls without a safety event
   * The [sandbox’s network proxy](</docs/en/sandbox-reference#sandbox-network-proxy>) refuses a connection or request
@@ -1342,7 +1343,14 @@ All metrics can be segmented by the standard attributes. The `model` attribute i
 
 ### Detect retry exhaustion
 
-Claude Code retries failed API requests internally and emits a single `claude_code.api_error` event only after it gives up, so the event itself is the terminal signal for that request. Intermediate retry attempts are not logged as separate events. The `attempt` attribute on the event records the number of attempts. `CLAUDE_CODE_MAX_RETRIES` defaults to 10 and is capped at 15; with [`CLAUDE_CODE_RETRY_WATCHDOG`](</docs/en/env-vars>) set, the default is higher and there is no cap. When the request exhausts all retries on a transient error, `attempt` is at most one more than that effective limit: 11 by default. A lower value can still mean the retries ran out: `attempt` starts again from `1` each time Claude Code re-issues the request after a streaming failure. To distinguish a session that recovered from one that stalled, group events by `session.id` and check whether a later `api_request` event exists after the error.
+Claude Code retries failed API requests internally and emits a single `claude_code.api_error` event only after it gives up, so the event itself is the terminal signal for that request. The `attempt` attribute on the event records the number of attempts. `CLAUDE_CODE_MAX_RETRIES` defaults to 10 and is capped at 15; with [`CLAUDE_CODE_RETRY_WATCHDOG`](</docs/en/env-vars>) set, the default is higher and there is no cap. When the request exhausts all retries on a transient error, `attempt` is at most one more than that effective limit: 11 by default. A lower value can still mean the retries ran out: `attempt` starts again from `1` each time Claude Code re-issues the request after a streaming failure. To distinguish a session that recovered from one that stalled, look for a completed request after the `api_error` event:
+
+  1. Group events by `session.id`
+  2. Count a session as recovered if its main conversation has a later `api_request` event with no `request_status`. The main conversation’s `query_source` starts with `repl_main_thread` in an interactive terminal session and is `sdk` in a `claude -p` or Agent SDK session.
+
+### Interpret higher request and token counts after upgrading Claude Code
+
+From v2.1.349, Claude Code logs requests that earlier versions sent without logging, so your dashboards can show higher request counts, token totals, and costs after you upgrade. The added `api_request` events cover cancelled or failed responses, marked with `request_status`, and background requests such as model validation, quota, and API key checks. To exclude those checks from a count of requests or active users, filter out events whose `query_source` is `"model_validation"`, `"quota_check"`, or `"verify_api_key"`.
 
 ### Event analysis
 
@@ -1424,7 +1432,7 @@ Sandbox’s network proxy refused a connection or request from a Bash or PowerSh
 Login, logout, and authentication failure| `auth`| `action`, `success`, `error_category`
 MCP server connect or failure| `mcp_server_connection`| `status`, `server_name`, `is_plugin`, `error_code`
 Plugin installed and its source| `plugin_installed`| `plugin.name`, `marketplace.name`, `marketplace.is_official`
-Commands run and files touched| `tool_result` (executed) or `tool_decision` (rejected) with `OTEL_LOG_TOOL_DETAILS=1`| `tool_parameters`; `tool_input` (`tool_result` only)
+Commands run and files touched| `tool_result` (executed) or `tool_decision` (rejected Bash commands) with `OTEL_LOG_TOOL_DETAILS=1`| `tool_parameters`; `tool_input` (`tool_result` only)
 Which managed settings sources a machine runs on, whether its policy helper is healthy, and why a machine refused to start| `managed_settings_resolved`| `managed_settings.trigger`, `managed_settings.sources`, `managed_settings.source_behavior`, `managed_settings.helper.state`, `error.type`; `managed_settings.settings` and `managed_settings.resolved_sha256` with `OTEL_LOG_MANAGED_SETTINGS=1`
 
 Claude Code emits the raw event stream only. Anomaly detection, baselining, correlation across sessions, and alerting are the responsibility of your SIEM or observability backend.

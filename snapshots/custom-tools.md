@@ -8,7 +8,7 @@ Define a tool| Use [`@tool`](</docs/en/agent-sdk/python#tool>) (Python) or [`too
 Make a parameter optional| Declare it optional in the schema and apply the default in the handler. See Make a parameter optional.
 Register a tool with Claude| Wrap in `create_sdk_mcp_server` / `createSdkMcpServer` and pass to `mcpServers` in `query()`. See Call a custom tool.
 Pre-approve a tool| Add to your allowed tools. See Configure allowed tools.
-Require approval for calls to a tool, or block the tool| In the TypeScript SDK, add a `permission_policy` for the tool to the config object that `createSdkMcpServer()` returns. See Require approval for specific tools.
+Require approval for Claude’s calls to a tool, or block them| In the TypeScript SDK, add a `permission_policy` for the tool to the config object that `createSdkMcpServer()` returns. See Require approval for specific tools.
 Remove a built-in tool from Claude’s context| Pass a `tools` array listing only the built-ins you want. See Configure allowed tools.
 Let Claude call tools in parallel| Set `readOnlyHint: true` on tools with no side effects. See Add tool annotations.
 Control the error message Claude reads| Return `isError: true` to compose the message instead of surfacing the raw exception. See Handle errors.
@@ -360,7 +360,7 @@ To remove a built-in from Claude’s context, omit it from `tools` or list its b
 
 ### Require approval for specific tools
 
-Set a tool’s `permission_policy` to `always_ask`, and `allowedTools` stops approving that tool’s calls, so they can reach your [`canUseTool`](</docs/en/agent-sdk/user-input>) callback even though the tool is listed. Set `always_deny` instead to [block the tool](</docs/en/agent-sdk/typescript#permission-policy-values>). The field is TypeScript-only and requires Agent SDK v0.3.301 or later. Put the policy entry in a `tools` array on the config object `createSdkMcpServer()` returns, not in the `tools` option you pass into that function. This example spreads `weatherServer` from the weather tool example and adds a `tools` array giving `get_temperature` the `always_ask` policy:
+Set a tool’s `permission_policy` field to `always_ask`, and `allowedTools` stops approving that tool’s calls, so they can reach your [`canUseTool`](</docs/en/agent-sdk/user-input>) callback. Set `always_deny` instead to [block Claude’s calls to the tool](</docs/en/agent-sdk/typescript#permission-policy-values>). The field is TypeScript-only and requires Agent SDK v0.3.301 or later. Put the policy entry in a `tools` array on the config object `createSdkMcpServer()` returns, not in the `tools` option you pass into that function. This example spreads `weatherServer` from the weather tool example and adds a `tools` array giving `get_temperature` the `always_ask` policy:
 
 TypeScript
 

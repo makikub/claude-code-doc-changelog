@@ -62,6 +62,10 @@ Which format the client speaks determines what your gateway receives. The common
 
 Bridging that difference is your gateway’s job. Feature pass-through describes what breaks when it doesn’t. If your upstream is Amazon Bedrock or Google Cloud’s Agent Platform, you can avoid the bridging by exposing that provider’s format instead. [Route to a cloud provider through a gateway](</docs/en/llm-gateway-connect#route-to-a-cloud-provider-through-a-gateway>) shows the client configuration for that format.
 
+#### Keep auto mode’s server-side review when you forward to Amazon Bedrock
+
+To keep auto mode’s [server-side classifier review](</docs/en/permission-modes#server-side-classifier-review>) when your gateway accepts the Anthropic Messages format and forwards to Amazon Bedrock, send the requests to Bedrock’s InvokeModel API or [Mantle endpoint](</docs/en/amazon-bedrock#use-the-mantle-endpoint>). The review isn’t supported through the Converse API. To ask for the review on InvokeModel, move the `anthropic-beta` header values that Amazon Bedrock accepts, including the review’s value, into the `anthropic_beta` body field as an array. Keep the `safeguards` field in the body.
+
 ## How the connection method changes client behavior
 
 The way a developer connects to your gateway determines which model IDs, `anthropic-beta` values, and request fields Claude Code sends, and which defaults it applies. Your gateway sees one of three client behaviors:
@@ -254,7 +258,7 @@ On v2.1.305 or later, Claude Code resends a request without [`defer_loading` fie
 
 ### `fallback_check` in `metadata.user_id`
 
-Claude Code adds `"fallback_check":1` to the JSON string in `metadata.user_id` on some of its own classifier requests, when [auto mode’s server-side checks](</docs/en/permission-modes#server-side-classifier-review>) don’t reach an interactive terminal session. If your gateway forwards `metadata.user_id` and the API’s responses unchanged, it needs no change for this key. Don’t reject a request that has the key: after some rejections, Claude Code denies the action the request was checking. Where [the API has stopped accepting these requests from an organization](</docs/en/auto-mode-classifier-billing#stop-approval-prompts-behind-a-gateway>), it returns a `400` whose `error.details.error_code` is `auto_mode_gateway_check_retired`. Claude Code then asks the developer to approve the action. If your gateway rewrites errors, keep the `400` status and keep `auto_mode_gateway_check_retired` in `error.details.error_code` or the error message.
+Claude Code adds `"fallback_check":1` to the JSON string in `metadata.user_id` on some of its own classifier requests, when [auto mode’s server-side checks](</docs/en/permission-modes#server-side-classifier-review>) don’t reach a session. Don’t reject a request that has the key: after some rejections, Claude Code denies the action the request was checking. Where [the API has stopped accepting these requests from an organization](</docs/en/auto-mode-classifier-billing#stop-approval-prompts-behind-a-gateway>), it returns a `400` whose `error.details.error_code` is `auto_mode_gateway_check_retired`. If your gateway rewrites errors, keep the `400` status and keep `auto_mode_gateway_check_retired` in `error.details.error_code` or the error message.
 
 ### `cc_entrypoint` in `metadata.user_id`
 
@@ -295,6 +299,7 @@ If developers behind your gateway see messages such as [`this session isn't elig
   * **`Enabled` both times, and the command ran**: your gateway is returning `safeguard_results`. To check tool-use IDs too, compare a logged request. This test covers streamed responses only, so check your gateway’s handling of non-streaming responses for the same fields.
   * **`Enabled` both times, but the session shows `auto mode's check had no usable answer` or [`gave no verdict`](</docs/en/errors#the-server-returned-no-safety-verdict>)**: check for timeouts or buffering that cut responses short. Then check anything that rewrites the response body. For causes outside the gateway, such as a hook, see the linked entry.
   * **`not offered here` in the value**: the checks aren’t available to this session, so contact support.
+  * **`not offered for this model` in the value**: the session runs on an older Amazon Bedrock model, so switch to a model or inference profile that [auto mode supports](</docs/en/permission-modes#eliminate-prompts-with-auto-mode>).
   * **`Disabled` as soon as the session starts**: Claude Code sends requests without the checks. For the session you’re testing, remove [`CLAUDE_CODE_AUTO_MODE_SERVER=0`](</docs/en/env-vars>) from settings files and the shell. If your gateway accepts beta features, remove `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1` too. If your `ANTHROPIC_BASE_URL` gateway needs `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1`, keep it and set `CLAUDE_CODE_AUTO_MODE_SERVER=1` in the shell or user settings. If managed settings set `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS`, set `CLAUDE_CODE_AUTO_MODE_SERVER=1` there too.
   * **A change to`Disabled` or `Not reaching this session` after Claude replies**: compare a logged request. If you see a **Proxy** row in `/status` and [that proxy](</docs/en/network-config#proxy-configuration>) inspects HTTPS traffic, it can drop fields the checks need. Ask its owner to make the same comparison on both sides of the proxy.
 

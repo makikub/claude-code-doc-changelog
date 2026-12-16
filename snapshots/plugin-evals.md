@@ -254,6 +254,7 @@ A plugin’s root directory, such as `.`| Every case under its eval directory, w
 A single `prompt.md` or `case.yaml` file| That case, with its enclosing plugin loaded
 An installed plugin by name, `name` or `name@marketplace`| The plugin and the cases in its eval directory, read [in place or from the installed copy](</docs/en/plugins/loading#in-place-and-copied-plugins>). Results are written under `./evals/results/` in your current directory, or `./<dir>/results/` with `--eval-dir`
 `name@skills-dir`| The same, for a [skills-directory plugin](</docs/en/plugins/loading#plugins-shared-through-a-repository>)
+`name@inline`| Every case of a plugin folder that you load with [`--plugin-dir`](</docs/en/cli-reference#cli-flags>). Use the name in the plugin’s `plugin.json`, as in `claude --plugin-dir ./src plugin eval my-plugin@inline`. Requires Claude Code v2.1.349 or later
 Omitted| The current directory as a path
 
 Add `--case <glob>` to filter by case name and `--tag <tag>` to keep cases with any of the given tags. Put the target before `--tag`, `--allow-tools`, `--disallow-tools`, and `--json`. The first three take a list and `--json` takes an optional path, so each of them reads a target that follows as its own value.
@@ -337,7 +338,7 @@ The job’s exit code tells you what happened:
 Exit code| Meaning
 ---|---
 0| The suite passed: every case scored at or above `--threshold` and nothing else failed the run
-1| A case scored below the threshold, a case file failed to load, no cases were found, a run couldn’t be started, or a run ended on an API error. Also returned when the plugin directory isn’t trusted and `--trust-plugin` wasn’t passed, an option was invalid, or the `--json` result couldn’t be written
+1| The suite failed. For example, a case scored below the threshold, a case file failed to load, or a run failed to start or ended on an API error. Other causes include no cases found, no way to ask you to trust the plugin directory, an invalid option, and a failed `--json` write
 2| Partial run: the `--max-cost-usd` ceiling was hit, or your credential was rejected before or at the first run. `results.json` is still written with `partial: true` and the reason
 130| Interrupted. Partial results are written
 143| Terminated, such as by a CI timeout

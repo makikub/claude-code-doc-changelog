@@ -60,7 +60,7 @@ When an eval finishes, Claude shows how many of the known bugs `/code-review` ca
 These lines show how well `/code-review` did:
 
   * **Recall** : how many of the known bugs `/code-review` caught. Each bug is one finding, and a pull request can have more than one. A bug counts as caught when more than half of its pull request’s reviews give it a severity of important.
-  * **Noise** : how many comments `/code-review` makes, on average, when it reviews a healthy pull request. Comments that you label as real bugs don’t count.
+  * **Noise** : how many comments `/code-review` makes, on average, when it reviews a healthy pull request. The count includes [nits and pre-existing bugs that a review can hide](</docs/en/code-review-local#show-nits-and-pre-existing-bugs>). Comments that you label as real bugs don’t count.
 
 These scores are for the `/code-review` command. The [Code Review](</docs/en/code-review>) service, which comments on your pull requests on GitHub, runs its own review, so its results can differ.
 

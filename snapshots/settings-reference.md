@@ -997,7 +997,7 @@ Make Claude’s file tools refuse reads outside your [working directories](</doc
   * [Actions no mode auto-approves](</docs/en/permission-modes#actions-no-mode-auto-approves>) covers when a shell command that reads such a path prompts you
   * Sandboxed commands under the block covers what a sandboxed command can read
 
-A Bash command the shell parser can’t trace, such as one that changes directory more than once or runs a subshell, prompts you even in auto mode and `bypassPermissions` mode. The prompt appears even when the command names no path outside the working directories. This prompt doesn’t apply when the command runs in the [sandbox](</docs/en/sandboxing>) and the sandbox enforces the block.
+A Bash command that the shell parser can’t trace, such as one that changes directory more than once or runs a subshell, prompts you even in `bypassPermissions` mode. The prompt appears whatever paths the command names. This prompt doesn’t apply when the command runs in the [sandbox](</docs/en/sandboxing>) and the sandbox enforces the block. In auto mode or plan mode on a direct connection to the Anthropic API, the [auto mode classifier](</docs/en/permission-modes#how-the-classifier-evaluates-actions>) can review [shell commands that would otherwise prompt you](</docs/en/permission-modes#actions-no-mode-auto-approves>).
 
   * **Scope** : `Any file`. A `true` in any file applies, so a repository can turn the block on for itself but can’t lift yours.
   * **Type** : Boolean
@@ -1288,7 +1288,7 @@ settings.json
       }
     }
 
-In Claude Code v2.1.345 and later, the setting doesn’t approve commands in [auto mode](</docs/en/permission-modes#eliminate-prompts-with-auto-mode>), but it changes [who reviews blocked reads](</docs/en/permission-modes#actions-no-mode-auto-approves>) there.
+In Claude Code v2.1.345 and later, the setting doesn’t approve commands in [auto mode](</docs/en/permission-modes#eliminate-prompts-with-auto-mode>). If `permissions.blockReadsOutsideWorkingDirectories` is also on, the `sandbox.autoAllowBashIfSandboxed` setting can change [whether you or the auto mode classifier reviews](</docs/en/permission-modes#actions-no-mode-auto-approves>) a command that reads outside your working directories.
 
 ### `sandbox.excludedCommands`
 
@@ -1977,6 +1977,7 @@ settings.json
 Each named variable must be a whole-value `mask` entry in `sandbox.credentials.envVars`, without `extract` or `decode`, and can fill only one slot across all pairs. These rules also apply:
 
   * The proxy can re-sign requests on the hosts listed in the access key ID entry’s `injectHosts`
+  * For AWS STS and IAM, the proxy re-signs only `GetCallerIdentity` calls unless that `injectHosts` list has the host’s exact name, such as `sts.us-east-1.amazonaws.com`. Other calls can return credentials the sandbox can’t mask. Setting the list replaces the default, so keep the key’s other hosts in it
   * When `sessionTokenVar` is set, the proxy sends the real token as `x-amz-security-token` on re-signed requests
   * Naming any of the conventional variables in a pair replaces the automatic pairing
 
@@ -2290,7 +2291,7 @@ Set how full the context window gets before Claude Code [compacts automatically]
   * **Scope** : `Any file`
   * **Type** : number of tokens, at least `100000`. Claude Code caps the value at your model’s context window; the [models overview](<https://platform.claude.com/docs/en/about-claude/models/overview>) lists each model’s window
   * **Default** : unset, so Claude Code picks a [window tuned for your model](</docs/en/model-config#default-auto-compact-thresholds>)
-  * **Per-session overrides** : [`--autocompact`](</docs/en/cli-reference#cli-flags>) takes precedence over this key for one session, and [`CLAUDE_CODE_AUTO_COMPACT_WINDOW`](</docs/en/env-vars>) takes precedence over both unless Claude Code [ignores the variable’s value](</docs/en/model-config#claude_code_auto_compact_window-values>)
+  * **Per-session overrides** : a size you pass to [`--autocompact`](</docs/en/cli-reference#cli-flags>) takes precedence over this key for one session, and [`CLAUDE_CODE_AUTO_COMPACT_WINDOW`](</docs/en/env-vars>) takes precedence over both unless Claude Code [ignores the variable’s value](</docs/en/model-config#claude_code_auto_compact_window-values>)
 
 settings.json
 
@@ -2412,8 +2413,9 @@ settings.json
 
 #### When Claude Code applies `env` values
 
-  * From user settings, `--settings`, and managed settings: at startup, and again in the running session when a saved change alters the merged `env`.
-  * From project and local settings: after you trust the workspace, or at startup in `-p` mode, which never shows the trust dialog, and again when a saved change alters the merged `env`.
+  * From user settings and managed settings: at startup, and again in a running local session when a saved change alters the merged `env`.
+  * From `--settings`: at startup.
+  * From project and local settings: after you trust the workspace, or at startup in `-p` mode, which skips the trust dialog. A running [local session](</docs/en/glossary#cloud-session>) reapplies the values when a saved change alters the merged `env`.
   * Variables Claude Code classifies as safe, such as model selection, timeouts and limits, and feature toggles: at startup from every settings file, apart from the variables project and local settings can’t set.
   * After you [move the session with `/cd`](</docs/en/permissions#move-the-session-to-another-directory>) on v2.1.246 or later: the new directory’s project and local `env` values, on top of the previous directory’s.
 
@@ -2992,7 +2994,7 @@ settings.json
 
 ### `spinnerTipsEnabled`
 
-While Claude works, the spinner line rotates through short tips about Claude Code features, such as “Use Plan Mode to prepare for a complex request before making changes. Press Shift+Tab twice to enable.” Set this key to `false` to hide them. Appears in `/config` as **Show tips**.
+While Claude works, the spinner line rotates through short tips about Claude Code features, such as “Use plan mode to prepare for a complex request before making changes.” Set this key to `false` to hide them. Appears in `/config` as **Show tips**.
 
   * **Scope** : `Any file`
   * **Type** : Boolean
@@ -3576,7 +3578,7 @@ The reach depends on which file carries the key:
 
   * **In managed settings** : Claude Code disables every configured hook, including managed ones, and keeps running the hooks the [Agent SDK](</docs/en/agent-sdk/overview>) registers in process
   * **In the Agent SDK’s`managedSettings` option**: on a machine where an administrator deploys managed settings, Claude Code ignores this key unless the administrator [lets an embedding host add policy](</docs/en/managed-settings#let-an-embedding-host-add-policy>). Where the key takes effect, user, project, local, and plugin hooks stop, as do any in the SDK’s `settings` option. An administrator’s managed hooks, force-enabled plugins’ hooks, and your [SDK hook callbacks](</docs/en/agent-sdk/hooks>) keep running. Requires Claude Code v2.1.309 or later.
-  * **In any other settings file** : Claude Code disables user, project, local, and plugin hooks; managed hooks, Agent SDK hooks, and hooks from plugins force-enabled in managed `enabledPlugins` keep running
+  * **In any other settings file** : Claude Code disables project and local hooks, and in most cases user and plugin hooks. Managed hooks, Agent SDK hooks, and hooks from plugins force-enabled in managed `enabledPlugins` keep running.
 
 The key also stops [mods](</docs/en/plugins/mods/overview>), which are plugins whose code registers hooks:
 
@@ -3775,7 +3777,7 @@ settings.json
       }
     }
 
-Overrides don’t apply to plugin skills, which you manage through `/plugin`. In managed settings and files passed with `--settings`, a key on a bundled skill’s alias, such as `checkup` for `/doctor`, also applies to the skill; see [how alias keys combine with keys on the skill’s own name](</docs/en/skills#override-skill-visibility-from-settings>).
+Overrides don’t apply to skills from plugins installed from a marketplace, which you manage through `/plugin`. In managed settings and files passed with `--settings`, a key on a bundled skill’s alias, such as `checkup` for `/doctor`, also applies to the skill; see [how alias keys combine with keys on the skill’s own name](</docs/en/skills#override-skill-visibility-from-settings>).
 
 ### `syncClaudeAiSkills`
 
@@ -3783,7 +3785,7 @@ Turn off the download of the [skills enabled for your claude.ai account](</docs/
 
   * **Scope** : `User, local, or managed`, and files passed with `--settings`.
   * **Type** : Boolean
-    * `false`: Claude Code stops downloading synced skills and stops loading the ones already in `~/.claude/skills/synced/`. In user or managed settings, it also moves them to `~/.claude/skills/.trash/`
+    * `false`: Claude Code stops downloading synced skills and can move the ones already downloaded to a [`.trash/` folder](</docs/en/claude-directory#cleaned-up-automatically>)
     * `true`: the same as unset
   * **Default** : unset, so sessions signed in with your claude.ai account sync your skills
 
@@ -3965,7 +3967,7 @@ Some source types carry rules beyond the table:
     * An SSH address without a scheme, in git’s `user@host:path` form, such as `git@git.example.com:tools/plugins.git`: the host between `@` and `:`, which is the host git connects to.
     * Any other form without a scheme: no host, so no `strictKnownMarketplaces` `hostPattern` entry matches it. For a `blockedMarketplaces` `hostPattern`, Claude Code takes a host from a wider set of forms, so a blocklist entry can still match such a form. Before v2.1.234, a `strictKnownMarketplaces` `hostPattern` also matched some forms that git doesn’t treat as SSH addresses.
 `file` and `directory` sources have no host and never match a `hostPattern` entry.
-  * **`pathPattern`** : use it to allow filesystem marketplaces alongside `hostPattern` entries for network sources. `".*"` allows every local path; a narrower pattern such as `"^/opt/approved/"` restricts to a directory.
+  * **`pathPattern`** : use it to allow filesystem marketplaces alongside `hostPattern` entries for network sources. A pattern such as `"^/opt/approved/"` matches paths that start with `/opt/approved/`.
   * **`skills-dir`** : any allowlist, even an empty one, stops Claude Code loading [`@skills-dir` plugins](</docs/en/plugins/loading#plugins-shared-through-a-repository>) from both `~/.claude/skills/` and a project’s `.claude/skills/`. To keep loading them, add the `{ "source": "skills-dir" }` entry and leave `strictPluginOnlyCustomization` unset. The entry has no meaning outside this key and `blockedMarketplaces`.
 
 #### Owner wildcards
@@ -4569,14 +4571,14 @@ settings.json
 
 ### `crossSessionInbound`
 
-Choose what this session does with [messages arriving from your other Claude Code sessions](</docs/en/cross-session-messaging#control-inbound-messages>). When no value applies, Claude Code decides per message from the two sessions’ permission-mode classes.
+Choose what this session does with [messages arriving from your other Claude Code sessions](</docs/en/cross-session-messaging#control-inbound-messages>).
 
   * **Scope** : `Any file`. A project or local value applies only when it’s stricter than the value managed settings, the `--settings` flag, or user settings give.
   * **Type** : string, one of:
     * `"accept"`: Claude Code delivers the message to Claude
     * `"hold"`: Claude Code shows a notice for the message without delivering it
     * `"refuse"`: Claude Code drops the message
-  * **Default** : unset, so Claude Code decides per message
+  * **Default** : unset, so Claude Code [decides per message](</docs/en/cross-session-messaging#control-inbound-messages>)
 
 settings.json
 
@@ -4646,7 +4648,7 @@ Choose where Claude Code shows [agent team](</docs/en/agent-teams>) teammates: i
   * **Type** : string, one of:
     * `"in-process"`: teammates run inside your main terminal pane
     * `"auto"`: split panes when you’re running inside tmux, or inside iTerm2 with `it2` on your `PATH` or tmux installed; in-process otherwise
-    * `"tmux"`: split panes using tmux or iTerm2, detected from your terminal
+    * `"tmux"`: on macOS, Linux, or WSL, split panes using tmux or iTerm2, detected from your terminal
     * `"iterm2"`: iTerm2 native split panes through the `it2` CLI
   * **Default** : `"in-process"`
   * **Per-session overrides** : `--teammate-mode` takes precedence over this key for one session

@@ -6,6 +6,7 @@ Tool| Description
 `Artifact`| Publishes an HTML or Markdown file to claude.ai as an [artifact](</docs/en/artifacts>): a private, interactive page. You can share it with a public link, or inside your organization on Team and Enterprise plans, where public sharing requires an Owner to [enable it](</docs/en/artifacts#control-public-sharing>). Requires a Pro, Max, Ultra, Team, or Enterprise plan and `/login` authentication; see [Availability](</docs/en/artifacts#availability>)
 `AskUserQuestion`| Asks multiple-choice questions to gather requirements or clarify ambiguity. Questions stay open until you answer them by default. See AskUserQuestion tool behavior
 `Bash`| Executes shell commands in your environment. See Bash tool behavior
+`CodeHost`| Posts a comment, resolves a thread, or re-runs a failed GitLab or Azure DevOps check, under your name. Available during a [`/ship` or `/steward` watch](</docs/en/ship-command#what-claude-does-during-a-watch>) on GitLab, Bitbucket, or Azure DevOps, except a [limited watch](</docs/en/ship-command-troubleshooting#your-session-has-a-limited-watch>). Requires Claude Code v2.1.348 or later
 `CronCreate`| Schedules a recurring or one-shot prompt within the current session. See [session-scoped scheduled tasks](</docs/en/scheduled-tasks>)
 `CronDelete`| Cancels a session-scoped scheduled task by ID
 `CronList`| Lists all session-scoped scheduled tasks
@@ -144,9 +145,9 @@ Claude Code streams a command’s output to a working file as the command runs; 
 Result| What Claude gets
 ---|---
 Valid| Inline up to roughly 30,000 characters by default. Past that, the path of a file saved to the session directory and truncated past 64 MiB, plus a preview of up to 2,000 characters. The preview shows the start of the output, or its start and end in some [cloud sessions](</docs/en/claude-code-on-the-web>). Claude reads or searches the file when it needs the rest
-Failure| Inline up to roughly 10,000 characters; past that, a head-and-tail excerpt of that size cut from the read-back window, with no file path
+Failure| Inline up to roughly 10,000 characters. Past that, a head-and-tail excerpt of that size, with no file path
 
-A command that exits 1 counts as a valid result for the Bash tool only when Claude Code recognizes exit code 1 as a benign outcome for that command: `grep`, `rg`, `egrep`, `fgrep`, `find`, `diff`, `test`, and `[`, plus `git diff` and `git grep`. Every other command that exits 1 counts as a failure, even when exit 1 is a benign informational outcome: no matches for `pgrep` and `jq -e`, files that differ for `cmp`. [`BASH_MAX_OUTPUT_LENGTH`](</docs/en/env-vars>) sets how many characters of output Claude Code reads back from the working file into a command’s result: 30,000 by default, up to a hard ceiling of 150,000. Raise it when your commands routinely overflow that window, such as a verbose build or a full test-suite log. Raising it enlarges the read-back window, which is also the window a failing command’s excerpt is cut from. It doesn’t raise the inline ceilings: a valid result over the inline ceiling arrives as a file path plus preview regardless of this variable. To change how much of a valid result Claude receives inline, set the [`bashOutputMaxChars`](</docs/en/settings-reference#bashoutputmaxchars>) setting instead, up to 128,000 characters. It sizes the inline ceiling and the read-back window together, and Claude Code then ignores `BASH_MAX_OUTPUT_LENGTH`. Requires Claude Code v2.1.261 or later.
+A command that exits 1 counts as a valid result for the Bash tool only when Claude Code recognizes exit code 1 as a benign outcome for that command: `grep`, `rg`, `egrep`, `fgrep`, `find`, `diff`, `test`, and `[`, plus `git diff` and `git grep`. Every other command that exits 1 counts as a failure, even when exit 1 is a benign informational outcome: no matches for `pgrep` and `jq -e`, files that differ for `cmp`. The [`BASH_MAX_OUTPUT_LENGTH`](</docs/en/env-vars>) variable sets how many characters Claude Code reads back from the start of the working file: 30,000 by default, up to 150,000. Outside [cloud sessions](</docs/en/claude-code-on-the-web>), Claude Code takes a failing command’s excerpt from this read-back window. To have that excerpt reach further into a verbose build or a full test-suite log, raise the variable. To change how much of a valid result Claude receives inline, set the [`bashOutputMaxChars`](</docs/en/settings-reference#bashoutputmaxchars>) setting instead, up to 128,000 characters. It sizes the inline ceiling and the read-back window together, and Claude Code then ignores `BASH_MAX_OUTPUT_LENGTH`. Requires Claude Code v2.1.261 or later.
 
 ### Background commands
 
@@ -188,7 +189,7 @@ On Linux and WSL, set [`CLAUDE_CODE_TOOL_MEMORY_LIMIT`](</docs/en/env-vars#varia
   * Claude Code counts all of a session’s Bash, PowerShell, and Monitor commands against the one cap, not each command on its own.
   * Claude Code applies the cap with a memory cgroup. When it can’t set the cgroup up, commands run without a cap, and the debug log from `claude --debug` says why.
   * After the first process Claude Code starts has turned the cap on, or has turned it off because of an off value or a failed cgroup setup, Claude Code holds that result until you relaunch. To apply a changed or removed value, or a fixed setup, launch `claude` again.
-  * When commands can’t stay under the cap, the kernel kills a command, and nothing in its result names the cap.
+  * When commands can’t stay under the cap, the kernel kills a command.
 
 Claude Code can also count other kinds of processes it starts against the same limit. Set [`CLAUDE_CODE_TOOL_MEMORY_CGROUP_EXCLUDE`](</docs/en/env-vars#variables>) to a comma-separated list of the kinds to exempt from the cap; Claude Code applies the cap to every kind not on your list. Set it to `none` to cap every kind, or to `all-new` to cap only Bash, PowerShell, and Monitor tool commands. Requires Claude Code v2.1.246 or later. The kinds you can name:
 
@@ -280,7 +281,7 @@ The Grep tool searches file contents for patterns. On macOS, Linux, and WSL, Gre
 
   * `files_with_matches`: file paths only, no line content. This is the default.
   * `content`: matching lines with file and line number. When the tool’s `offset` parameter points past the last match for a pattern that has matches, Grep returns `No entries at this offset`, so Claude widens or resets the offset instead of concluding the pattern doesn’t match.
-  * `count`: match count per file, followed by a total across all matching files. The total covers every match even when the tool’s `head_limit` or `offset` parameters truncate the listed per-file entries.
+  * `count`: number of matching lines per file, followed by a total across all matching files. For a `multiline` pattern that can match a line break, Grep counts matches.
 
 Claude can scope results by file with the `glob` parameter, such as `**/*.tsx`, or by language with the `type` parameter, such as `py` or `rust`. By default, patterns match within a single line. Claude can set `multiline: true` to match across line boundaries. Grep respects `.gitignore`, so gitignored files are skipped. To search a gitignored file, Claude passes its path directly. Claude Code decides permission for a Grep call before it checks whether the search `path` exists. It still runs the read-permission check for a missing `path` outside the [working directories](</docs/en/permissions#working-directories>), so a permission prompt for a path doesn’t mean the path exists.
 
