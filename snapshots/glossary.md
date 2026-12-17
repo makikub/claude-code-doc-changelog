@@ -36,7 +36,7 @@ A live, interactive web page Claude Code publishes from your session to a privat
 
 ### Auto memory
 
-Notes Claude writes for itself based on your corrections and preferences, stored per git repository under `~/.claude/projects/`. All worktrees of the same repository share one auto memory directory. The first 200 lines or 25 KB of the `MEMORY.md` index loads at session start while auto memory is on. Auto memory is the Claude-written counterpart to CLAUDE.md, which you write. Learn more: [Auto memory](</docs/en/memory#auto-memory>)
+Notes Claude writes for itself based on your corrections and preferences, usually stored per git repository under `~/.claude/projects/` and shared across worktrees. Auto memory is the Claude-written counterpart to CLAUDE.md, which you write. Learn more: [Auto memory](</docs/en/memory#auto-memory>)
 
 ### Auto mode
 

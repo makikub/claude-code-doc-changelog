@@ -34,7 +34,7 @@ Once you enforce this starter policy, a pull request that passes Claude’s revi
         verdict: { claude: comments, seats: 2 }
         override:
           - { if: "claude/code_review = pass", verdict: { claude: approves, seats: 1 } }
-      - purpose: "A change to the review rules takes two people."
+      - purpose: "A change in a .claude folder takes two people."
         paths: ["**/.claude/**"]
         nested: inherit
         verdict: { claude: comments, seats: 2 }
@@ -53,7 +53,7 @@ Use this starter policy to ask for two people on each change. Once you enforce i
         paths: ["**"]
         verdict: { claude: comments, seats: 2 }
         advisory: [claude/code_review]
-      - purpose: "A change to the review rules takes two people."
+      - purpose: "A change in a .claude folder takes two people."
         paths: ["**/.claude/**"]
         nested: inherit
         verdict: { claude: comments, seats: 2 }
@@ -119,7 +119,7 @@ Five minutes after the merge, comment `@claude approvals rerun` on each one whos
 
 Require Claude Approvals in GitHub
 
-For the default branch and each branch you listed, [require status checks to pass](<https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches#require-status-checks-before-merging>) and add **Claude Approvals**. As its source, select the Claude app that reported it.
+Require the check only in a repository whose default branch has a [root policy file](</docs/en/approvals-policy#where-to-put-a-policy-file>), or that a rule in your [organization policy](</docs/en/approvals-policy#organization-policy>) matches. In other repositories, a required check can block merges.For the default branch and each branch you listed, [require status checks to pass](<https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches#require-status-checks-before-merging>) and add **Claude Approvals**. As its source, select the Claude app that reported it.
 
 4
 

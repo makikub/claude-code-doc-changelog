@@ -113,13 +113,13 @@ What a plugin costs in API spend| `plugin.name` and `marketplace.name` on the [c
 
 ### Redacted plugin names in your backend
 
-Plugins from the official marketplace report their plugin name and marketplace name to your backend verbatim. Every other plugin’s name is redacted or omitted by default, including a plugin from your organization’s own marketplace. The plugin’s [trust tier](</docs/en/plugins/security#find-plugins-in-telemetry>) decides which. To get real names on some events, set the [`OTEL_LOG_TOOL_DETAILS`](</docs/en/monitoring-usage#common-configuration-variables>) environment variable to `1` on the machines that export telemetry, for example in the `env` block of the same [managed settings](</docs/en/monitoring-usage#administrator-configuration>) that configure the exporter:
+Plugins from the official marketplace report their plugin name and marketplace name to your backend verbatim. On plugin and skill events, every other plugin’s name is redacted or omitted by default, including a plugin from your organization’s own marketplace. The plugin’s [trust tier](</docs/en/plugins/security#find-plugins-in-telemetry>) decides which. To get real names on some events, set the [`OTEL_LOG_TOOL_DETAILS`](</docs/en/monitoring-usage#common-configuration-variables>) environment variable to `1` on the machines that export telemetry, for example in the `env` block of the same [managed settings](</docs/en/monitoring-usage#administrator-configuration>) that configure the exporter:
 
 Event| Default| With `OTEL_LOG_TOOL_DETAILS=1`
 ---|---|---
 `plugin_loaded`| `plugin.name` and `marketplace.name` are the literal string `third-party`| Real names
 `plugin_installed`, `skill_activated`| `plugin.name` and `marketplace.name` omitted; on `skill_activated`, `skill.name` is `custom_skill`| Real names
-Cost counter| `plugin.name` is `third-party`; `marketplace.name` absent| Real `plugin.name`; `marketplace.name` still absent
+Cost counter| `plugin.name` is `third-party` or [the real name](</docs/en/monitoring-usage#cost-counter>); `marketplace.name` absent| Real `plugin.name`; `marketplace.name` still absent
 
 On `plugin_loaded`, `plugin_id_hash` still identifies each plugin by default, so you can count distinct third-party plugins.
 

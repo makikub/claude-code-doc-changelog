@@ -195,7 +195,7 @@ Python
         if (block.is_error) return;
         // The result's user message carries the tool's structured output as
         // tool_use_result; for TaskCreate that's TaskCreateOutput,
-        // { task: { id, subject } }.
+        // { task: { id, subject, description? } }.
         const out = result as { task?: { id: string } };
         if (!out?.task?.id) return;
         this.tasks.set(out.task.id, { ...create, status: "pending" });
@@ -306,7 +306,8 @@ Python
             if create is None or block.is_error:
                 return
             # The result's user message carries the tool's structured output as
-            # tool_use_result; for TaskCreate that's {"task": {"id": ..., "subject": ...}}.
+            # tool_use_result; for TaskCreate that's
+            # {"task": {"id": ..., "subject": ..., "description": ...}}.
             task = (tool_use_result or {}).get("task") or {}
             if not task.get("id"):
                 return

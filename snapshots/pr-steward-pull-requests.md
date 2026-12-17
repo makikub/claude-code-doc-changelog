@@ -105,7 +105,7 @@ To have PR Steward work on your drafts in repositories that an Owner set to incl
 
 ### Save PR Steward instructions for every pull request you open
 
-To give PR Steward the same instructions on every pull request that you open, go to [**PR Steward**](<https://claude.ai/settings/claude-code#pr-steward>) in **Settings > Code** on claude.ai. Click **Edit** next to the **Instructions for Steward** setting, enter up to 1,000 characters, and click **Save changes**. These instructions ask PR Steward to keep commits small and let you answer reviewers:
+To give PR Steward the same instructions on every pull request that you open, go to [**PR Steward**](<https://claude.ai/settings/claude-code#pr-steward>) in **Settings > Code** on claude.ai. If you selected the **Off** option, select another one to show the **Edit** button. Click **Edit** next to the **Instructions for Steward** setting, enter up to 1,000 characters, and click **Save changes**. These instructions ask PR Steward to keep commits small and let you answer reviewers:
 
     Keep commits small.
     Don't reply to reviewers for me.

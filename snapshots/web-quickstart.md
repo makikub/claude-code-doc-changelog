@@ -27,7 +27,7 @@ Claude Code behaves the same everywhere. What changes is where the session runs 
 | Cloud session| Local session| Local session with [Remote Control](</docs/en/remote-control>)
 ---|---|---|---
 **Code runs on**|  Cloud VM, Anthropic-managed by default| Your machine| Your machine
-**You start it from**|  claude.ai/code, the Claude mobile app, the Desktop app with **Cloud** selected, or `claude --cloud`| Your terminal, your IDE, or the Desktop app with **Local** selected| Your terminal, the VS Code extension, or the Desktop app
+**You start it from**|  claude.ai/code, the Claude mobile app, the Desktop app with **Cloud** selected, or `claude --cloud`| Your terminal, your IDE, or the Desktop app with **Local** selected| Your terminal, the VS Code extension, the Desktop app, or [your phone or browser](</docs/en/remote-control#start-a-new-session-from-your-phone-or-browser>)
 **You chat from**|  claude.ai, the mobile app, or the Desktop app| Where you started it| claude.ai or the mobile app, as well as where you started it
 **Uses your local config**|  No, repo only| Yes| Yes
 **Requires GitHub**|  Yes for a GitHub repository, unless `--cloud` [bundles your local repo](</docs/en/claude-code-on-the-web#send-local-repositories-without-github>)| No| No
@@ -225,7 +225,7 @@ If your organization has [turned off personal environments](</docs/en/cloud-envi
 
 The [setup script](</docs/en/cloud-environments#setup-scripts>) exited with a non-zero status, so the session failed to start or started without whatever the script failed to install. If the session started, you can keep working in it. Common causes:
 
-  * A package install failed because the registry isn’t in your [network access level](</docs/en/cloud-environments#access-levels>). **Limited** with **Allow package managers** checked covers most package managers; **None** blocks them all.
+  * A package install failed because the registry isn’t in your [network access level](</docs/en/cloud-environments#access-levels>). **Limited** with **Allow package managers** checked covers most package managers; **None** blocks their public registries.
   * The script references a file or path that doesn’t exist in a fresh clone.
   * A command that works locally needs a different invocation on Ubuntu.
 

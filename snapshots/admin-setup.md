@@ -136,7 +136,7 @@ Above the table, turn on **Only allowed accounts can be linked** , which is off 
 
 Unlink accounts you don't approve
 
-When you unlink an account, features such as Code Review stop working on its repositories for your Claude organization. Scheduled tasks that a [Claude agent identity](<https://claude.com/docs/claude-tag/concepts/agent-identity>) runs on those repositories turn off. Members’ own [cloud scheduled tasks](</docs/en/routines>) stay on.To see the accounts that aren’t allowed, expand **Not allowed** for organizations and **Linked personal accounts** for personal accounts. Select the linked accounts to remove and click **Unlink** , or click **Allow** for the ones to keep.
+When you unlink an account, features such as Code Review stop working on its repositories for your Claude organization. Scheduled tasks that a [Claude agent identity](<https://claude.com/docs/claude-tag/concepts/agent-identity>) runs on those repositories turn off. Members’ own [cloud scheduled tasks](</docs/en/routines>) stay on.If your organization runs [Claude Approvals](</docs/en/approvals>) on the account’s repositories, [turn off Approvals](</docs/en/approvals-setup#turn-off-approvals>) there before you unlink, or a required check can block merges.To see the accounts that aren’t allowed, expand **Not allowed** for organizations and **Linked personal accounts** for personal accounts. Select the linked accounts to remove and click **Unlink** , or click **Allow** for the ones to keep.
 
 5
 
@@ -157,7 +157,7 @@ Analytics dashboard| Adoption and contribution metrics with a leaderboard on Tea
 Programmatic reporting| Per-user usage and cost data over an API| [Enterprise Analytics API](<https://platform.claude.com/docs/en/api/admin/analytics>) for Enterprise, [Claude Code Analytics API](<https://platform.claude.com/docs/en/build-with-claude/claude-code-analytics-api>) for Console| [Costs](</docs/en/costs#manage-costs-for-your-organization>)
 Spend controls| Spend limits and rate limits| [Organization settings](<https://claude.ai/admin-settings/usage>) for Teams / Enterprise, organization and workspace limits for Console; on third-party clouds, cloud budget controls or a [Claude apps gateway](</docs/en/claude-apps-gateway>) with per-user [spend limits](</docs/en/claude-apps-gateway-spend-limits>)| [Costs](</docs/en/costs#manage-costs-for-your-organization>)
 
-On Teams and Enterprise, per-user usage and spend numbers come from the [spend report](<https://support.claude.com/en/articles/12883420-view-usage-analytics-for-team-and-enterprise-plans>) in your organization’s analytics settings, not the analytics dashboard. Cloud providers expose spend through AWS Cost Explorer, GCP Billing, or Azure Cost Management. For planning enterprise budgets across Claude chat, Claude Code, and Cowork, see the [Claude Enterprise consumption guide](<https://support.claude.com/en/articles/14782391-claude-enterprise-consumption-guide>).
+On Teams and Enterprise, per-user usage and spend numbers come from the [spend report](<https://support.claude.com/en/articles/12883420-view-usage-analytics-for-team-and-enterprise-plans>) in your organization’s analytics settings. Cloud providers expose spend through AWS Cost Explorer, GCP Billing, or Azure Cost Management. For planning enterprise budgets across Claude chat, Claude Code, and Cowork, see the [Claude Enterprise consumption guide](<https://support.claude.com/en/articles/14782391-claude-enterprise-consumption-guide>).
 
 ## Review data handling
 
@@ -166,7 +166,7 @@ On Team, Enterprise, Claude API, and cloud provider plans, Anthropic doesn’t t
 Topic| What to know| Where to start
 ---|---|---
 Data usage policy| What Anthropic collects, how long it’s retained, what’s never used for training| [Data usage](</docs/en/data-usage>)
-Zero Data Retention (ZDR)| Nothing stored after the request completes. Available to qualified accounts on Claude for Enterprise| [Zero data retention](</docs/en/zero-data-retention>)
+Zero Data Retention (ZDR)| Prompts and model responses generated during Claude Code sessions aren’t stored by Anthropic after the response is returned, except where needed to comply with law or combat misuse. Available to qualified accounts on Claude for Enterprise| [Zero data retention](</docs/en/zero-data-retention>)
 HIPAA configuration| For Claude for Enterprise organizations that have HIPAA enabled. Some Claude Code features are turned off and others are off by default| [Set up Claude Code for a HIPAA-ready organization](</docs/en/hipaa-setup>)
 Security architecture| Network model, encryption, authentication, audit trail| [Security](</docs/en/security>)
 

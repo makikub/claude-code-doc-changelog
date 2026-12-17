@@ -2788,8 +2788,14 @@ Wherever the tools are available, Claude Code provides the four Task tools, or `
 **Output:**
 
     {
-        "task": {"id": str, "subject": str},  # Created task with assigned ID
+        "task": {  # Created task with assigned ID
+            "id": str,
+            "subject": str,
+            "description": str | None,  # Optional; the description Claude Code saved
+        },
     }
+
+To display a new task’s description, read the `task.description` key, and fall back to the streamed [`tool_use` input](</docs/en/agent-sdk/todo-tracking#monitor-todo-changes>) when the key is absent. The `task.description` key requires Python Agent SDK 0.2.177 or later. If you set the `cli_path` option, use Claude Code v2.1.317 or later.
 
 ### TaskUpdate
 

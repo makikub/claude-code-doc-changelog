@@ -157,7 +157,7 @@ Header| What to return and why
 
 Claude Code prepends a short attribution block to the system prompt containing the client name and version and a fingerprint derived from the conversation. The `api.anthropic.com` endpoint strips the block before processing when it arrives unchanged as the first system block, so it doesn’t affect first-party prompt caching. Any other upstream receives it as part of the prompt. The strip is positional, so it only works when the gateway forwards the `system` array unchanged. To keep the block out of the prompt without losing other system content, do the following:
 
-  * Forward the `system` array exactly as received, keeping the block first. Prepending another system block or reordering the array defeats the strip, and the block then reaches the model and the prompt cache key.
+  * If your gateway adds or moves another system block ahead of the attribution block, the model sees the attribution block and it becomes part of the prompt cache key. Forward the `system` array exactly as received, keeping the block first.
   * Keep the block in its own array entry, and don’t convert `system` to a single string. The endpoint treats a merged block that starts with the attribution header as attribution in its entirety and drops everything merged into it, including the rest of the system prompt.
   * If your gateway must reshape system content, set [`CLAUDE_CODE_ATTRIBUTION_HEADER=0`](</docs/en/env-vars>) so Claude Code omits the block. Anthropic and the cloud providers’ Claude endpoints read the block for attribution, so omit it at the client rather than stripping or moving it in the gateway.
 
@@ -314,6 +314,10 @@ To find which header value or field your gateway removes or changes, use its log
   * The `tool_use` IDs in the response. Check these first if developers see `Auto mode couldn't check this action`.
 
 If the upstream’s response has no `safeguard_results` field, check that the route ends at a Claude model in a format the upstream accepts. The checks also might not [have reached that platform yet](</docs/en/auto-mode-classifier-billing#why-the-notice-appears>). If developers see `Request too large` or another size error, check your request size limits, because requests with `safeguards` can be up to about 1 MB larger.
+
+### Update Claude Code for custom model names
+
+To keep the checks working when a gateway or Microsoft Foundry model name contains the ID of an older model than it serves, use Claude Code v2.1.348 or later. With a name like that, checks on versions before v2.1.347 can fail for tool calls that a [hook](</docs/en/hooks>) changed and for work that a [subagent](</docs/en/sub-agents>) returns. Skip v2.1.347, which can fail behind some gateways.
 
 ## Model discovery
 

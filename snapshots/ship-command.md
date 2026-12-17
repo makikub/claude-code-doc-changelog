@@ -49,7 +49,7 @@ With a Claude API key, a cloud provider such as Amazon Bedrock, a Claude apps ga
   1. Type `/ship`. If git already has a sign-in that your host accepts, `/ship` can commit, push, and open the pull request now.
   2. If `/ship` prints steps to create and save a token, follow them in another terminal. On GitLab, create a personal access token with the `api` scope. Let Claude’s review finish, then type the same command again.
 
-If you see a **Sign in to Bitbucket** dialog instead, create the token that it describes and paste it there.On bitbucket.org and Azure DevOps, Claude can skip teammates’ comments until you allow them.
+If you see a **Sign in to Bitbucket** dialog instead, create the token that it describes and paste it there.On bitbucket.org and Azure DevOps, Claude can skip teammates’ comments. In a private repository, you can allow them.
 
 ### Connect a self-hosted server
 

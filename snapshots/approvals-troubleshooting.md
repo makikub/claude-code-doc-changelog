@@ -41,7 +41,7 @@ GitHub refuses Approvals’ requests from an address that isn’t on an organiza
 
 ## Approvals doesn’t pass after you resolve a review thread
 
-Check whether your policy’s [`findings`](</docs/en/approvals-policy#findings>) list names you. If your resolve doesn’t count, push a fix, or ask someone on the list to resolve the thread.
+If the **Claude Approvals** check doesn’t pass after you resolve a review thread, check whether your policy’s [`findings`](</docs/en/approvals-policy#findings>) list names you. To close the finding, push a fix, or ask someone on the list to resolve the thread. To add or change the list, edit the [`findings` key](</docs/en/approvals-policy#findings>) and merge the change. Five minutes after the merge, reopen the thread if it’s still resolved, and have someone on the list resolve it. If the check still doesn’t pass, push a fix.
 
 ## Approvals passed and GitHub still blocks merging
 

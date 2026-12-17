@@ -124,13 +124,25 @@ In practice, the profile stores an OAuth login while an API key is a static cred
   * You sign in from the terminal, the `forceLoginMethod` setting is `"console"`, and no settings file sets `forceLoginOrgUUID`, until you retry from the error screen after a failed sign-in
   * A managed settings source on your machine, such as the managed settings file, an MDM profile, or the cached server-managed settings, exists but Claude Code [can’t read it](</docs/en/managed-settings#invalid-entries-in-managed-settings>) and no other managed source supplies a policy
 
-Unset `ANTHROPIC_API_KEY` before you sign in without a key. After you sign in without a key, you have a profile instead of a stored API key:
+If your organization turned off sign-ins without an API key, choose **Create an API key** at the `/login` prompt. Unset `ANTHROPIC_API_KEY` before you sign in without a key. After you sign in without a key, you have a profile instead of a stored API key:
 
   * **Which profile it writes** : Claude Code writes the profile named by `ANTHROPIC_PROFILE`, or your active profile, or `default`. If that profile is a federation profile, Claude Code refuses the sign-in instead of overwriting it
   * **What it signs you out of** : Claude Code signs you out of any claude.ai login stored on the machine
   * **How to undo it** : run `/logout`, which removes and revokes the credential this sign-in wrote
 
 Everything else about profiles applies to this sign-in, including where it ranks against your other credentials, the `Profile` row you get in `/status`, and the features that need a claude.ai login. See Anthropic profiles and federation credentials.
+
+#### Turn off sign-ins without an API key
+
+You can make developers use an API key when they sign in to Claude Code with Console. On your Claude Console organization’s [Security](<https://platform.claude.com/settings/security>) page, turn off **Allow signing in to apps without an API key**. You need the [Admin role](<https://platform.claude.com/docs/en/manage-claude/admin-api#organization-roles-and-permissions>) in that organization. Before you turn it off, prepare the developers that it affects:
+
+  * **Developers who sign in to Claude Code with Console** : on the Security page, check that the **Allow creating new API keys** setting is on. Give each developer a role that can create API keys. Developers need both to keep signing in to your Console organization.
+  * **People who use other apps** : turning off sign-ins without an API key also stops [`ant auth login`](<https://platform.claude.com/docs/en/cli-sdks-libraries/cli/authentication>) and signing in to Claude Desktop with a Console account. Have them [use an API key with `ant`](<https://platform.claude.com/docs/en/cli-sdks-libraries/cli/authentication#api-key>) and [set up Claude Desktop with an API key](<https://claude.com/docs/third-party/claude-desktop/claude-api>).
+
+After you turn it off:
+
+  * **New sign-ins** : developers choose **Create an API key** at the `/login` prompt, or the option that creates an API key in VS Code. If they choose **Sign in with your Console account** instead, the sign-in fails. They may see `This organization doesn't allow signing in without an API key. Use an API key, or ask an admin.`
+  * **Existing sign-inswithout an API key**: most end within eight hours, but some last longer. To move a developer to an API key sooner, have them log out with `/logout`, or with `ant auth logout` if `ant auth login` created the sign-in. Then they run `/login` and choose **Create an API key**.
 
 #### Stop offering the keyless sign-in on managed machines
 
@@ -226,7 +238,7 @@ Before the earlier date, sign in again in the browser with `/login` or `claude a
 
 ### Renew an expiring login
 
-Starting on the earlier of your login’s two end dates, Claude Code shows a warning at startup: `Your login expires in 3 days · run /login to renew`. Run `/login` to renew. The warning appears only when a claude.ai login is the active credential.
+Starting on the earlier of your login’s two end dates, Claude Code shows a warning with text such as `login expires in 3 days`. Run `/login` to renew. The warning appears only when a claude.ai login is the active credential.
 
 #### After the login expires
 

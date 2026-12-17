@@ -21,7 +21,7 @@ This policy file is the one that [Set up Claude Approvals](</docs/en/approvals-s
         verdict: { claude: comments, seats: 2 }
         override:
           - { if: "claude/code_review = pass", verdict: { claude: approves, seats: 1 } }
-      - purpose: "A change to the review rules takes two people."
+      - purpose: "A change in a .claude folder takes two people."
         paths: ["**/.claude/**"]
         nested: inherit
         verdict: { claude: comments, seats: 2 }
@@ -114,7 +114,7 @@ Pattern| Matches
 
 ### `if`
 
-Write a condition as `true`, `false`, or one double-quoted string with a fact’s or a classifier’s name on the left, such as `"pr/files_changed > 50"`. When you give a rule an `if`, keep another rule with no `if` on the same paths. While the `if` is false, the rule that has it doesn’t apply. Where rules cover a file and none applies, the Claude Approvals check fails.
+Write a condition as `true`, `false`, or one double-quoted string with a fact’s or a classifier’s name on the left, such as `"pr/files_changed > 50"`.
 
   * **Operators** : `=`, `!=`, `<`, `<=`, `>`, `>=`
   * **Joining** : `AND` and `OR` in capitals. Use parentheses to mix the two.
@@ -127,13 +127,24 @@ A fact comes from the pull request or its repository:
 Fact| Example| Holds
 ---|---|---
 `pr/files_changed`, `pr/files_added`, `pr/files_removed`| `"pr/files_changed > 50"`| Counts over the whole pull request
-`pr/diff_lines`| `"pr/diff_lines <= 20"`| Changed lines in the whole pull request
+`pr/diff_lines`| `"pr/diff_lines <= 20"`| Changed lines in the whole pull request. One binary file, such as an image, can put the count above any number that you set
 `rule/files_changed`, `rule/files_added`, `rule/files_removed`| `"rule/files_changed = pr/files_changed"`| Counts among the files that this rule’s `paths` match
 `pr/authors`| `"ALL pr/authors = bot:dependabot"`| Accounts that wrote or pushed a commit, and the account that opened the pull request
 `pr/opened_by`| `"pr/opened_by = acme/release"`| The account that opened the pull request. After someone else pushes to a bot’s pull request, an override on `pr/opened_by = bot:dependabot` stops lowering what the rule asks for
-`pr/approved_by`| `"ANY pr/approved_by = acme/security"`| People with write access who approved the current diff. Authors and bots aren’t among them. Also takes `= empty` and `!= empty`, with no `ANY` or `ALL`
+`pr/approved_by`| `"ANY pr/approved_by = acme/security"`| Accounts with write access that approved the current diff. Authors and Claude aren’t among them. A bot counts only if the people list on the right of the condition includes it. Also takes `= empty` and `!= empty`, with no `ANY` or `ALL`
 `pr/base`| `"pr/base = 'release/**'"`| The branch that the pull request targets
 `settings/repo_visibility`| `"settings/repo_visibility = public"`| The repository’s visibility: `public`, `internal`, or `private`.
+
+If you give a rule an `if` key, add a second rule for the same files, with a `verdict` key and no `if` key. The second rule still applies when the condition is false. In this example, a pull request that changes more than 50 files takes two people, and a smaller one takes one:
+
+    # in .claude/approvals.yml, under rules
+      - purpose: "A large change takes two people."
+        paths: ["src/**"]
+        if: "pr/files_changed > 50"
+        verdict: { claude: comments, seats: 2 }
+      - purpose: "Every change takes one person."
+        paths: ["src/**"]
+        verdict: { claude: comments, seats: 1 }
 
 ### `verdict`
 
@@ -182,6 +193,8 @@ When an override’s `if` reads a classifier, the **Claude Approvals** check wai
   * **The run ended with no answer** : reading stops at that override, and the rule’s own `verdict` applies. Put the strict verdict on the rule for this reason.
   * **You want to catch a missing answer** : put an override on `= error` or `= incomplete` above the ones that read the answer
 
+A pull request’s author can force a classifier’s result to `error` or `incomplete`, even after an answer such as `fail`.
+
 In a rule’s own `if`, a comparison with no answer fails the check, whoever approves, unless another part of the condition settles it.
 
 ### `advisory`
@@ -210,6 +223,7 @@ Before you rely on `reuse`, check these cases:
   * **Every rule that matches the files** : write `reuse` on each of them
   * **When`claude/diff` gives no answer**: a condition that reads it keeps nothing
   * **After a dismissal or a force-push** : if the rules on the changed files use the example, an approval stops counting when GitHub dismisses it at a push. It also stops counting after a force-push that changes the diff and replaces the approved commit, as a rebase, amend, or squash does. You can keep those approvals with a `seats` condition whose only classifier is `claude/diff`, such as `"claude/diff <= same_intent"`.
+  * **Protected files** : if your `reuse` key keeps approvals, an edit pushed to a protected file after an approval can merge without a person seeing it. To stop that approval from counting, add a rule for that file.
   * **Earlier authors count too** : if your `reuse` key keeps approvals, people who counted without approving at an earlier commit can continue to count. Two such authors can meet `seats: 2` without anyone approving. To prevent that, exclude authors in the rule’s verdict and overrides, as in `seats: [{ count: 2, from: [humans, "!pr/authors"] }]`.
   * **Pushes to other files** : once a policy file has a `reuse` key, a person’s approval can still count after a push that changes only files where it couldn’t count. Files that no rule covers are one example.
 
@@ -283,7 +297,7 @@ Case| What happens
 ---|---
 No rule covers a changed file| Approvals sets requirements for the covered files only, but can still require one person for a protected file
 No rule covers any changed file| Normally no check appears. If GitHub requires the check on the default branch, it normally ends neutral, with the title **Nothing ran, not blocking: no file is covered**. GitHub counts that as passing
-Rules cover a changed file, and none applies| The check fails, with a title that starts **No rule applies to**
+The `if` condition is false in every rule that covers a changed file, and the file isn’t protected| The check fails, with a title such as **No rule applies to “src/app.go”**
 A file moves between a path that rules cover and one that they don’t| Claude comments that Approvals did not run. If GitHub requires the check, you need permission to bypass that requirement to merge
 
 To avoid these, cover every path with root rules that have no `if`, as the first rule of the starter policy does.
@@ -332,6 +346,22 @@ Pull request| Who has to approve
 A rule covers a changed file| Normally at least one person with write access. That person can be the pull request’s author, and isn’t a bot
 No rule covers any changed file| Can need one person, who can be the author, or nobody
 It changes a policy or classifier file in [observe mode](</docs/en/approvals-pull-requests#approvals-in-observe-mode>)| Can need one person, who can be the author
+
+### Stop reusing approvals after a protected file changes
+
+To stop reusing approvals after a push that adds a change to a protected file, add a rule for that file to your root policy file. Omit the `reuse` key from that rule only. In this example, `nested: inherit` keeps the rule in force under policy files in subdirectories:
+
+    # in .claude/approvals.yml, under rules
+      - purpose: "Earlier approvals stop counting when a push adds a change to these files."
+        paths: ["**/.claude/**", "REVIEW.md", "**/CODEOWNERS", "**/.gitmodules", "**/.gitattributes"]
+        nested: inherit
+        verdict: { claude: comments, seats: 1 }
+
+Because you set `claude: comments`, Claude also withholds its approval from every pull request that changes one of those files. The author alone can meet `seats: 1` unless you exclude authors in this rule.
+
+If you have an organization policy, add the rule to that policy instead, with `nested: inherit` and `org:` patterns such as `"org:*/REVIEW.md"`. If you add the rule to a repository’s policy file, it can replace a stricter organization rule.
+
+The rule works once you [enforce the policy](</docs/en/approvals-setup#enforce-your-policy-and-require-claude-approvals>) that contains it.
 
 ### When Claude approves a change to a protected file
 
@@ -418,7 +448,6 @@ Keep each file within these limits, or Approvals refuses it:
 What| Limit
 ---|---
 One policy file| 448 KiB
-Policy files in a repository| 1,024 files, 8 MiB together. Past either, Approvals reads none of them
 Rules in a file| 512
 Locals in a file| 512
 Patterns in a rule, not counting `"!"` items| 256
@@ -434,10 +463,12 @@ Names under one `use`| 8
 Custom classifiers that a file names| 16
 Different classifier runs that a file asks for| 32
 
-A pull request has limits too. Past them, GitHub lists the **Claude Approvals** check as **Action required** :
+Under an enforced policy, GitHub lists the **Claude Approvals** check as **Action required** on a pull request with too many changed files or commits:
 
   * **Changed files** : 2,000 or more. The check’s title reads **Change too large to evaluate**. Split the pull request.
   * **Commits** : more than 250, where a set excludes authors with `"!pr/authors"`. The title reads **Too many commits to tell who wrote it**. Have an author squash it to 250 commits or fewer and force-push.
+
+Limit each pull request to 64 policy files totaling at most 1 MiB, counting those in its changed files’ directories and all parent directories, except the root policy file. Past either limit, the check can show **Action required** with **Too many policy files apply; split the change** or **Policy files too large; split the change**. Split the pull request by directory, or reduce the number or size of those policy files.
 
 ## Related resources
 

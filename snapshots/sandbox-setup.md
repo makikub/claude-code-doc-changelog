@@ -168,7 +168,7 @@ Claude Code v2.1.341 and later [hide common credential locations by default](</d
       }
     }
 
-After that, the sandbox hides the contents of a denied file or folder. To block Claude’s Read tool too, add a [`Read` deny rule](</docs/en/permissions#read-and-edit>).
+To block Claude’s Read tool too, add a [`Read` deny rule](</docs/en/permissions#read-and-edit>).
 
 ## Control what runs outside the sandbox
 

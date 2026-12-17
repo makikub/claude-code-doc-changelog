@@ -352,7 +352,7 @@ The policy name is only a category, and `claude auto-mode defaults` doesn’t li
 
   * **For this call only** : tell Claude to do it, naming the action and its target, such as “overwrite `data/seed.json`”
   * **For a destination you trust, such as a package registry** : add it to `autoMode.environment`
-  * **For a routine action you want allowed from now on** : describe it in an `autoMode.allow` entry
+  * **For a routine action you want allowed from now on** : describe it in an `autoMode.allow` entry, such as “Deploying `my-app` to staging is allowed”, in settings that the classifier reads, usually `~/.claude/settings.json`. To keep the built-in rules, include `"$defaults"` in the `allow` list. If your project’s `CLAUDE.md` or [auto memory](</docs/en/memory#auto-memory>) already allows the action, add the entry anyway, because the classifier might not count those files as your approval.
 
 After you add an entry, ask Claude to retry so the classifier checks the call again.
 
