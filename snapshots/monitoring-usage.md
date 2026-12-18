@@ -599,7 +599,7 @@ Incremented when creating git commits via Claude Code. **Attributes** :
 
 #### Cost counter
 
-Incremented after each API request. The `agent.name`, `skill.name`, `plugin.name`, `mcp_server.name`, and `mcp_tool.name` attributes can replace a name with a `"custom"` or `"third-party"` placeholder. If you set `OTEL_LOG_TOOL_DETAILS=1`, they carry the real names instead. Before v2.1.273, the cost and token counters and the `api_request`, `api_error`, and `api_refusal` events carried the redacted values even with `OTEL_LOG_TOOL_DETAILS=1` set. **Attributes** :
+Incremented after API requests. If you use credentials such as an API key, [cloud account](</docs/en/third-party-integrations>), or Enterprise `/login` sign-in, the counter includes [Claude Code’s own auto mode classifier requests](</docs/en/auto-mode-classifier-billing#find-classifier-requests-in-your-usage-data>) on v2.1.326 and later. In that case, your totals can step up after you upgrade. The `agent.name`, `skill.name`, `plugin.name`, `mcp_server.name`, and `mcp_tool.name` attributes can replace a name with a `"custom"` or `"third-party"` placeholder. If you set `OTEL_LOG_TOOL_DETAILS=1`, they carry the real names instead. Before v2.1.273, the cost and token counters and the `api_request`, `api_error`, and `api_refusal` events carried the redacted values even with `OTEL_LOG_TOOL_DETAILS=1` set. **Attributes** :
 
   * All standard attributes
   * `model`: Model identifier (for example, “claude-sonnet-5”)
@@ -617,7 +617,7 @@ Incremented after each API request. The `agent.name`, `skill.name`, `plugin.name
 
 #### Token counter
 
-Incremented after each API request. **Attributes** :
+Incremented for the same requests as the cost counter. **Attributes** :
 
   * All standard attributes
   * `type`: (`"input"`, `"output"`, `"cacheRead"`, `"cacheCreation"`). The `"input"` type excludes tokens read from or written to the prompt cache, which are counted under `"cacheRead"` and `"cacheCreation"`. The `"cacheCreation"` type counts cache writes with the five-minute and one-hour [cache lifetimes](</docs/en/prompt-caching#cache-lifetime>) together.
@@ -1337,8 +1337,6 @@ The `claude_code.cost.usage` metric helps with:
   * Attributing spend to specific skills, plugins, or subagent types via the `skill.name`, `plugin.name`, and `agent.name` attributes
 
 Cost metrics are approximations. For official billing data, see [Manage costs for your organization](</docs/en/costs#manage-costs-for-your-organization>).
-
-Claude Code counts each streaming response toward the cost and token metrics exactly once, including when a gateway or proxy behind `ANTHROPIC_BASE_URL` streams usage progressively across multiple frames.
 
 ### Alerting and segmentation
 

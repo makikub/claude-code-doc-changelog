@@ -32,7 +32,7 @@ Google Cloud’s Agent Platform rawPredict| `ANTHROPIC_VERTEX_BASE_URL` with `CL
 
 ### Foundry and Claude Platform on AWS
 
-Microsoft Foundry and the [Claude Platform on AWS](</docs/en/claude-platform-on-aws>) implement the Anthropic Messages format. Claude Code routes to them through their own variables, `ANTHROPIC_FOUNDRY_BASE_URL` and `ANTHROPIC_AWS_BASE_URL`, but a gateway fronting either implements the Anthropic Messages row above. A gateway fronting the Claude Platform on AWS must also forward the `anthropic-workspace-id` header, which [that platform requires on every request](</docs/en/claude-platform-on-aws>).
+Microsoft Foundry and the [Claude Platform on AWS](</docs/en/claude-platform-on-aws>) implement the Anthropic Messages format. Claude Code routes to them through their own variables, `ANTHROPIC_FOUNDRY_BASE_URL` and `ANTHROPIC_AWS_BASE_URL`, but a gateway fronting either implements the Anthropic Messages row in API formats. A gateway fronting the Claude Platform on AWS must also forward the `anthropic-workspace-id` header, which [that platform requires on every request](</docs/en/claude-platform-on-aws>).
 
 ### Optional endpoints and startup traffic
 
@@ -76,7 +76,7 @@ The way a developer connects to your gateway determines which model IDs, `anthro
 
 ### Requests and defaults by connection method
 
-The table below compares the three connection methods, one behavior per row. It leaves out Microsoft Foundry and Claude Platform on AWS, which also use the Anthropic Messages format but which Claude Code reaches through their own variables. For those, see the [Microsoft Foundry](</docs/en/microsoft-foundry>) and [Claude Platform on AWS](</docs/en/claude-platform-on-aws>) pages.
+This table compares the three connection methods. It omits [Microsoft Foundry](</docs/en/microsoft-foundry>) and [Claude Platform on AWS](</docs/en/claude-platform-on-aws>), which Claude Code reaches through their own variables.
 
 Behavior| Amazon Bedrock or Agent Platform format| Anthropic Messages format| Claude apps gateway sign-in
 ---|---|---|---
@@ -84,7 +84,7 @@ Model IDs in requests by default| The provider’s form, such as `us.anthropic.c
 `anthropic-beta` values sent| The subset Amazon Bedrock and Agent Platform accept| The full set described under feature pass-through, unless the developer sets `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS`| The subset Amazon Bedrock and Agent Platform accept
 Request fields for a model ID Claude Code doesn’t recognize, such as a gateway alias| Thinking with a fixed budget rather than adaptive reasoning, and no effort or context management fields. Claude Code still sends mid-conversation system messages| Everything current Claude models accept on the Claude API, including adaptive reasoning, effort, and context management, which an Amazon Bedrock or Agent Platform upstream can reject| Same as the Amazon Bedrock or Agent Platform format
 One-hour [prompt cache TTL](</docs/en/prompt-caching#choose-the-ttl-yourself>) when a developer opts in| Requested through the `ttl` field in `cache_control`, with no beta value| Requested through the `ttl` field plus an `extended-cache-ttl` value in `anthropic-beta`, which you must forward| Requested through the `ttl` field, with no beta value. See [One-hour prompt cache](</docs/en/claude-apps-gateway-config#one-hour-prompt-cache>)
-Model for [background tasks](</docs/en/costs#background-token-usage>) unless `ANTHROPIC_DEFAULT_HAIKU_MODEL` pins one| The default Sonnet model, or the main model once one is selected, as the [Amazon Bedrock](</docs/en/amazon-bedrock#4-pin-model-versions>) and [Agent Platform](</docs/en/google-vertex-ai#5-pin-model-versions>) pages describe| The main model, or the default Haiku model when `ANTHROPIC_API_KEY` or `apiKeyHelper` supplies an Anthropic Console key and `ANTHROPIC_AUTH_TOKEN` is unset| The main model
+Model for [background tasks](</docs/en/costs#background-token-usage>) unless `ANTHROPIC_DEFAULT_HAIKU_MODEL` pins one| The default Sonnet model, or the main model once one is selected, as the [Amazon Bedrock](</docs/en/amazon-bedrock#4-pin-model-versions>) and [Agent Platform](</docs/en/google-vertex-ai#5-pin-model-versions>) pages describe| The main model, or the default Haiku model when `ANTHROPIC_API_KEY` or `apiKeyHelper` supplies an Anthropic Console key and `ANTHROPIC_AUTH_TOKEN` is unset| The default Haiku model, or the main model when an [`availableModels`](</docs/en/settings-reference#availablemodels>) list omits the default Haiku model or [`deniedModels`](</docs/en/settings-reference#deniedmodels>) lists it. Before v2.1.295, the main model
 
 For the features each connection supports and the telemetry it sends to Anthropic by default, see [Feature availability](</docs/en/feature-availability#availability-by-model-provider>) and [Default behaviors by API provider](</docs/en/data-usage#default-behaviors-by-api-provider>).
 

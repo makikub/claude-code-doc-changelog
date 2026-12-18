@@ -120,23 +120,26 @@ By default, Claude Code computes every cost figure it shows developers at list p
 
 1
 
-Take the rates from your contract
+Write the setting
 
-Enter the per-million-token rates from your contract. Claude Code doesn’t fetch them from the Claude Console, so update the setting when the contract changes.
+Enter the terms from your contract in one or both of these fields. The [`modelPricing` entry](</docs/en/settings-reference#modelpricing>) has an example.
+
+  * **`overrides`** : each model’s per-million-token rates
+  * **`multiplier`** : below 1 for a flat discount or above 1 for a markup. A markup requires Claude Code v2.1.271 or later.
 
 2
 
-Write the setting
+Deploy it through managed settings
 
-Set `multiplier` below 1 for a flat discount or above 1 for a markup, list each model’s four per-token rates under `overrides`, or do both. A markup requires Claude Code v2.1.271 or later. The [`modelPricing` entry](</docs/en/settings-reference#modelpricing>) has the shape and a paste-ready example.
+Deliver it as [managed settings](</docs/en/managed-settings>): server-managed settings, an MDM policy, `managed-settings.json`, or a [policy helper](</docs/en/managed-settings#compute-the-policy-with-a-helper-program>).
 
 3
 
-Deploy it through managed settings
+Confirm the setting loaded
 
-Deliver it as [managed settings](</docs/en/managed-settings>): server-managed settings, an MDM policy, `managed-settings.json`, or a [policy helper](</docs/en/managed-settings#compute-the-policy-with-a-helper-program>). Claude Code ignores the key in user, project, and local settings and in `--settings`.
+Run `/usage` in a session that has [received the managed settings](</docs/en/managed-settings#read-the-source-in-%2Fstatus>). The Session block’s `Estimated cost` line shows `at your organization's configured rates`.
 
-To confirm the setting loaded, run `/usage` in a session that has [received the managed settings](</docs/en/managed-settings#read-the-source-in-%2Fstatus>): the Session block’s `Estimated cost` line carries the note `at your organization's configured rates`. The figures are estimates. The per-million-token prices in the `/model` picker stay at list price.
+Update the setting when your contract changes. The figures are estimates. The per-million-token prices in the `/model` picker stay at list price.
 
 ### Claude for Teams and Enterprise
 

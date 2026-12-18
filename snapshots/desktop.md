@@ -254,7 +254,7 @@ To get the full pane back, click **Expand** in the minimized pane’s header. To
 
 ### Run commands in the terminal
 
-The integrated terminal lets you run commands alongside your session without switching to another app. To open it, select **Terminal** or press **Ctrl+`** on macOS or Windows. The terminal opens in your session’s working directory and shares the same environment as Claude, so commands like `npm test` or `git status` see the same files Claude is editing. To open a second terminal tab, click **+** above the terminal, then select **Terminal** if a menu opens. The terminal is available in local and SSH sessions, but it can be unavailable in these cases:
+The integrated terminal lets you run commands alongside your session without switching to another app. To open it, select **Terminal** or press **Ctrl+`** on macOS or Windows. The terminal opens in your session’s working directory, so commands like `npm test` or `git status` see the same files that Claude is editing. To open a second terminal tab, click **+** above the terminal, then select **Terminal** if a menu opens. The terminal is available in local and SSH sessions, but it can be unavailable in these cases:
 
   * **Some WSL sessions** : see [If the terminal or connectors are unavailable](</docs/en/desktop-wsl#check-for-the-terminal-and-connectors>)
   * **Some SSH sessions on a Windows remote machine** : ask Claude to run your commands, or use `ssh` in your own terminal
@@ -530,6 +530,15 @@ To continue a session somewhere else, open the **⋯** menu after the session ti
 
   * Select **Continue in cloud** to start a [cloud session](</docs/en/claude-code-on-the-web>) with your conversation carried over as a summary. Before you confirm, the dialog states whether your files move too and whether this session is archived once the cloud one is ready. You can’t move a session that runs over SSH or in [WSL](</docs/en/desktop-wsl>) this way.
   * Select **Open in** , then an installed editor or your file manager, to open the session’s folder in that app
+
+### Move a chat to Claude Code
+
+To continue a claude.ai chat in the **Code** tab, move it to a new local session or add it to a local session’s prompt with `@`. Both options are rolling out gradually.
+
+  * **Move the chat** : right-click it in the sidebar’s list of chats and select **Move to Claude Code**. If the move succeeds, a new session opens and the original chat is archived. To restore it, select **Move back to Chat** in the session menu. If you move the chat back, the Code session remains.
+  * **Add the chat** : type `@` in a local session’s prompt box and pick the chat. The original chat stays where it is.
+
+Claude Code saves a copy of the chat on your computer, which later sessions can read. Deleting the chat leaves the copy. To remove the copy, delete the session, on [claude.ai/code](<https://claude.ai/code>) too if it’s listed there. Other copies may remain. Anthropic also keeps a copy of the session: see [Data usage](</docs/en/data-usage>) for how it’s used and [how to delete it](</docs/en/data-usage#data-retention>).
 
 ### Control which sessions appear on your other devices
 

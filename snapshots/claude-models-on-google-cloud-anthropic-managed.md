@@ -85,7 +85,7 @@ Variable| Required| Description
 
 With Claude Models on Google Cloud (Anthropic managed), the features you can’t use include:
 
-  * [Fast mode](</docs/en/fast-mode>): you can’t turn it on with `/fast` or the `fastMode` setting
+  * [Fast mode](</docs/en/fast-mode#use-fast-mode-on-claude-models-on-google-cloud-anthropic-managed>) in the Code tab of [Claude Desktop](</docs/en/desktop>)
   * [Remote Control](</docs/en/remote-control>) and [cloud sessions](</docs/en/claude-code-on-the-web>)
   * [MCP connectors from claude.ai](</docs/en/mcp#use-mcp-servers-from-claude-ai>)
   * [Channels](</docs/en/channels>)
