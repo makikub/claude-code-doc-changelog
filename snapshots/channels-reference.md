@@ -125,7 +125,7 @@ During the research preview, custom channels aren’t on the allowlist, so start
 
 Before the session opens, answer these dialogs, which appear in this order:
 
-  * **Folder trust** : appears when you haven’t [trusted this folder](</docs/en/permissions#project-allow-rules-and-workspace-trust>) or one above it. Select the option that starts with **Yes, I trust this folder**.
+  * **Folder trust** : appears when you haven’t [trusted this folder](</docs/en/permissions#project-allow-rules-and-workspace-trust>) or one above it. Select the option that starts with **Yes**.
   * **Project server consent** : appears the first time you start a session after adding the server to a project-level `.mcp.json` file. The dialog reports “New MCP server found in this project: webhook”. Select **Use this MCP server**.
   * **Development channels warning** : lists the development channels you’re loading. Select **I am using this for local development** to continue, or **Exit** to quit.
 

@@ -157,15 +157,36 @@ Press Esc to close the pane, then exit the session. In your shell, start Claude 
 
 ## Pick where to draw
 
-To choose the render site a `ui.render` hook draws in, pass a filter, called a [matcher](</docs/en/plugins/mods/events#filter-which-events-a-hook-handles>), as the second argument to `on`. `{ component: 'Pane' }` runs the hook only for panes. In the hook, `e.component` names the site, `e.surface` says which app is drawing, and `e.props` holds the site’s own data. For a pane, `e.requestId` is the `id` you opened it with. The pane and the band are empty until a mod fills them. Select a tab to see what each one is and how to draw in it:
+To choose the render site a `ui.render` hook draws in, pass a filter, called a [matcher](</docs/en/plugins/mods/events#filter-which-events-a-hook-handles>), as the second argument to `on`. `{ component: 'Pane' }` runs the hook only for panes. In the hook, `e.component` names the site, `e.surface` says which app is drawing, and `e.props` holds the site’s own data. For a pane, `e.requestId` is the `id` you opened it with. The pane, the band above the prompt, and the space beside the prompt are empty until a mod fills them. Select a tab to see what each site is and how to draw in it:
 
   * Pane
 
   * Band above the prompt
 
+  * Beside the prompt
+
 A pane is a sidebar beside the transcript in a wide fullscreen terminal, or a framed region above the prompt otherwise. With several panes open, each gets a tab that shows its title.A pane appears when your mod calls `$.ui.open` with an `id` you choose, as in `$.ui.open({ id: 'hello-tabs' })`. Open a pane at the right time covers the other fields and when a pane waits for a wider terminal.To draw in your pane, filter on `{ component: 'Pane' }` and check that `e.requestId` is your `id`.
 
 The band is a strip directly above the prompt input. Each mod that draws there gets its own row, and the rows stack from the top in the [order mods run in](</docs/en/plugins/mods/events#the-order-mods-run-in>).To draw your mod’s row, filter on `{ component: 'AbovePrompt' }` and return a tree. To draw nothing, return `next(e)`.Before v2.1.323, all mods shared one drawing in the band, and your tree replaced what the mods after yours drew. To support those releases too, put the result of `await next(e)` among the children of a [`Box` that stays valid](</docs/en/plugins/mods/troubleshoot#another-mods-band-shows-and-yours-doesnt>). On v2.1.323 or later, that child doesn’t draw other mods’ rows.
+
+Draw in [`BesidePrompt`](</docs/en/plugins/mods/reference#render-sites>) to keep a short status in view beside the prompt, at the bottom right of the terminal. Keep the status within `e.props.maxColumns` columns.You need Claude Code v2.1.331 or later. In the terminal, you also need [fullscreen rendering](</docs/en/fullscreen>), so run `/tui fullscreen` at the Claude Code prompt.This example shows `busy` or `idle` with a count of tool calls:
+
+    let calls = 0
+
+    on('tool.call', async ($, e, next) => {
+      calls += 1
+      // Redraw with the new count
+      $.ui.invalidate('ui.render')
+      return next(e)
+    })
+
+    on('ui.render', { component: 'BesidePrompt' }, async ($, e, next) => {
+      const { Text } = $.ui.resolve(e)
+      const status = (e.props.isWorking ? 'busy ' : 'idle ') + calls
+      // Pass the event on when the status is too wide
+      if (status.length > e.props.maxColumns) return next(e)
+      return Text({ children: [status] })
+    })
 
 A mod can also place a row of its own in the transcript.
 

@@ -9,7 +9,7 @@ Each [cloud session](</docs/en/claude-code-on-the-web>) runs in a cloud environm
   * [Cloud scheduled tasks](</docs/en/routines>)
   * [Claude Tag](<https://claude.com/docs/claude-tag/overview>)
 
-Each of these surfaces can also route to a [self-hosted environment](</docs/en/self-hosted-environments>). [Availability and limitations](</docs/en/self-hosted-environments#availability-and-limitations>) covers what Claude can’t use yet when a Claude Tag session runs in one.
+Each of these surfaces can also route to a [self-hosted environment](</docs/en/self-hosted-environments>). [Availability and limitations](</docs/en/self-hosted-environments#availability-and-limitations>) covers what a Claude Tag session there needs before it can use [Claude Tag bundles](<https://claude.com/docs/claude-tag/concepts/glossary#bundle>).
 
 [Remote Control](</docs/en/remote-control>) sessions connect the web and mobile interfaces to a session on your own machine, which uses your machine’s network and files, not a cloud environment. To choose the environment a Claude Tag channel uses, see Set the environment a Claude Tag channel uses.
 
@@ -183,7 +183,7 @@ To limit what members can do in cloud sessions, such as which domains their sess
 
 Set up an environment for members
 
-At [**Organization settings > Cloud environments**](<https://claude.ai/admin-settings/cloud-environments>), add or edit a shared environment. To limit its domains, select **Limited** and list the domains you allow. You can use a [self-hosted environment](</docs/en/self-hosted-environments>) instead.
+At [**Organization settings > Cloud environments**](<https://claude.ai/admin-settings/cloud-environments>), add or edit a shared environment. To limit its domains, select **Limited** and list the domains you allow. If [self-hosted environments](</docs/en/self-hosted-environments>) are available to your organization, you can use one instead.With the unified HIPAA configuration applied, follow Allow a domain in a shared environment, because shared environments don’t get the domains you allowed under **Allow network egress**.
 
 2
 

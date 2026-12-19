@@ -4,6 +4,8 @@ Subscribing through AWS Marketplace provisions a new Anthropic organization tied
 
 Some Claude Code features are unavailable or work differently on Claude Platform on AWS. See the [feature availability matrix](</docs/en/feature-availability#summary-by-provider>) and the [features that need feature-flag fetching](</docs/en/env-vars#features-that-need-feature-flag-fetching>).
 
+To use Claude Platform on AWS in the **Code** tab of the Claude Desktop app, see [Deploy Claude Desktop on 3P with Claude Platform on AWS](<https://claude.com/docs/third-party/claude-desktop/claude-platform-on-aws>).
+
 ## Prerequisites
 
 Before configuring Claude Code, you need:

@@ -2,7 +2,7 @@ With [Code Review](<https://claude.com/product/code-review>), Claude reviews the
 
 Code Review uses AI to review code and may miss bugs, security vulnerabilities, or other issues. A review with no findings doesn’t mean your code is error-free or secure.
 
-To turn on Code Review, an Owner of your Claude organization follows [Set up Code Review](</docs/en/code-review-setup>). To get a review another way, run [`/code-review`](</docs/en/code-review-local>) in your Claude Code session on any plan, or compare all the options.
+To turn on Code Review, an Owner or [Claude Ship admin](</docs/en/claude-ship#delegate-claude-ship-administration>) of your Claude organization follows [Set up Code Review](</docs/en/code-review-setup>). To get a review another way, run [`/code-review`](</docs/en/code-review-local>) in your Claude Code session on any plan, or compare all the options.
 
 ## Availability
 
@@ -63,11 +63,11 @@ The review level sets how thorough each review is, and a more thorough review co
   * **Standard** : balanced depth, speed, and cost. The default level.
   * **Deep** : the most thorough pass. Takes the longest and costs the most.
 
-An Owner [chooses one level for the organization](</docs/en/code-review-setup#set-the-default-review-level>) and can override it for individual repositories, for example with Quick for a routine codebase and Deep for a critical one. For what else drives the cost of each review, see [Code Review costs and usage](</docs/en/code-review-costs>).
+An Owner or Claude Ship admin [chooses one level for the organization](</docs/en/code-review-setup#set-the-default-review-level>). They can override it for individual repositories, for example with Quick for a routine codebase and Deep for a critical one. For what else drives the cost of each review, see [Code Review costs and usage](</docs/en/code-review-costs>).
 
 ### What a review can access
 
-A review reaches your repository through the Claude GitHub App that an Owner [installs during setup](</docs/en/code-review-setup#turn-on-code-review>):
+A review reaches your repository through the Claude GitHub App that an Owner or Claude Ship admin [installs during setup](</docs/en/code-review-setup#turn-on-code-review>):
 
   * **Where it runs** : on Anthropic infrastructure, in a managed environment. Reviews don’t run in [self-hosted environments](</docs/en/self-hosted-environments>).
   * **What it reads and writes** : inside a review, access to your repository is read-only, and a review doesn’t push commits. On the pull request, it posts comments and the [check run](</docs/en/code-review-pull-requests#check-run-output>), resolves its own earlier comment threads, and can react to a comment command with 👀. The app itself holds a [broader permission set](</docs/en/github-actions#github-app-permissions>) that other Claude features share.
@@ -84,7 +84,7 @@ The following table compares the ways to get a review by what starts one, where 
 
 Option| What starts a review| Where it runs| Who can use it
 ---|---|---|---
-Code Review| Pull request activity, depending on the repository’s setting, or an `@claude review` comment| Anthropic infrastructure| Organizations on a Team or Enterprise plan with GitHub repositories, once an Owner turns it on
+Code Review| Pull request activity, depending on the repository’s setting, or an `@claude review` comment| Anthropic infrastructure| Organizations on a Team or Enterprise plan with GitHub repositories, once an Owner or Claude Ship admin turns it on
 [`/code-review`](</docs/en/code-review-local>)| You run the command on your branch| Your Claude Code session| Anyone, on any plan
 [Ultrareview](</docs/en/ultrareview>)| You start it from Claude Code| A cloud sandbox| Requires signing in with a claude.ai account. See [Ultrareview](</docs/en/ultrareview>) for availability
 Claude in your own CI, with [GitHub Actions](</docs/en/github-actions>) or [GitLab CI/CD](</docs/en/gitlab-ci-cd>)| Your pipeline’s events, such as every pull request or merge request| Your own CI runners| Anyone with a Claude API key or cloud provider credentials, on GitHub or GitLab

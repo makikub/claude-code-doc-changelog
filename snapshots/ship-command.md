@@ -7,7 +7,7 @@
 
 ## When to use /ship and /steward
 
-Use `/ship` when your change is finished, and `/steward` to skip the review on an open pull request. Both run in your session, so their work counts against your usage. Claude Code has other features for reviews and fixes:
+Use `/ship` when your change is finished, and `/steward` to skip the review on an open pull request. Both run in your session, so their work counts toward your plan’s usage or API billing. Claude Code has other features for reviews and fixes:
 
 You want| Use
 ---|---
@@ -49,20 +49,20 @@ With a Claude API key, a cloud provider such as Amazon Bedrock, a Claude apps ga
   1. Type `/ship`. If git already has a sign-in that your host accepts, `/ship` can commit, push, and open the pull request now.
   2. If `/ship` prints steps to create and save a token, follow them in another terminal. On GitLab, create a personal access token with the `api` scope. Let Claude’s review finish, then type the same command again.
 
-If you see a **Sign in to Bitbucket** dialog instead, create the token that it describes and paste it there.On bitbucket.org and Azure DevOps, Claude can skip teammates’ comments. In a private repository, you can allow them.
+If you see a dialog such as **Sign in to Bitbucket** or **Sign in to gitlab.com** instead, create the token that it describes and paste it there.On bitbucket.org and Azure DevOps, Claude can skip teammates’ comments. In a private repository, you can allow them.
 
 ### Connect a self-hosted server
 
 You can connect your company’s own GitLab or Bitbucket Data Center server. That doesn’t work with [a Claude API key, a cloud provider, a Claude apps gateway, or a HIPAA-ready organization](</docs/en/ship-command-troubleshooting#your-session-has-a-limited-watch>). For GitHub Enterprise, sign in with `gh`.
 
-Connect only a server that you trust. Claude Code sends the server’s web API the password or token that git has saved for it. To stop that, change `yes` to `no` under `codeHostReads` in `~/.claude.json`.
+Connect only a server that you trust. Claude Code sends the server’s web API the password or token that git has saved for it, or a token that you paste into a sign-in dialog. To stop that, change `yes` to `no` under `codeHostReads` in `~/.claude.json`.
 
 To connect your server, follow these steps in the Claude Code CLI:
 
   1. Get your change ready, because `/ship` continues to the commit and push.
   2. Type `/ship` with the address of the repository’s page, as in `/ship https://git.example.com/team/app`.
   3. When Claude Code asks about your server, now or after the next step, select **Yes**. The preselected answer skips `/ship`’s own commit and push.
-  4. If `/ship` prints steps to create and save a token, follow them in another terminal. Let Claude’s review finish, then type the same command again.
+  4. If a dialog asks for a token, create one and paste it there. If `/ship` prints steps to create and save a token, follow them in another terminal, then retype the same `/ship` command after Claude’s review finishes.
 
 On Azure DevOps Server, Gitea, or GitLab under a subpath, open the pull request yourself. A watch there can resolve conflicts and push, but can’t see checks or comments.
 
@@ -196,7 +196,7 @@ During a watch, Claude works with your sign-ins.
 
 ### What Claude Code blocks during a watch
 
-When Claude acts without a message from you, Claude Code blocks `gh` and `git` commands that merge the pull request, approve it, turn on auto-merge, or force-push. At those times, Claude Code also limits Claude’s `gh` and `git` commands to a short list, and refuses tools that the watch doesn’t need, such as connectors, `WebFetch`, and `WebSearch`. To see these limits, type `/ship terms` while the watch runs.
+When Claude acts without a message from you, Claude Code blocks Claude’s direct `gh` and `git` commands that merge the pull request, approve it, turn on auto-merge, or force-push. At those times, Claude Code also limits Claude’s `gh` and `git` commands to a short list, and refuses tools that the watch doesn’t need, such as connectors, `WebFetch`, and `WebSearch`. To see these limits, type `/ship terms` while the watch runs.
 
 The watch uses your `gh` and `git` sign-ins, so it could still merge a pull request that your repository’s branch rules let you merge without another person’s approval. See When a watch can lead to a merge. A setting in your session, such as a permission rule or a hook, can [let commands past the limits](</docs/en/ship-command-troubleshooting#messages-during-a-watch>).
 
@@ -243,7 +243,8 @@ Git hooks in the repository’s hooks folder| They run| They don’t run for Cla
 On GitLab, Bitbucket, and Azure DevOps, Claude Code reads and writes through the host’s web API. It can send that API the token or password that git keeps for the repository’s HTTPS address. An SSH remote doesn’t prevent that, except in a [limited watch](</docs/en/ship-command-troubleshooting#your-session-has-a-limited-watch>). Claude Code handles that sign-in this way:
 
   * **Where it’s sent** : gitlab.com, api.bitbucket.org, dev.azure.com, or your self-hosted server. You’re asked first only for a self-hosted server
-  * **Where it’s kept** : in your git [credential helper](<https://git-scm.com/docs/gitcredentials>). The `store` helper keeps it unencrypted on disk. A token that you paste into the Bitbucket dialog is kept [with your Claude login](</docs/en/authentication#credential-management>)
+  * **Where git’s sign-in is kept** : in your git [credential helper](<https://git-scm.com/docs/gitcredentials>). The `store` helper keeps it unencrypted on disk
+  * **Where a pasted token is kept** : a token that you paste into a sign-in dialog is kept in the macOS Keychain or [with your Claude login](</docs/en/authentication#credential-management>)
   * **To stop the web API calls** : add the host’s name, with no port, to [`sandbox.network.deniedDomains`](</docs/en/settings-reference#sandbox-network-denieddomains>). That also stops `/ship`’s commit and push. A notice that Claude Code is `about to read` the API can still appear, but the call isn’t made. Git commands that Claude Code runs itself still contact the host
 
 ## Turn off /ship and /steward for your organization

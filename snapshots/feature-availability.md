@@ -52,7 +52,7 @@ These require signing in with a claude.ai account and are not reachable with an 
   * The [`/access` command](</docs/en/commands#all-commands>)
   * The [`/eval-builder` command](</docs/en/eval-builder>)
 
-Desktop is the partial exception: [gateway routing can be configured in the app or by an administrator](</docs/en/llm-gateway-connect#desktop-app>). [Claude Desktop on 3P](<https://claude.com/docs/third-party/claude-desktop/overview>) also runs the Code tab on Amazon Bedrock, Google Cloud’s Agent Platform, Microsoft Foundry, or a self-hosted LLM gateway. It also runs the Code tab on the [Claude API](<https://claude.com/docs/third-party/claude-desktop/claude-api>) with an Anthropic Console API key. For per-plan availability of these features, see Availability by subscription plan.
+Desktop is the partial exception: [gateway routing can be configured in the app or by an administrator](</docs/en/llm-gateway-connect#desktop-app>). [Claude Desktop on 3P](<https://claude.com/docs/third-party/claude-desktop/overview>) also runs the Code tab on [its supported cloud providers](<https://claude.com/docs/third-party/claude-desktop/configuration#inferenceprovider>) or a self-hosted LLM gateway. It also runs the Code tab on the [Claude API](<https://claude.com/docs/third-party/claude-desktop/claude-api>) with an Anthropic Console API key. For per-plan availability of these features, see Availability by subscription plan.
 
 ### CLI capabilities that vary by provider
 
@@ -110,13 +110,14 @@ Each tab lists what is unavailable or partially supported on that provider, with
 
 **Not available:** all features that require a Claude subscription, plus [fast mode](</docs/en/fast-mode>), [Channels](</docs/en/channels>), [GitHub Actions](</docs/en/github-actions>), the [analytics dashboard](</docs/en/analytics>), [server-managed settings](</docs/en/server-managed-settings>), and the [`/design-sync` and `/import` commands](</docs/en/commands#all-commands>).**Available here, not on Amazon Bedrock:** [web search](</docs/en/tools-reference#websearch-tool-behavior>), plus the [Advisor](</docs/en/advisor>) in Claude Code v2.1.300 or later.**Partial support:**
 
+  * [Desktop](</docs/en/desktop>): via [Claude Desktop on 3P](<https://claude.com/docs/third-party/claude-desktop/configuration#inferenceprovider>). Requires Claude Desktop v19.9903.0 or later
   * [Cross-session messaging](</docs/en/cross-session-messaging>): between your sessions on this machine only 5
 
 **Alternatives:** for scheduling, use [`/loop`](</docs/en/scheduled-tasks>) instead of `/schedule`. For cloud sessions, use [GitLab CI/CD](</docs/en/gitlab-ci-cd>).
 
 **Not available:** all features that require a Claude subscription, plus [Channels](</docs/en/channels>), [GitHub Actions](</docs/en/github-actions>), the [analytics dashboard](</docs/en/analytics>), [server-managed settings](</docs/en/server-managed-settings>), and the [`/design-sync` and `/import` commands](</docs/en/commands#all-commands>).**Available here, not on Google Cloud (Google managed):** the [Advisor](</docs/en/advisor>) in Claude Code v2.1.300 or later.**Partial support:**
 
-  * [Desktop](</docs/en/desktop>): via [Claude Desktop on 3P](<https://claude.com/docs/third-party/claude-desktop/configuration>)
+  * [Desktop](</docs/en/desktop>): via [Claude Desktop on 3P](<https://claude.com/docs/third-party/claude-desktop/configuration#inferenceprovider>). Requires Claude Desktop v19.9903.0 or later
   * [Fast mode](</docs/en/fast-mode#use-fast-mode-on-claude-models-on-google-cloud-anthropic-managed>): Opus 5.5 and Fable 5.2 in Claude Code v2.1.352 or later
   * [Cross-session messaging](</docs/en/cross-session-messaging>): between your sessions on this machine only 5
   * [Zero Data Retention](<https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed#data-retention>): available on request. Contact your Anthropic account representative
