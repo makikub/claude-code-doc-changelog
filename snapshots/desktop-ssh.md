@@ -150,7 +150,7 @@ Only the SSH session itself is signed in through Desktop, so if a hook or script
 When you close your laptop, go offline, or quit Claude Desktop, your task can keep running on the remote machine. If you archive or delete the session while Desktop is connected, the task stops. The task stops if the remote machine restarts, or if that machine ends your processes when your SSH connection closes:
 
   * **Linux remote machine** : ask the machine’s administrator whether systemd-logind’s `KillUserProcesses` setting is `yes` and applies to your user. If so, ask them to [exempt your user](</docs/en/desktop-ssh-admin#when-the-processes-stop>).
-  * **[Windows remote machine](</docs/en/desktop-ssh-admin#windows-remote-machines>)** : keep Desktop connected while the task runs, unless you know that the SSH server lets a program outlive the connection that started it
+  * **[Windows remote machine](</docs/en/desktop-ssh-admin#windows-remote-machines>)** : with Microsoft’s OpenSSH Server 9.5, your task keeps running when the connection closes. With another version or SSH server, keep Desktop connected while the task runs, unless you know that the SSH server lets a program outlive the connection that started it.
 
 ### Keep a task running overnight
 
