@@ -57,14 +57,14 @@ Skill descriptions| Rebuilt from your current [skills](</docs/en/skills>) and re
 [Git status snapshot](</docs/en/settings-reference#includegitinstructions>)| If the session started with one, Claude Code reads a fresh one from your repository
 The plan Claude wrote in [plan mode](</docs/en/permission-modes#analyze-before-you-edit-with-plan-mode>)| Reloaded from disk
 Rules with `paths:` frontmatter| Claude Code reloads them [on demand](</docs/en/memory#path-specific-rules>)
-Nested CLAUDE.md in subdirectories| Claude Code reloads them [on demand](</docs/en/memory#how-claude-md-files-load>)
+A subdirectory’s CLAUDE.md and `.claude/rules/` files| Claude Code reloads them [on demand](</docs/en/memory#how-claude-md-files-load>)
 Files Claude read or edited| On v2.1.345 or later, Claude gets the paths of up to five of the most recently modified files, so it can read them again
 Invoked skill bodies| Added back up to a per-skill and a total [token limit](</docs/en/skills#skill-content-lifecycle>); oldest dropped first
 [Background commands](</docs/en/interactive-mode#background-bash-commands>) and background [subagents](</docs/en/sub-agents#run-subagents-in-foreground-or-background>)| Keep running. Claude Code reminds Claude which ones are still running so it doesn’t start a duplicate
 Context that hooks added earlier| Summarized with the rest of the conversation
 [SessionStart hooks](</docs/en/hooks-guide#re-inject-context-after-compaction>) that match the `compact` source| Claude Code runs them and adds their output to the compacted context
 
-If you see the `Referenced file` label and a file’s name after compaction, Claude has only that file’s path. Path-scoped rules and nested CLAUDE.md files load into message history when Claude reads, writes, or edits their trigger file, so compaction summarizes them away with everything else. If a rule must persist across compaction, drop the `paths:` frontmatter or move it to the project-root CLAUDE.md. Skill bodies are added back after compaction, but large skills are truncated to fit the per-skill cap, and the oldest invoked skills are dropped once the total budget is exceeded. Truncation keeps the start of the file, so put the most important instructions near the top of `SKILL.md`.
+If you see the `Referenced file` label and a file’s name after compaction, Claude has only that file’s path. [Path-scoped rules](</docs/en/memory#path-specific-rules>) and nested CLAUDE.md files load into the conversation history on demand, so compaction can summarize them away with everything else. To keep a rule across compaction, put it in the project-root `.claude/rules/` without `paths:` frontmatter, or move it to the project-root CLAUDE.md. Skill bodies are added back after compaction, but large skills are truncated to fit the per-skill cap, and the oldest invoked skills are dropped once the total budget is exceeded. Truncation keeps the start of the file, so put the most important instructions near the top of `SKILL.md`.
 
 ## When your context fills up
 

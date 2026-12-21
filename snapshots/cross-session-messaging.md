@@ -44,7 +44,7 @@ The receiving Claude reads the message between tool calls during an active turn.
 The receiving session checks each arriving message against its own inbound controls, and the check ends in one of three outcomes:
 
   * **Delivered** : Claude Code passes the message to the receiving Claude.
-  * **Held** : Claude Code sets the message aside undelivered. A held message reaches Claude only when you approve it or a later mode or settings change allows it.
+  * **Held** : Claude Code sets the message aside, and delivers it when you approve it or when a later permission mode or settings change allows it.
   * **Refused** : Claude Code drops the message without delivering it.
 
 Once delivered, the message counts toward [usage](</docs/en/costs>) like a prompt you type. The receiving Claude can reply to the sender with `SendMessage`, except in the cases under Replies from other machines and cloud sessions and Turn off cross-session messaging. Permission boundaries stay per-session. Claude is instructed never to ask another session for an action that was denied or blocked in its own session, or that its own permission settings would block, and to route that work back to you instead. On the receiving side, the receiving session’s own permission prompts and rules still apply to anything the message asks for.

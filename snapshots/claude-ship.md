@@ -20,7 +20,7 @@ Claude Ship uses AI and may miss bugs, security vulnerabilities, or other issues
 
 ### PR Steward pushes fixes
 
-[PR Steward](</docs/en/pr-steward>) works on failing checks, merge conflicts, and review comments from people and from review bots such as Code Review. It pushes commits with its fixes. Steward is designed not to approve or merge pull requests. Use branch protection to require the approvals you want before anything merges. See [Limits on approvals and merges](</docs/en/pr-steward-security#limits-on-approvals-and-merges>).
+[PR Steward](</docs/en/pr-steward>) works on failing checks, merge conflicts, and review comments from human reviewers and from review bots such as Code Review. It pushes commits with its fixes. Steward is designed not to approve or merge pull requests. Use branch protection to require the approvals you want before anything merges. See [Limits on approvals and merges](</docs/en/pr-steward-security#limits-on-approvals-and-merges>).
 
 ### Claude Approvals applies your policy
 

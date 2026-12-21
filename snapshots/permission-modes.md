@@ -68,7 +68,7 @@ In a terminal or through the [VS Code extension](</docs/en/vs-code>)| `auto` wit
 When the flag, a settings file, or the built-in default selects `auto` but auto mode isn’t available to the session, Claude Code starts the session in Manual instead. Auto mode is unavailable when the session doesn’t meet the availability requirements, such as a settings file turning it off or a model that doesn’t support it, or when Anthropic has temporarily turned it off server-side. The first time the built-in default starts one of your sessions in auto mode, Claude Code shows a notice that links to this page:
 
   * In a terminal, once, at the top of the session
-  * In the VS Code extension, as a card on the new-conversation screen that stays until you dismiss it
+  * In the VS Code extension, on the new-conversation screen, until you dismiss the notice
 
 If your `~/.claude/settings.json` sets a `defaultMode` other than `auto` and no other settings file sets one, your sessions keep starting in that mode. On Pro, Max, Ultra, and Team plans, and in sessions that [don’t fetch feature flags](</docs/en/env-vars#features-that-need-feature-flag-fetching>), Claude Code asks once whether to change the setting to auto mode. The question appears in the terminal or in the VS Code extension, and if you decline, your setting stays as it is.
 
@@ -460,7 +460,7 @@ When auto mode can’t approve your session’s actions, what happens depends on
 
 #### Repeated-block thresholds
 
-The thresholds of 3 blocks in a row and 20 blocks total are not configurable. The total counter persists for the session and resets only when its own limit triggers a fallback. Claude Code doesn’t count a denial toward either threshold when a safety check separate from auto mode refuses the classifier’s own request. If your [non-interactive](</docs/en/headless>) `-p` run has no [permission host](</docs/en/headless#turn-off-permission-prompts-in-unattended-runs>), Claude keeps working past a threshold. A blocked action from the main conversation then runs only if a [PermissionRequest hook](</docs/en/hooks#permissionrequest>) allows it. With [`permissions.denyInsteadOfPrompting`](</docs/en/settings-reference#permissions-denyinsteadofprompting>) on, the turn ends after 20 consecutive blocked or refused calls. Repeated blocks usually mean the classifier is missing context about your infrastructure. Use `/feedback` to report false positives, or have an administrator [configure trusted infrastructure](</docs/en/auto-mode-config>).
+You can’t change the thresholds of 3 blocks in a row and 20 blocks total. When Claude Code asks for your approval at 20 blocks total, it resets that count. Claude Code doesn’t count a denial toward either threshold when a safety check separate from auto mode refuses the classifier’s own request. If your [non-interactive](</docs/en/headless>) `-p` run has no [permission host](</docs/en/headless#turn-off-permission-prompts-in-unattended-runs>), Claude keeps working past a threshold. A blocked action from the main conversation then runs only if a [PermissionRequest hook](</docs/en/hooks#permissionrequest>) allows it. With [`permissions.denyInsteadOfPrompting`](</docs/en/settings-reference#permissions-denyinsteadofprompting>) on, the turn ends after 20 consecutive blocked or refused calls. Repeated blocks usually mean the classifier is missing context about your infrastructure. Use `/feedback` to report false positives, or have an administrator [configure trusted infrastructure](</docs/en/auto-mode-config>).
 
 #### Countdown after three blocks in a row
 
@@ -859,7 +859,7 @@ If `CLAUDE_CODE_EVEN_MORE_DANGEROUSLY_SKIP_PERMISSIONS` has no effect and remova
   * **A`PreToolUse` hook answers `ask` for a removal**: change what the hook returns
   * **Claude Code starts the session for you** : [background sessions](</docs/en/agent-view>), [agent team](</docs/en/agent-teams>) teammates in split panes, and sessions a [Remote Control](</docs/en/remote-control>) server creates start without the variable. Start `claude` from your own shell
   * **Managed settings can’t be read** : Claude Code hasn’t successfully read your [managed settings](</docs/en/managed-settings>) sources. If server-managed settings keep failing to load, see [Remote managed settings failed to load](</docs/en/errors#remote-managed-settings-failed-to-load>). For any other failure that isn’t a registry query, ask whoever manages that source to fix it
-  * **The Windows registry can’t be queried** : on Windows and in WSL, the variable needs an answer from the registry, even when [WSL doesn’t use it for settings](</docs/en/settings-reference#wslinheritswindowssettings>). The query can fail all session on a non-English Windows, in WSL with interop off, or in a container on a WSL2 kernel. If interop is off, turn it on. Otherwise, run those removals yourself
+  * **The Windows registry can’t be queried** : on Windows and in WSL, the variable needs an answer from the registry, even when [WSL doesn’t use it for settings](</docs/en/settings-reference#wslinheritswindowssettings>). The query can fail for the whole session in a container on a WSL2 kernel, or in WSL when Windows isn’t in English or interop is off. If interop is off, turn it on. Otherwise, run those removals yourself
 
 ### Remove-Item in PowerShell
 

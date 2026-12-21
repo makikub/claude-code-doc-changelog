@@ -23,7 +23,7 @@ An eval suite lives in a directory called `evals/` inside your plugin, laid out 
 
 ### What happens in a run
 
-For each run of a case, Claude Code starts a fresh, isolated [non-interactive session](</docs/en/headless>) with only your plugin loaded, sends the prompt, and lets Claude work until it finishes or hits the case’s turn or time limit. Each grader then checks the final reply, the transcript, or a file Claude created, and passes or fails.
+For each run of a case, Claude Code starts a fresh, isolated [non-interactive session](</docs/en/headless>) with your plugin loaded. It sends the prompt and lets Claude work until Claude finishes or hits the case’s turn or time limit. Each grader then checks the final reply, the transcript, or a file Claude created, and passes or fails.
 
 ### How a case is scored
 
@@ -31,7 +31,7 @@ One run of a non-deterministic agent tells you little, so each case runs three t
 
 ### The no-plugin baseline
 
-A high score on its own doesn’t tell you the plugin helped, because Claude might do as well without it. To separate the two, a case’s runs are repeated with no plugin loaded, and you get two scores, `WITH` and `W/OUT`. Their difference, `Δ`, is what the plugin contributed. If a case scores 1.0 both with and without the plugin, the plugin isn’t what made it pass. The two sets of runs are called the with-arm and the without-arm; Score against the no-plugin baseline covers which cases run the with-arm only and how graders are scored across the two arms.
+A high score on its own doesn’t tell you the plugin helped, because Claude might do as well without it. To separate the two, a case’s runs are repeated without it, which produces two scores, `WITH` and `W/OUT`. Their difference, `Δ`, is what the plugin contributed. If a case scores 1.0 both with and without the plugin, the plugin isn’t what made it pass. The two sets of runs are called the with-arm and the without-arm; Score against the no-plugin baseline covers which cases run the with-arm only and how graders are scored across the two arms.
 
 ## Create your first eval suite
 
@@ -162,7 +162,7 @@ An `llm` grader asks a model for a verdict, so its answer can differ between run
 
 ### Score against the no-plugin baseline
 
-When a plugin is under test, a case normally runs in two arms. The with-arm is its runs with the plugin loaded, and the without-arm is the same number of runs with no plugin at all. The summary and report show both scores and `Δ`, the with-arm score minus the without-arm score. In these situations a case runs the with-arm only, so it gets no `W/OUT` score or `Δ`:
+When a plugin is under test, a case normally runs in two arms. The with-arm is its runs with the plugin loaded, and the without-arm is the same number of runs without it. The summary and report show both scores and `Δ`, the with-arm score minus the without-arm score. In these situations a case runs the with-arm only, so it gets no `W/OUT` score or `Δ`:
 
   * **You pass`--ablation none`**: every case runs one arm, which halves the cost when you don’t need the comparison, such as while iterating on graders.
   * **The case resumes a transcript and the target is a path** : with a target such as `.` rather than an installed plugin’s name, a `context.history_file` case runs one arm by default, on the assumption that the recorded conversation already reflects the plugin. The run prints a `single-arm (no Δ)` notice on stderr naming these cases. To compare the resumed turn with and without the plugin, pass `--ablation with-without`.
@@ -261,14 +261,21 @@ Add `--case <glob>` to filter by case name and `--tag <tag>` to keep cases with 
 
 ### Grant tools
 
-Runs never stop to ask for permission. Built-in tools that need a grant you didn’t give, such as `Bash`, `Write`, `Edit`, `WebFetch`, and `WebSearch`, are removed from the session, so Claude can’t call them at all. A run pre-approves the read-only tools the case lists in `allowed_tools`, from `Read`, `Glob`, `Grep`, `Skill`, `Agent`, `TodoWrite`, and the task tools `TaskCreate`, `TaskGet`, `TaskList`, `TaskUpdate`, and `TaskStop`. To let cases use `Bash`, `Write`, `Edit`, `WebFetch`, or `WebSearch`, grant them with `--allow-tools`, which applies to every case in the run:
+To let cases use `Bash`, `Write`, `Edit`, `WebFetch`, or `WebSearch`, grant them with `--allow-tools`, which applies to every case in the run. This example grants `Write`, `Edit`, and shell commands that start with `npm test`:
 
     claude plugin eval . --allow-tools Write Edit "Bash(npm test *)"
 
-When a case asked for a tool you didn’t grant, the progress output lists it as `not granted`. Claude can call mocked MCP tools without a grant. To let Claude call real servers, do both of these:
+Runs don’t stop to ask for permission. If a built-in tool needs a grant you didn’t give, Claude Code removes it from the session. When a case asked for a tool you didn’t grant, the progress output lists it as `not granted`. Claude Code pre-approves these tools without a grant:
+
+  * The read-only tools the case lists in its `allowed_tools` field, from `Read`, `Glob`, `Grep`, `Skill`, `Agent`, `TodoWrite`, and the task tools `TaskCreate`, `TaskGet`, `TaskList`, `TaskUpdate`, and `TaskStop`
+  * Mocked MCP tools
+
+To let Claude call your plugin’s real MCP servers, do both of these:
 
   * Pass `--allow-real-servers` to start the servers that have no mock files, or `--mocks off` to start all of them.
   * Grant their tools by name, in the form `mcp__plugin_<plugin>_<server>__<tool>`, such as `--allow-tools "mcp__plugin_my-plugin_github__*"`.
+
+A [mod](</docs/en/plugins/mods/overview>) in the plugin can allow a call that goes beyond a grant, unless Claude Code’s [built-in guard](</docs/en/plugins/mods/admin#know-what-happens-by-default>) blocks it.
 
 #### Pre-approve reads from another path
 
@@ -368,7 +375,7 @@ If you’re signed in with a claude.ai subscription and [artifacts](</docs/en/ar
 
 ### JSON result
 
-`aggregate-result.json`, and `--json` output, is a versioned document with `schemaVersion: 1` for CI scripts to parse. Field names are camelCase and new fields are added without renaming existing ones, so write your script to ignore fields it doesn’t recognize. These are the fields a gating script usually reads. The document also carries the suite configuration, every grader definition, and per-run grader results with explanations and evidence:
+To check results from a CI script, parse `aggregate-result.json` or the `--json` output. Both are the same document, with `schemaVersion: 1`. Later Claude Code versions can add fields, so write your script to ignore any it doesn’t recognize. These are the fields a gating script usually reads. The document also carries the suite configuration, every grader definition, and per-run grader results with explanations and evidence:
 
 Field| Meaning
 ---|---
@@ -379,8 +386,9 @@ Field| Meaning
 `cases[].name`| Case name
 `cases[].aggregates.score`| Mean with-arm run score for the case
 `cases[].aggregates.delta`| With-arm score minus without-arm score. Omitted when the case ran one arm or the arms aren’t comparable
-`cases[].arms.with[].error`| `null`, or why a run ended abnormally, such as `timed out after 300s`. Some of these runs are still graded on what they produced, so a non-null error doesn’t imply score 0. A run that ended on an API error scores 0 without grading
+`cases[].arms.with[].error`| `null`, or why a run ended abnormally, such as `timed out after 300s`. Some of these runs are still graded on what they produced. A run that ended on an API error scores 0 without grading
 `cases[].arms.with[].aborted`| Present when a mock stopped the run through `expect:`, `abort_when`, or the agent-mock call budget, with `server`, `tool`, and `reason`. The run scores 0 and `error` stays `null`
+`cases[].arms.with[].pluginHookApprovals`| Requires Claude Code v2.1.327 or later. Present when the run recorded calls that a [mod](</docs/en/plugins/mods/overview>) in the plugin allowed beyond the run’s own permission check. The `approved` field names the tool for each of those calls that ran, and the `refused` field for each one the run recorded as refused
 `cases[].arms.with[].skippedPaidGraders`| `true` when the cost ceiling skipped this run’s judge graders, so its score isn’t comparable
 `costUsd`, `durationSeconds`, `claudeVersion`| Estimated cost at list price including judge calls, wall-clock seconds, and the Claude Code version that ran the suite
 
@@ -390,16 +398,26 @@ Field| Meaning
 
 ### Trust the plugin directory
 
-The first time you run `claude plugin eval` against a directory, Claude Code asks `Trust this plugin directory?` before it loads anything from it, unless you already accepted the trust prompt there in an interactive `claude` session. Inside a git repository, answering yes trusts the whole repository, for interactive sessions too. When stdin or stdout isn’t a terminal, or under `--json`, the run can’t ask and is refused with exit 1; pass `--trust-plugin` to assert the trust yourself, only for a plugin you’d run on your own machine. A target you name rather than give as a path, meaning an installed plugin or a skills-directory plugin, skips the prompt. Some parts of the plugin and suite run only when you pass their flag for that run:
+When you run `claude plugin eval` against a directory you haven’t trusted yet, Claude Code asks `Trust this plugin directory?` before it loads anything from it. If you answer yes inside a git repository, you trust the whole repository, for interactive sessions too. Claude Code skips the trust prompt in these cases:
+
+  * You already trusted the directory, at this prompt or in an interactive `claude` session
+  * You pass the name of an installed plugin or a skills-directory plugin as the target
+  * You pass `--trust-plugin`, which is only for a plugin you’d run on your own machine
+
+Otherwise, when stdin or stdout isn’t a terminal, or under `--json`, Claude Code can’t ask and the command exits 1. If someone else wrote any part of the plugin, or you start its real MCP servers, treat its scores as advisory. Hooks and servers run outside the agent’s sandbox and could modify the files the graders read.
+
+### Opt in to scaffold scripts and extra tools
+
+Some parts of the plugin and suite run only when you pass their flag for that run:
 
   * A case’s `scaffold_script` with `--scaffold`
   * Tools beyond the read-only set with `--allow-tools`
 
-A case’s `allowed_tools` and a skill’s own `allowed-tools` frontmatter can’t widen any of them. If someone else wrote any part of the plugin, or you start its real MCP servers, treat its scores as advisory. Hooks and servers run outside the agent’s sandbox and could modify the files the graders read.
+A case’s `allowed_tools` field and a skill’s own `allowed-tools` frontmatter can’t widen either one. A [mod](</docs/en/plugins/mods/overview>) in the plugin can still allow a call that goes beyond a grant, unless Claude Code’s [built-in guard](</docs/en/plugins/mods/admin#know-what-happens-by-default>) blocks it.
 
 ### How runs are isolated
 
-Each run gets a temporary home directory, working directory, and Claude Code configuration, and the agent under test runs there as a `claude -p` child process with only your plugin loaded. Keep these consequences in mind when you write cases:
+Each run gets a temporary home directory, working directory, and Claude Code configuration, and the agent under test runs there as a `claude -p` child process with your plugin loaded. Keep these consequences in mind when you write cases:
 
   * **Personal and project Claude Code configuration files don’t load.** Ship any skills, agents, hooks, or MCP servers a case depends on in the plugin under test, since a `scaffold_script` can supply only files and git state.
     * **Personal** : your user settings file, hooks, `CLAUDE.md` files, MCP servers, other installed plugins, memory, and skills are absent.
@@ -595,6 +613,10 @@ Built-in tools beyond the read-only set need your grant, such as `--allow-tools 
 
 When every case scored at or above `--threshold` and the command still exits 1, a line on stderr names the cause, even under `--json`. For example, a case file failed to load, or runs ended on an API error. For the other causes, see the exit codes. The default `--threshold` is 1.0, so the command exits 1 when any case scores below perfect. Set a threshold that matches the score you require.
 
+### “a plugin’s permission hook approved calls” or “tried to allow calls”
+
+If you see a message that a plugin’s permission hook approved calls or tried to allow calls, the hook is a [mod](</docs/en/plugins/mods/overview>). The mod answered `allow` for tool calls that the run’s own permission check didn’t allow. To stop the mod from allowing those calls, fix its [`tool.check`](</docs/en/plugins/mods/events#approve-or-refuse-a-tool-call-before-the-user-is-asked>) handler and run the suite again.
+
 ### `--json output path must end in .json`
 
 You put the target after `--json`, so it was read as the output path. Put the target first, as in `claude plugin eval . --json`, or give `--json` an explicit `.json` path.
@@ -631,4 +653,4 @@ The defaults are 10 turns and 300 seconds. Raise `max_turns` and `timeout_second
   * [Skills](</docs/en/skills>): how a skill’s description decides when Claude invokes it, which is what a case that checks whether the skill triggers is measuring
   * [Sandboxing](</docs/en/sandboxing>): the OS-level sandbox that applies when you grant Bash to a run
   * [Publish a plugin](</docs/en/plugins/publish>): publish the plugin once its suite passes
-  * [Measure plugin cost and usage](</docs/en/plugins/measure>): what the plugin adds to each session’s context and whether people still use it
+  * [Measure plugin cost and usage](</docs/en/plugins/measure>): what the plugin adds to each session’s context and where its usage shows up

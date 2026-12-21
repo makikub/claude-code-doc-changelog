@@ -294,7 +294,7 @@ The contract has four rules, whichever platform your hook provisions on:
      * **Exit 0** : submitted.
      * **Exit 1, or still running when`--hook-timeout` ends**: retryable failure. The session backs off and is re-offered. After 10 failed requests in a row, it’s blocked as it is after exit 2 or higher.
      * **Exit 2 or higher** : non-retryable failure. The session is blocked from spawning again until a user sends it a new message or an [Owner](</docs/en/cloud-environments#organization-shared-environments>) selects **Retry** on it in the environment’s **Activity** tab.
-While a session backs off, it shows **Queued** in the **Activity** tab with no spawn error, so read the hook’s output in the orchestrator’s log. Once blocked, the session shows **Failed**. Expand it to read the spawn error, taken from the last 512 characters of the hook’s stderr. Write an actionable error to stderr, and no secrets. In a shell hook, keep transient failures retryable. A pre-warming request has no session to fail: the orchestrator logs a non-zero exit locally only, and the server re-requests the spawn after the `--expected-spawn-seconds` lease expires.
+While a session backs off, it shows **Queued** in the **Activity** tab. Once blocked, it shows **Failed**. In either state, expand the session to read the spawn error, taken from the last 512 characters of the hook’s stderr. Write an actionable error to stderr, and no secrets. In a shell hook, keep transient failures retryable. A pre-warming request has no session to fail: the orchestrator logs a non-zero exit locally only, and the server re-requests the spawn after the `--expected-spawn-seconds` lease expires.
   4. **Set`--expected-spawn-seconds` to at least your p99 time from spawn request to runner registration.** Measure from when the orchestrator receives the spawn request, and include any wait for capacity on your platform as well as boot time. This value is the server-side lease, and the work order expires with it, so a runner whose workload takes longer can’t register. All orchestrator replicas must use the same value.
 
 The hook’s stdout and stderr appear in the orchestrator’s log, so keep secrets out of them. If sessions stay queued, check the orchestrator’s `/healthz` body for queue counts, then open your environment’s **Activity** tab on the [**Cloud environments** admin page](<https://claude.ai/admin-settings/cloud-environments>). Expand a failed session there for its spawn error, and select **Retry** to re-request it.
@@ -440,6 +440,21 @@ Have your process supervisor send a single `SIGTERM`, to the orchestrator proces
   * **If your hook submits its workload to a platform and exits** : run the orchestrator as the unit’s main process and set `KillMode=mixed`, which sends `SIGTERM` to that process alone.
   * **If your hook starts runners as processes in the orchestrator’s own unit** : `KillMode=mixed` sends those runners no `SIGTERM`. Instead systemd later sends them `SIGKILL`, so they exit without draining their sessions or running their `post-session` hook.
 
+### Serve orchestrator health endpoints on loopback only
+
+To serve the orchestrator’s [`/healthz`](</docs/en/self-hosted-environments-reference#health-endpoint>) and [`/metrics`](</docs/en/self-hosted-environments-reference#prometheus-metrics>) endpoints on `127.0.0.1` only, start it with the [`--health-host 127.0.0.1`](</docs/en/self-hosted-environments-reference#orchestrator-cli-flags>) flag. Both endpoints answer without credentials, and by default the orchestrator serves them on every network interface. If you set the flag, a process that shares the orchestrator’s loopback interface, such as another container in its pod, can still read them. Clients that connect to the health port over the network stop working, so check each one before you set the flag, starting with Prometheus and your Kubernetes probes:
+
+  * **Prometheus** : if Prometheus scrapes the orchestrator from another pod or host, leave the flag unset and limit access to the health port with your own network controls.
+  * **Kubernetes probes** : replace `httpGet` and `tcpSocket` probes of the health port with `exec` probes that request `127.0.0.1`. Kubernetes restarts a container whose liveness probe fails.
+
+The following `exec` liveness probe runs `curl` in the orchestrator’s container to request `/healthz` on port `8080`, the `--health-port` default, so your image needs `curl`:
+
+    livenessProbe:
+      exec:
+        command: ["curl", "-fsS", "--noproxy", "*", "127.0.0.1:8080/healthz"]
+
+Keep the `--noproxy "*"` option so that `curl` ignores proxy variables such as `http_proxy`.
+
 ## Send model requests to Bedrock or Agent Platform
 
 If your organization needs model requests to go through its own AWS or Google Cloud account, configure the runner for [Amazon Bedrock](</docs/en/amazon-bedrock>) or [Google Cloud’s Agent Platform, formerly Vertex AI](</docs/en/google-vertex-ai>). Sessions that the runner starts then call the model in your cloud account, with your cloud credentials. The runner still polls Anthropic for sessions, and each session still sends its event stream to `api.anthropic.com`. The event stream carries prompts, responses, and tool results. The plan requirement and the Zero Data Retention exclusion in [Availability and limitations](</docs/en/self-hosted-environments#availability-and-limitations>) still apply. Sessions are routed to an environment, not to a runner, and a requeued or resumed session can run on a different runner. Configure every runner in the environment the same way. Before you start, read what differs on these providers.
@@ -509,7 +524,7 @@ A session that sends model requests to Amazon Bedrock or Google Cloud’s Agent 
 
   * **Policy from claude.ai** : [server-managed settings](</docs/en/server-managed-settings>) don’t reach these sessions. Neither do the organization policies an Owner sets in Claude Code admin settings, so Claude Code doesn’t enforce them inside the session. Put the rules you rely on in the runner image’s [managed settings file](</docs/en/managed-settings#delivery-mechanisms>).
   * **Account skills and plugins** : these sessions don’t download the skills or plugins enabled for a person’s claude.ai account. See How each session’s config is assembled.
-  * **Files** : files that people attach to a session in claude.ai or the mobile or desktop app don’t reach it, and Claude can’t send files back with the [`SendUserFile` tool](</docs/en/tools-reference>). Put input files in the repository or on the runner instead.
+  * **Files** : files that developers attach to a session in claude.ai or the mobile or desktop app don’t reach it, and Claude can’t send files back with the [`SendUserFile` tool](</docs/en/tools-reference>). Put input files in the repository or on the runner instead.
   * **Model selection** : Anthropic’s control plane sends each session’s model, and when a session starts without one, Claude Code uses its default for the provider. You can’t choose the model with `ANTHROPIC_MODEL` or `ANTHROPIC_DEFAULT_MODEL` in the runner’s environment, but you can pin what an alias resolves to:
     * **`ANTHROPIC_MODEL` and `ANTHROPIC_DEFAULT_MODEL`**: the runner removes them from the environment it passes to sessions, even though the provider pages’ examples set `ANTHROPIC_MODEL`.
     * **Per-family pinning variables** : the variables in Pin model versions for [Amazon Bedrock](</docs/en/amazon-bedrock#4-pin-model-versions>) and [Agent Platform](</docs/en/google-vertex-ai#5-pin-model-versions>) do reach sessions. They decide what an alias such as `opus` resolves to, not what a full model ID resolves to.

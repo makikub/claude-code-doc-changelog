@@ -49,7 +49,7 @@ Status| Meaning
 `! Needs authentication`| The server is reachable but needs a browser sign-in, or a token passed with `--header`. See Connect a server that requires sign-in
 `✘ Failed to connect`| Server didn’t respond. See Troubleshooting
 `✘ Connection error`| The connection attempt threw an error. See Troubleshooting
-`⏸ Pending approval (run `claude` to approve)`| A project-scoped server you haven’t approved yet. See Edit .mcp.json directly
+`⏸ Pending approval (run `claude` here and approve when asked)`| A project-scoped server you haven’t approved yet. See Edit .mcp.json directly
 `⊘ Disabled for this project (re-enable via /mcp)`| A server turned off for this project by the project’s `disabledMcpServers` list. See [Disable a server without removing it](</docs/en/mcp#disable-a-server-without-removing-it>)
 `✘ Blocked by enterprise managed policy`| One of your organization’s policies blocks this server, so Claude Code won’t connect. Ask your administrator which policy. See [Server status](</docs/en/mcp#server-status>)
 

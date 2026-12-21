@@ -214,9 +214,9 @@ In any session, you can also ask Claude in the prompt box to fix what the review
 
 To have Claude fix failing checks, or to have GitHub merge the pull request, turn on **Auto-fix** or **Merge when ready**. After you open a pull request, it appears in the **Changes** card of the session details panel with the status of its CI checks. Open the **⋯** menu beside its title:
 
-  * **Auto-fix** : in a local session, Claude also addresses new review comments that someone other than you leaves. The comment’s author has to be the repository’s owner, an organization member, a collaborator, or a GitHub App.
-  * **Merge when ready** : turns on GitHub’s auto-merge for the PR. In a local session, Desktop requests a squash merge unless the base branch uses a merge queue.
-    * **In SSH and WSL sessions** : **Merge when ready** is disabled, so turn on auto-merge for the pull request on GitHub
+  * **Auto-fix** : in a local, SSH, or WSL session, Claude also addresses new review comments that someone other than you leaves. The comment’s author has to have push access to the repository or be a GitHub App.
+  * **Merge when ready** : turns on GitHub’s auto-merge for the PR. In a local, SSH, or WSL session, Desktop requests a squash merge unless the repository disallows squash merging or the base branch uses a merge queue.
+    * **In SSH and WSL sessions** : you can turn on **Merge when ready** for pull requests on github.com that list your account as the author. For any other pull request, turn on auto-merge on GitHub.
     * **If the repository doesn’t allow auto-merge** : **Merge when ready** doesn’t turn on, so enable auto-merge in your [GitHub repository settings](<https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/managing-auto-merge-for-pull-requests-in-your-repository>) first
   * **Earlier layout** : once the session has a pull request, click **CI** on its status bar.
 
@@ -237,7 +237,17 @@ The pane layout, terminal, file editor, and view modes in this section require C
 
 ### See session details
 
-The session details panel is a set of cards beside the chat that show where the session runs, what it changed, and what it’s running. The panel appears after you start a session, while the chat is wide enough for it. In a local session, if the panel’s **Environment** card shows **Instructions** and **Memory** , you can view and edit the folder’s [`CLAUDE.md`](</docs/en/memory#claude-md-files>) and [auto memory](</docs/en/memory#auto-memory>). You need a Pro, Max, Ultra, Team, or Enterprise plan and Claude Desktop v18.19841.0 or later. Click **Instructions** or **Memory** , or open **Edit environment** for a saved local environment. If **Instructions** is empty, click **Draft for me** to have Claude suggest instructions from the folder’s files.
+The session details panel is a set of cards beside the chat that show where the session runs, what it changed, and what it’s running. The panel appears after you start a session, while the chat is wide enough for it.
+
+#### View or edit instructions and memory
+
+In a local session, if the panel’s **Environment** card shows **Instructions** and **Memory** , you can view and edit the folder’s [`CLAUDE.md`](</docs/en/memory#claude-md-files>) and the [auto memory](</docs/en/memory#auto-memory>) saved on your computer:
+
+  * **Requirements** : a Pro, Max, Ultra, Team, or Enterprise plan and Claude Desktop v18.19841.0 or later
+  * **Open them** : click **Instructions** or **Memory** , or open **Edit environment** for a saved local environment
+  * **Start from a draft** : if **Instructions** is empty, click **Draft for me** to have Claude suggest instructions from the folder’s files
+
+In an SSH or WSL session, if the **Environment** card shows **Instructions** and **Memory** , you can view both. If either is view-only, ask Claude to change it.
 
 #### Hide or show the session details panel
 
@@ -245,7 +255,7 @@ To hide or show the panel, click **Hide session rail** or **Show session rail** 
 
 ### Minimize a pane
 
-To keep the Terminal, Browser, [iOS Simulator](</docs/en/desktop-ios-simulator>), or a side chat in view at a small size, click **Minimize** in the pane’s header. The button requires Claude Desktop v4.0.0 or later. With a [third-party provider](</docs/en/third-party-integrations>) it requires v5.11492.0 or later, so check your version. The Browser pane has the button only in local sessions. The minimized pane appears in the session details panel or floats in a corner of the chat:
+To keep the Terminal, Browser, [iOS Simulator](</docs/en/desktop-ios-simulator>), or a side chat in view at a small size, click **Minimize** in the pane’s header. The button requires Claude Desktop v4.0.0 or later. With a [third-party provider](</docs/en/third-party-integrations>) it requires v5.11492.0 or later, so check your version. In a cloud session, the Browser pane doesn’t have the button. The minimized pane appears in the session details panel or floats in a corner of the chat:
 
   * **In the panel** : the minimized pane sits below the panel’s cards, where you can’t move or resize it. To float it over the chat instead, hide the panel.
   * **In a corner of the chat** : hover over the minimized pane to show its header. Drag the header to move it to another corner. To resize it, drag the corner of the minimized pane nearest the center of the chat.
@@ -264,7 +274,8 @@ The integrated terminal lets you run commands alongside your session without swi
 To open a file Claude mentions, click its path in the chat. To edit a file yourself, use the file pane:
 
   * **Local sessions** : you can edit files inside the session’s working directory, except some view-only ones such as `.mcp.json` and `.claude/settings.json`. To change one, open it in another app.
-  * **Cloud, SSH, and WSL sessions** : the file pane is view-only, so ask Claude to make edits.
+  * **SSH sessions on a Linux machine, and WSL sessions** : you can edit most text files too. Requires Claude Desktop v19.28495.1 or later.
+  * **If the file pane is view-only** : ask Claude to edit the file. View-only cases include cloud sessions, SSH sessions on a macOS or Windows machine, and SSH or WSL sessions with a [third-party provider](</docs/en/third-party-integrations>).
 
 #### Save edits in the file pane
 
@@ -450,12 +461,14 @@ You can also set a **Branch prefix** in **Settings > Code** or **Settings > Clau
 
 Session isolation requires [Git](<https://git-scm.com/downloads>). Most Macs include Git by default. Run `git --version` in Terminal to check; if it prints a version number, Git is installed. If you run into Git errors, ask Claude in [Cowork](<https://claude.com/product/cowork>) to help troubleshoot your setup.
 
-### Add folders to a session
+### Add or remove folders in a session
 
 Add folders before the session starts or while it runs:
 
-  * **Before a local session starts** : add the folders under **Folders** when you create a saved environment or edit one, then start the session from that saved environment.
+  * **Before a local or SSH session starts** : add the folders under **Folders** when you create a saved environment or edit one, then start the session from that saved environment.
   * **While a local orSSH session runs**: click **+** next to the prompt box and select **Add folder**. Claude works in that folder itself, with no worktree.
+
+To remove an added folder from a session on Claude Desktop v18.57950.1 or later, right-click its name in the **Environment** card of the session details panel and select **Remove folder**. If you can’t remove a folder, such as the project folder, a folder with its own worktree, or a cloud session’s repository, start a new session without it. Claude can still reach a folder you removed or didn’t add, for example through a parent folder in the session, the [`permissions.additionalDirectories`](</docs/en/settings-reference#permissions-additionaldirectories>) setting, or Auto or Bypass permissions mode.
 
 ### Archive a session
 
@@ -474,7 +487,8 @@ You can lose work in a session’s worktree when the session is archived, so sav
 
 You group, sort, and find sessions from an icon in the sidebar’s session list:
 
-  * **Current layout** : hover over a heading in the session list to show the **Group and sort** icon, then click it. To find archived sessions, select **View all** , the menu’s last row, then open the **Archived** tab. If you don’t see an **Archived** tab, open the **Active** menu and select **Archived**.
+  * **Current layout** : hover over a heading in the session list to show the **Group and sort** icon, then click it.
+    * To find archived sessions, select **View all** , then open the **Archived** tab. If you don’t see that tab, open the **Active** menu and select **Archived**.
   * **Earlier layout** : the **Filter** icon shows without hovering. Click it to arrange the list with **Group by** or **Sort by**. To show archived sessions, select **Status** , then **Archived**.
 
 To rename a session, open it and click the session title in the title bar.

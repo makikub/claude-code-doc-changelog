@@ -56,7 +56,7 @@ When you omit the interval, Claude chooses one dynamically instead of running on
 
     /loop check whether CI passed and address any review comments
 
-In a session where the [Monitor tool is available](</docs/en/tools-reference#monitor-tool>), Claude may use it directly when you ask for a dynamic `/loop` schedule. Monitor runs a background script and streams each output line back, which avoids polling altogether and is often more token-efficient and responsive than re-running a prompt on an interval. A dynamically scheduled loop appears in your scheduled task list, so you can ask Claude to list or cancel it. The list shows its pending wakeup as a one-shot task, so a wakeup scheduled for `:00` or `:30` can run a little early. The loop expires 30 days after it starts.
+In a session where the [Monitor tool is available](</docs/en/tools-reference#monitor-tool>), Claude may use it directly when you ask for a dynamic `/loop` schedule. Monitor runs a background script and streams each output line back, which avoids polling altogether and is often more token-efficient and responsive than re-running a prompt on an interval. A dynamically scheduled loop appears in your scheduled task list, so you can ask Claude to list or cancel it. The loop expires 30 days after it starts.
 
 Dynamically chosen intervals and the built-in maintenance prompt work on every provider, and with [feature-flag fetching](</docs/en/env-vars#features-that-need-feature-flag-fetching>) turned off. On Amazon Bedrock, Claude Platform on AWS, Google Cloud’s Agent Platform, and Microsoft Foundry, or with fetching turned off, both require Claude Code v2.1.248 or later.
 
@@ -96,7 +96,7 @@ Edits to `loop.md` take effect on the next iteration, so you can refine the inst
 
 ### Stop a loop
 
-  * **Self-paced loop** : while the loop is waiting for its next iteration, press `Esc` on an empty prompt to stop it. You can also stop it with `Ctrl+C` while Claude is idle, except in a background session you’ve attached to. A `Pending wakeup cancelled` notice confirms that the loop won’t fire again.
+  * **Self-paced loop** : while the loop is waiting for its next iteration, press `Esc` on an empty prompt to stop it. You can also stop it with `Ctrl+C` while Claude is idle, except in a background session you’ve attached to. When you stop it, you see a `Pending wakeup cancelled` notice.
   * **Fixed-interval loop** : to stop a loop such as `/loop 5m`, ask Claude to cancel it, for example `cancel the deploy check loop`. `Esc` and `Ctrl+C` don’t stop it, or any task you scheduled by asking Claude directly. A loop you don’t cancel ends 30 days after you start it.
 
 In self-paced mode, Claude can also end the loop on its own once the task is complete. Claude calls the [`ScheduleWakeup` tool](</docs/en/tools-reference>) with `stop: true`, which cancels the pending wakeup immediately. A self-paced loop can also stop when an iteration ends without Claude scheduling the next one. For one extra iteration about 20 minutes later, see [`CLAUDE_CODE_LOOP_KEEPALIVE`](</docs/en/env-vars#variables>).
@@ -135,11 +135,11 @@ Each scheduled task has an 8-character ID you can pass to `CronDelete`. A sessio
 
 ## How session-scoped scheduled tasks run
 
-The scheduler checks every second for due tasks and enqueues them at low priority. A scheduled prompt fires between your turns, not while Claude is mid-response. If Claude is busy when a task comes due, the prompt waits until the current turn ends. All times are interpreted in your local timezone. A cron expression like `0 9 * * *` means 9am wherever you’re running Claude Code.
+The scheduler checks every second for due tasks and enqueues them at low priority. A scheduled prompt fires between your turns, not while Claude is mid-response. If Claude is busy when a task comes due, the prompt waits until the current turn ends. Tasks run in the time zone of the machine or container that runs Claude Code, so the cron expression `0 9 * * *` means 9am in that zone.
 
 ### Jitter
 
-A scheduled task can run at a different time than its schedule says. If every session’s tasks ran exactly on schedule, many of them would call the API at the same moment, so Claude Code shifts each task’s run time. Recurring tasks run late, except a task that runs every five minutes, written `*/5 * * * *`. One-shot tasks scheduled on the hour or half hour run a little early. To see when a task is next due, read the row under Claude’s `CronCreate` call in your terminal. The row shows that time after the schedule, for example `next run 10:21 AM`. To check again later, ask Claude to list your tasks and look for `next run` in the rows under the `CronList` call. Next run times in these rows require Claude Code v2.1.299 or later.
+A scheduled task can run at a different time than its schedule says. To keep many sessions from calling the API at the same moment, Claude Code can start a recurring task late or a one-shot task early. To see when a task is next due, read the row under Claude’s `CronCreate` call in your terminal. The row shows that time after the schedule, for example `next run 10:21 AM`. To check again later, ask Claude to list your tasks and look for `next run` in the rows under the `CronList` call. Next run times in these rows require Claude Code v2.1.299 or later.
 
 #### How late a recurring task runs
 
@@ -158,11 +158,11 @@ Every 10 minutes| 0 to 5 minutes late
 Every 30 minutes| 0 to 15 minutes late
 Every hour, or less often such as daily| 0 to 30 minutes late
 
-For example, `7,37 * * * *` schedules a task for `:07` and `:37`, which are 30 minutes apart, so its delay is somewhere between 0 and 15 minutes. If this task’s delay is 14 minutes, it runs at `:21` and `:51` every hour. Changing the schedule to a different minute moves the run time, and a delay is still added on top.
+For example, `7,37 * * * *` schedules a task for 7 and 37 minutes past the hour, which are 30 minutes apart, so its delay is somewhere between 0 and 15 minutes. If this task’s delay is 6 minutes, it runs at 13 and 43 minutes past every hour. Changing the schedule to a different minute moves the run time, and a delay is still added on top.
 
 #### When a one-shot task runs early
 
-A one-shot task scheduled for `:00` or `:30` runs up to 90 seconds early. Claude Code doesn’t shift a one-shot task scheduled for any other minute, so when the timing matters, schedule it off the hour and half hour: `3 9 * * *` instead of `0 9 * * *`.
+A one-shot task scheduled on the hour or at 15, 30, or 45 minutes past can run up to 5 minutes early. When the timing matters, schedule it for any other minute, such as `3 9 * * *`.
 
 ### When a recurring task expires
 

@@ -23,6 +23,7 @@ What you see| Solution
 `CRYPT_E_NO_REVOCATION_CHECK` or `CRYPT_E_REVOCATION_OFFLINE`| Work around blocked revocation checks
 `Failed to fetch version` or can’t reach download server| Check network and proxy settings, or for a certificate error, configure corporate CA certificates
 `The connection dropped while downloading the update` or `Download timed out: exceeded the total deadline`| Run the update again or set your proxy
+`Failed to get latest version`, `Failed to get manifest`, or `Failed to download binary`| Find the error behind the message and fix it
 `Release verification failed for Claude Code`| Run `claude update` or `claude install` again
 `Auto-update failed · Run claude doctor` in red in the session footer| Run `claude update` from your shell
 `did not return a version` from `claude update` or `claude install`| To see what the download server returns, run `curl -s https://downloads.claude.ai/claude-code-releases/latest`. In PowerShell, type `curl.exe` instead of `curl`. If the output isn’t a version number, allow `downloads.claude.ai` through your network filter or proxy. Then retry the update or install
@@ -45,6 +46,7 @@ PowerShell installer completes but `claude` is not found or shows an old version
 `running scripts is disabled on this system` or `PSSecurityException`| Allow the npm shims to run
 `Error: claude native binary not installed`| Complete the npm install
 `npm skipped the install script`| Fix an npm 12 install
+`Native package "<name>" not found in full` during an npm install or update| Free up space if the disk is full, then run the install again
 `npm error code ENOTEMPTY` during update or reinstall| Remove the leftover package directory
 `'claude' is not recognized` right after an update on Windows| Restore `claude.exe` from its backup
 On Windows, the install command prints script text and nothing installs| Run the complete install command
@@ -98,6 +100,8 @@ If you’re behind a corporate proxy, set `HTTPS_PROXY` and `HTTP_PROXY` to your
     export HTTP_PROXY=http://proxy.example.com:8080
     export HTTPS_PROXY=http://proxy.example.com:8080
     curl -fsSL https://claude.ai/install.sh | bash
+
+In Windows PowerShell 5.1, the version included with Windows, make sure your proxy is also set on the Windows **Settings > Network & internet > Proxy** page. The install script downloads through that proxy.Then run these commands in a new PowerShell window:
 
     $env:HTTP_PROXY = 'http://proxy.example.com:8080'
     $env:HTTPS_PROXY = 'http://proxy.example.com:8080'
@@ -167,7 +171,7 @@ List your PATH entries and filter for the install folder:
 If this prints `C:\Users\you\.local\bin`, the directory is in your PATH and you can skip to Check for conflicting installations. If there’s no output, add the install directory to your User PATH:
 
     $currentPath = [Environment]::GetEnvironmentVariable('PATH', 'User')
-    [Environment]::SetEnvironmentVariable('PATH', "$currentPath;$env:USERPROFILE\.local\bin", 'User')
+    [Environment]::SetEnvironmentVariable('PATH', ("$currentPath;$env:USERPROFILE\.local\bin" -replace ';+', ';').TrimStart(';'), 'User')
 
 Restart your terminal for the change to take effect.Verify the fix worked:
 
@@ -455,6 +459,17 @@ You can also install with `winget install Anthropic.ClaudeCode`, which avoids cu
 ### `Failed to fetch version from downloads.claude.ai`
 
 The end of the message gives the reason. If it’s a certificate error such as `unable to verify the first certificate`, see TLS or SSL connection errors. For any other reason, see Check network connectivity.
+
+### `Failed to get latest version`, `Failed to get manifest`, or `Failed to download binary`
+
+These messages mean the Windows install script stopped while getting the version number, the manifest, or the binary from `downloads.claude.ai`. Find the specific error after the message’s first colon in PowerShell, or in the `curl` line printed above the message in CMD. Fix the cause if it’s a locked file, a TLS error, or your network, then run the install command again:
+
+  * **`The process cannot access the file`** : clear the Claude Code downloads folder
+  * **A TLS or certificate error, such as`SSL/TLS secure channel` or `schannel`**: follow TLS or SSL connection errors
+  * **Any other error with`Failed to get latest version`**: run the check in Check network connectivity and fix any problem it shows
+  * **Any other error with`Failed to get manifest` or `Failed to download binary`**: run the install command again
+
+If the same specific error comes back, report the problem.
 
 ### The connection dropped while downloading the update
 

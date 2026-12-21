@@ -60,7 +60,7 @@ Cloud threads don’t pick up anything from the Claude Code setup on your own ma
 You create and use projects at [claude.ai/code](<https://claude.ai/code>), in the Code tab of the desktop app, or in the Claude mobile app for [iOS](<https://apps.apple.com/us/app/claude-by-anthropic/id6473753684>) and [Android](<https://play.google.com/store/apps/details?id=com.anthropic.claude>). In the browser and the desktop app, you can start a project in these ways:
 
   * **From scratch** , when you know the stream of work you want Claude to run: open the **New project** dialog and name it. Start a new project from scratch walks through the dialog.
-  * **From a cloud session that’s already doing the work** : on a Pro, Max, or Ultra plan, open that session’s sidebar menu and choose **Continue in project** , then **Continue as new project**. Claude proposes the project’s setup from what the session was doing. See Start from an existing cloud session.
+  * **From a cloud session that’s already doing the work** : bring the session’s work into a project.
 
 Check the prerequisites first.
 
@@ -110,7 +110,7 @@ The project is now in the sidebar, and its conversation is open. Your first batc
 
 ### Start from an existing session
 
-On Team and Enterprise plans, you don’t see a **Continue in project** option in a session’s sidebar menu. Bring the session’s work into a project yourself instead. If you see **Move to project** rather than **Continue in project** in a cloud session’s menu, see Move a chat or cloud session into a project. If a cloud session you started yourself is doing work that belongs in a project, open its sidebar menu and choose **Continue in project** , then pick from the submenu:
+On Team and Enterprise plans, you don’t see a **Continue in project** option in a session’s sidebar menu. On a Team plan, use **Move to project** for a cloud session instead. On an Enterprise plan, bring the session’s work into a project yourself. To bring a session’s work into a project, look for the **Continue in project** or **Move to project** option in the session’s sidebar menu or its **Move** submenu. If you see the **Move to project** option for a cloud session, move the session into a project. If you see the **Continue in project** option for a session you started yourself, choose it, then pick from its submenu:
 
   * Choose **Continue as new project** to create a new project from the session. The project opens, and Claude reads the session and posts **Setup recommendations** in the project conversation for you to confirm. The original session stays in your session list. If it was in the middle of a turn it keeps running, so stop it yourself if you don’t want both working at once.
   * Choose one of your existing projects to bring the session’s work into that project. That project opens, and a message sent on your behalf asks Claude to read the session and pick up where it left off. The original session stays in your session list, unchanged.
@@ -118,18 +118,18 @@ On Team and Enterprise plans, you don’t see a **Continue in project** option i
 A session on your own machine gets the same sidebar menu at claude.ai/code once you connect it through [Remote Control](</docs/en/remote-control#start-a-remote-control-session>). From a project, Claude can’t read the transcript of a session that connected while the [**Require trusted devices**](</docs/en/remote-control#trusted-devices>) setting was on for your account. If that setting is off:
 
   1. If the session isn’t connected yet, run `/remote-control` in it. If it connected while that setting was on, disconnect it and connect it again first.
-  2. In a browser, find the session’s row in the sidebar at [claude.ai/code](<https://claude.ai/code>), open its menu, and pick from the same submenu.
+  2. In a browser, find the session’s row in the sidebar at [claude.ai/code](<https://claude.ai/code>), open its menu, and pick from the **Continue in project** submenu.
 
 #### Bring a session’s work into a project yourself
 
-If you don’t see the **Continue in project** option in a session’s sidebar menu, start a project from scratch or open an existing one. Then either describe the session’s work in the project conversation, or push the session’s branch, add its repository to the project, and tell Claude the branch name. Do the same for a session on your own machine if:
+If you don’t see the **Continue in project** or **Move to project** option for a session, start a project from scratch or open an existing one. Then either describe the session’s work in the project conversation, or push the session’s branch, add its repository to the project, and tell Claude the branch name. Do the same for a session on your own machine if you don’t see the **Move to project** option and one of these applies:
 
   * The [**Require trusted devices**](</docs/en/remote-control#trusted-devices>) setting is on for your account.
   * You don’t use Remote Control.
 
 ### Move a chat or cloud session into a project
 
-You can move a claude.ai chat or a cloud session into a project, where it continues as a thread. Open the chat’s or session’s menu, choose **Move to project** , pick a project, and confirm. **Move to project** is rolling out gradually on Pro, Max, and Ultra plans.
+You can move a claude.ai chat or a cloud session into a project, where it continues as a thread. Open the chat’s or session’s menu, choose **Move to project** , pick a project, and confirm if you’re asked to. **Move to project** is available on Pro, Max, Ultra, and Team plans if you have Projects. It isn’t available on Enterprise plans. If you don’t see the **Move to project** option in a cloud session’s sidebar menu, check the **Move** submenu. To move the session into a new project, choose **Move to project** , type a name for the project, select **Create** , and confirm.
 
 #### Find or delete a moved chat or session
 
@@ -138,7 +138,15 @@ The new thread starts from a copy, and the original is archived:
   * **A chat** : the thread includes the chat’s messages and files. You find the original under **Archived** in your chats list, where you can delete it but can’t unarchive it.
   * **A cloud session** : the thread includes the session’s messages but not its attachments. You find the original with your [archived sessions](</docs/en/claude-code-on-the-web#find-an-archived-session>), where you can delete or unarchive it.
 
-If you delete the project, or choose **Delete thread** in the thread’s menu, the archived original is usually deleted too. If it’s still in your archive, delete it there. If you delete only the original, the thread and its files stay in the project. If you delete the thread, the project conversation and other threads keep what Claude already read from it.
+If you delete the project, or choose **Delete thread** in the thread’s menu, the archived chat or cloud session is usually deleted too. If it’s still in your archive, delete it there. If you delete only the original, the thread and its files stay in the project. If you delete the thread, the project conversation and other threads keep what Claude already read from it.
+
+#### Move a local session from the desktop app
+
+To move a local session into a project as a thread, use the session’s menu in the desktop app. If the session has a worktree, first see [Keep uncommitted changes when a session is archived](</docs/en/desktop#keep-uncommitted-changes-when-a-session-is-archived>). Then open the menu and choose the **Move to project** option if you see it there or in the **Move** submenu. When you move a local session, the app copies part of it and archives the original:
+
+  * **What moves** : your messages, including anything you pasted, Claude’s replies, and details such as the session’s title, folder path, remote host, and tool names. Files that you attached can move too, apart from code and text files in the session’s folder. The app also sends the repository’s address and any remote host name to Anthropic when you open the menu and when you move the session.
+  * **What doesn’t move** : tool output and the folder’s code and text files. To bring your code, push the branch and add the repository before you move the session. After the move, tell Claude the branch name.
+  * **The original session** : the app archives it, but can leave it open if part of it couldn’t be moved. Deleting the thread or project doesn’t delete it.
 
 ### Set up GitHub access
 
@@ -497,7 +505,7 @@ Several Claude Code features let more than one session work at the same time, so
   * **Cloud sessions** : every thread is a [cloud session](</docs/en/claude-code-on-the-web>) unless you let Claude run it on your machine. Either way, Claude starts and tracks it instead of you. You can also bring the work of a cloud session you started yourself into a project.
   * **Scheduled tasks** : when you ask for scheduled work in a project, Claude creates a [cloud scheduled task](</docs/en/routines>) that runs as threads in that project and appears in its **Scheduled tasks** view. Scheduled tasks you create outside a project keep working on their own.
   * **Remote Control** : [Remote Control](</docs/en/remote-control>) connects claude.ai to a Claude Code session running on your machine. A project uses it to run a thread on your computer.
-  * **Local sessions and agent view** : a session you start yourself in your terminal, IDE, or the desktop app’s local environment stays outside your projects, though you can bring its work into one. [Agent view](</docs/en/agent-view>) is a screen for tracking several local sessions side by side, and you still start each one and give it its task yourself.
+  * **Local sessions and agent view** : a session you start yourself in your terminal or IDE stays outside your projects, though you can bring its work into one. [Agent view](</docs/en/agent-view>) is a screen for tracking several local sessions side by side, and you still start each one and give it its task yourself.
   * **Worktrees** : a [worktree](</docs/en/worktrees>) gives each local session its own working copy of a repository. Cloud threads don’t need them: each clones its repositories into its own cloud sandbox and works on its own branch.
   * **Agent teams** : an [agent team](</docs/en/agent-teams>) is one terminal session that starts teammate sessions for a single task.
   * **Subagents** : a [subagent](</docs/en/sub-agents>) runs inside one session, does a side task in its own context window, and returns a summary to that session. A project’s threads are whole sessions that Claude starts and that report back to the project conversation, and a thread can still use subagents for its own side tasks.
@@ -512,7 +520,6 @@ A classic project is the earlier kind of project in claude.ai chat and Cowork. I
 
   * With a Claude account, projects are available at claude.ai/code, in the desktop app, and in the Claude mobile app. They aren’t available in the terminal CLI, the VS Code extension, or the JetBrains plugin.
   * Project threads are [cloud sessions](</docs/en/claude-code-on-the-web>), or sessions on your own machine connected through [Remote Control](</docs/en/remote-control>). [Security](</docs/en/security>) and [Data usage](</docs/en/data-usage>) cover how cloud sessions are isolated and what’s retained, and [Connection and security](</docs/en/remote-control#connection-and-security>) covers how a thread on your machine connects and what’s stored.
-  * You can’t add a session you started yourself on your machine to a project, though you can bring its work into one.
   * A cloud thread’s sandbox pauses between turns and resumes when the thread continues. If the sandbox can’t be resumed, the thread continues from a fresh clone, so uncommitted changes can be lost. On long tasks, ask Claude to commit and push work in progress.
   * A project belongs to one user. You can’t share a project with another user.
   * A thread belongs to one project. You can’t move or copy a thread to another project, or move it out to stand alone. To bring work in, choose **Move to project** for a chat or cloud session, or **Continue in project** where a session’s menu shows that instead. You can’t merge two projects into one.

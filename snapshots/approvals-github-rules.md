@@ -43,7 +43,7 @@ No `if` or `override`| No classifier’s answer changes the rule
 `claude: comments`| Approvals doesn’t post Claude’s approval
 `nested: inherit`| The rule also applies under [policy files in subdirectories](</docs/en/approvals-policy#policy-files-in-subdirectories>). A parent policy file can bypass it with [`nested: bypass`](</docs/en/approvals-policy#rule-keys>)
 `humans`| A [machine user](</docs/en/approvals-policy#whether-a-pull-request%E2%80%99s-author-counts>), a user account that a script or an agent drives, can fill this seat. To keep one out, add its login, as in `[humans, "!pr/authors", "!acme-ci"]`
-`"!pr/authors"`| Excludes the pull request’s authors. On a [fork’s pull request](</docs/en/approvals-pull-requests#pull-requests-from-forks-and-outside-contributors>), no approval counts toward this seat
+`"!pr/authors"`| Excludes the pull request’s [known authors](</docs/en/approvals-policy#whether-a-pull-request%E2%80%99s-author-counts>). On a fork’s pull request, Approvals can miss who pushed
 `advisory`| [Keeps automatic Code Reviews](</docs/en/approvals#keep-automatic-code-reviews>)
 
 For paths that need more people, copy the rule, narrow `paths`, and raise `count`.

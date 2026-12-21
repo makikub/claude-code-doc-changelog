@@ -412,13 +412,14 @@ Message| What it means
 
 ### Environment expired
 
-Cloud sessions stop after a period of inactivity and the session’s VM is reclaimed. A session counts as inactive while it waits for you to approve an [MCP connector](</docs/en/cloud-environments#network-access>) tool call or to sign in to an MCP server, and it can expire during that wait. Reopen the session from [claude.ai/code](<https://claude.ai/code>) to provision a fresh VM:
+In an Anthropic-hosted environment, a session’s VM [pauses](</docs/en/cloud-environments#time-limits>) after a period of inactivity and can later be reclaimed. A session counts as inactive while it waits for you to approve an [MCP connector](</docs/en/cloud-environments#network-access>) tool call or to sign in to an MCP server. The session can expire during that wait. If the VM was reclaimed, reopen the session from [claude.ai/code](<https://claude.ai/code>) to provision a fresh VM:
 
   * **Restored** : your conversation history, and tracking of [MCP tasks](</docs/en/mcp#mcp-task-results-in-the-cloud>) still running on a connector
-  * **Not restored** : other background work that was still running or pending when the VM was reclaimed, including:
+  * **Not restored** : other background work that was still running or pending, and files that were only on the reclaimed VM, including:
     * **Shell commands** : Claude Code tells Claude which commands stopped. Ask Claude to rerun the ones you still need.
     * **Subagents** : Claude Code tells Claude which subagents stopped, and which of those can be [resumed](</docs/en/sub-agents#resume-subagents>) instead of started over. Ask Claude to continue their work.
     * **Session-scoped scheduled tasks** : Ask Claude to [schedule the tasks](</docs/en/scheduled-tasks>) again, or rerun your earlier `/loop` command.
+    * **Unpushed commits and file edits** : Before you leave a session that can push to a repository, ask Claude to commit and push work you want to keep.
 
 ## Limitations
 

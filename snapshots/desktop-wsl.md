@@ -37,14 +37,14 @@ Parallel sessions, side chats, visual diff review, branch and pull request statu
 
   * **Terminal and connectors** : your session may lack the [integrated terminal](</docs/en/desktop#run-commands-in-the-terminal>), [connectors](</docs/en/desktop#connect-external-tools>), or both. See If the terminal or connectors are unavailable.
   * **[Plugins](</docs/en/desktop#install-plugins>)** : not available in WSL sessions
-  * **File editing** : you can view files in the [file pane](</docs/en/desktop#open-and-edit-files>) but can’t edit them there, so ask Claude to make the changes
+  * **File editing** : if the [file pane](</docs/en/desktop#open-and-edit-files>) is view-only, ask Claude to edit the file
   * **Attachments** : if the **+** menu shows **Add image** in place of **Add files or photos** , you can attach only images. See [Add files and context to prompts](</docs/en/desktop#add-files-and-context-to-prompts>).
 
 ### If the terminal or connectors are unavailable
 
 You can’t turn on the integrated terminal or connectors for a WSL session in settings:
 
-  * **Claude account** : [update Desktop](</docs/en/desktop#check-your-version>). The terminal is still rolling out, so it can be missing after you update.
+  * **Claude account** : [update Desktop](</docs/en/desktop#check-your-version>)
   * **[Third-party provider](</docs/en/third-party-integrations>)** : before Claude Desktop v7.37095.0, the **Connectors** entry in the **+** menu is grayed out in WSL sessions, and from that version on you can use it. If [your version](</docs/en/desktop#check-your-version>) is earlier, select **Help > Check for Updates…**, or ask your administrator to update Desktop if you don’t see that item. For a Microsoft Store install, update in the Store.
 
 ## Managed devices

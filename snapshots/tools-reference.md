@@ -116,7 +116,12 @@ A question Claude asks in a [background session](</docs/en/agent-view>), in [scr
 
 ## Bash tool behavior
 
-The Bash tool runs each command in a separate process.
+The Bash tool lets Claude run shell commands, such as builds, tests, and `git` commands. Separate commands don’t share a shell process, so only some state persists between them. You can change the limits on commands and how they run:
+
+  * If a command times out or its output is cut off, check the timeout and output limits
+  * For a long-running process such as a dev server, Claude can start a background command
+  * To cap the memory that commands can use, set a memory limit on Linux and WSL
+  * If you audit the processes that Claude Code starts, see how it runs read-only commands on Windows
 
 ### What persists between commands
 
@@ -206,6 +211,10 @@ Whatever you list, these rules apply:
   * **Variable unset** : Claude Code takes the set of other capped kinds from configuration Anthropic delivers from the server, and that set can change over time, so set the variable when you need a set that doesn’t change
   * **Permission-gating hooks** : even with every kind capped, Claude Code excludes from the cap a hook that can block or change the outcome of an action, and any MCP server that such a hook calls, so the kernel killing a permission-gating hook can’t allow the action it was blocking
 
+### Read-only commands on Windows
+
+On Windows, some read-only Bash commands, such as `cat notes.txt | grep TODO`, can run inside Claude Code without starting the programs they name. If your security or audit tools need these commands to run in [Git Bash](</docs/en/setup#set-up-on-windows>), set the [`CLAUDE_CODE_DISABLE_IN_PROCESS_SHELL_READS`](</docs/en/env-vars#variables>) environment variable to `1`.
+
 ## Edit tool behavior
 
 The Edit tool performs exact string replacement. It takes an `old_string` and a `new_string` and replaces the first with the second. These checks must pass for an edit to apply. Before any of them, a path matched by a [`Read` deny rule](</docs/en/permissions#tool-specific-permission-rules>) is refused, including creating a new file there.
@@ -247,7 +256,7 @@ General frustration, profanity, or a task going badly don’t qualify, and neith
 
 The EnterWorktree tool creates an isolated [git worktree](</docs/en/worktrees>) and switches into it. Given a `path`, it switches into an existing worktree instead of creating a new one.
 
-  * **Which worktrees`path` can name**: on first entry the target may be a worktree of the current repository. In a repository that holds other repositories, it may also be a worktree of a repository nested inside it.
+  * **Which worktrees`path` can name**: on first entry the target may be a worktree of the current repository. In a repository that contains other repositories, it may also be a worktree of a repository nested inside it. On v2.1.352 or later, a [self-hosted environment](</docs/en/self-hosted-environments>) can refuse a nested repository.
   * **Paths outside`.claude/worktrees/`**: Claude Code asks for your approval before Claude enters a worktree there, since the session’s working directory and write access move to that location.
   * **From inside a worktree** : from within a worktree session, only the `path` form is available and the target must be under `.claude/worktrees/` of the session’s repository. The same holds for a subagent with a pinned working directory, such as [`isolation: worktree`](</docs/en/sub-agents#supported-frontmatter-fields>).
   * **When the tool is missing** : once [`permissions.blockWritesOutsideWorkingDirectories`](</docs/en/settings-reference#permissions-blockwritesoutsideworkingdirectories>) is on, Claude Code removes `EnterWorktree` and `ExitWorktree` or refuses calls to them. To keep working in worktrees, see [Claude has no `EnterWorktree` tool](</docs/en/worktrees#claude-has-no-enterworktree-tool>).
@@ -595,7 +604,7 @@ WebFetch sets a `User-Agent` header beginning with `Claude-User`, and an `Accept
 
 WebSearch runs a query against Anthropic’s [web search](<https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-search-tool>) backend and returns result titles and URLs. It doesn’t fetch the result pages. To read a page Claude finds in search results, it follows up with WebFetch. The tool may issue up to eight backend searches per call. Claude can scope results with `allowed_domains` to include only certain hosts, or `blocked_domains` to exclude them. The two lists can’t be combined in a single call. When the search request hits an overloaded API, Claude Code retries it with backoff; a call that still fails returns an error result. WebSearch permission rules take no specifier. A bare `WebSearch` entry in `allow` or `deny` is the only form. The search backend is not configurable. To search with a different provider, add an [MCP server](</docs/en/mcp>) that exposes a search tool.
 
-WebSearch is available on the Claude API, [Claude Platform on AWS](</docs/en/claude-platform-on-aws>), [Claude Models on Google Cloud (Anthropic managed)](</docs/en/claude-models-on-google-cloud-anthropic-managed>), and Microsoft Foundry. On Google Cloud’s Agent Platform it works with Opus 4, Sonnet 4, Haiku 4.5, and later models. Amazon Bedrock doesn’t expose the server-side web search tool.
+WebSearch is available on the Claude API, [Claude Platform on AWS](</docs/en/claude-platform-on-aws>), [Claude Models on Google Cloud (Anthropic managed)](</docs/en/claude-models-on-google-cloud-anthropic-managed>), and Microsoft Foundry. On Google Cloud’s Agent Platform it works with Opus 4, Sonnet 4, Haiku 4.5, and later models. WebSearch isn’t available on Amazon Bedrock.
 
 ### Session search limit
 

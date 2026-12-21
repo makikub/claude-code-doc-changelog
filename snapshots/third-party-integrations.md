@@ -17,7 +17,7 @@ For a feature-by-feature breakdown of what’s available on each option, see [Fe
 
   * [Claude for Teams or Enterprise](</docs/en/authentication#claude-for-teams-or-enterprise>)
   * [Anthropic Console](</docs/en/authentication#claude-console-authentication>)
-  * [Claude apps gateway](</docs/en/claude-apps-gateway>), a self-hosted gateway that adds IdP sign-in in front of Amazon Bedrock, Claude Platform on AWS, Google Cloud’s Agent Platform, Microsoft Foundry, or the Anthropic API
+  * [Claude apps gateway](</docs/en/claude-apps-gateway>), a self-hosted gateway that adds IdP sign-in in front of your cloud provider or the Anthropic API
   * [Amazon Bedrock](</docs/en/amazon-bedrock>)
   * [Claude Platform on AWS](</docs/en/claude-platform-on-aws>)
   * [Claude Models on Google Cloud (Anthropic managed)](</docs/en/claude-models-on-google-cloud-anthropic-managed>)
@@ -57,7 +57,7 @@ If you deploy through [Amazon Bedrock](</docs/en/amazon-bedrock>), [Google Cloud
 
 Security teams can configure managed permissions for what Claude Code is and is not allowed to do. [Learn more](</docs/en/security>). To limit which of these deployment options a managed machine may use, set [`allowedProviders`](</docs/en/settings-reference#allowedproviders>) in managed settings. For example, `["bedrock"]` allows Amazon Bedrock and nothing else; a Bedrock fleet that also enables the Mantle endpoint lists `"mantle"` too. The entry says which endpoint variables also need a managed `env` pin. Requires Claude Code v2.1.285 or later.
 
-With Desktop signed in to claude.ai, a Cowork session on the user’s machine counts as [`"anthropic"`](</docs/en/settings-reference#allowedproviders>). If you leave it out of this list in an MDM policy or managed settings file, that session is refused. With it in, sessions sent to Anthropic directly also pass this list.
+With Desktop signed in to claude.ai, a Cowork session [running directly on the user’s machine](</docs/en/managed-settings#where-and-when-a-policy-applies>) counts as [`"anthropic"`](</docs/en/settings-reference#allowedproviders>). If you omit `"anthropic"` from `allowedProviders` in an MDM policy or managed settings file, that session is refused. If you include it, the list also allows sessions sent to Anthropic directly.
 
 ### Use MCP for integrations
 

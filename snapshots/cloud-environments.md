@@ -234,6 +234,7 @@ Whichever level you pick, sessions can still reach these, because each one takes
   * MCP connectors you enable in your own environments, through Anthropic’s servers
   * The hosts you listed on the environment’s network secrets, except the hosts that never get the secret
     * With the unified HIPAA configuration applied, an Owner has to allow the host first
+  * Outside the unified HIPAA configuration, domains that your organization allows in the **Everywhere** settings at [**Organization settings > Claude Tag**](<https://claude.ai/admin-settings/claude-tag>), through the agent proxy
   * The Anthropic API, for Claude Code’s own requests, even at **None** , as noted under [Security and isolation](</docs/en/claude-code-on-the-web#security-and-isolation>)
   * The Anthropic API, for calls your code makes, except the blocked calls
 
@@ -255,7 +256,7 @@ While the **Allow package managers** checkbox is checked, sessions in this envir
   * **Sessions in this environment open another organization’s public artifacts** : Claude Code fetches those from the host directly, so add it to this list.
   * **You’re configuring the local CLI or a self-hosted runner** : keep the host in that allowlist. See [network access requirements](</docs/en/network-config#network-access-requirements>) and the self-hosted [network requirements](</docs/en/self-hosted-environments-deploy#network-requirements>).
 
-Outside the unified HIPAA configuration, each environment has its own allowed-domains list, and there’s no organization-level allowlist that admins can push to every member’s environments. No [server-managed setting](</docs/en/server-managed-settings>) adds domains to an environment’s network allowlist either. To give a team one standard list, an Owner can create an organization-shared environment with **Limited** network access and that list. To stop members from using their own lists, an Owner can turn off personal environments.
+Outside the unified HIPAA configuration, each environment has its own allowed-domains list. No [server-managed setting](</docs/en/server-managed-settings>) adds domains to that list. To give a team one standard list, an Owner can create an organization-shared environment with **Limited** network access and that list. To stop members from using their own lists, an Owner can turn off personal environments.
 
 ### Network access with the unified HIPAA configuration
 

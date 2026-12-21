@@ -138,7 +138,7 @@ Place markdown files in your project’s `.claude/rules/` directory. Each file s
     │       ├── testing.md      # Testing conventions
     │       └── security.md     # Security requirements
 
-Rules without `paths` frontmatter are loaded at launch with the same priority as `.claude/CLAUDE.md`. Project rules are skipped if you exclude `project` from [`--setting-sources`](</docs/en/cli-reference>). Before v2.1.211, rules that load on demand, including path-scoped rules and rules in nested `.claude/rules/` directories, loaded even when `project` was excluded.
+Rules without `paths` frontmatter are loaded at launch with the same priority as `.claude/CLAUDE.md`. A subdirectory’s `.claude/rules/` files load on demand, like that subdirectory’s CLAUDE.md. Project rules are skipped if you exclude `project` from [`--setting-sources`](</docs/en/cli-reference>). Before v2.1.211, rules that load on demand, including path-scoped rules and rules in nested `.claude/rules/` directories, loaded even when `project` was excluded.
 
 #### Path-specific rules
 
@@ -155,7 +155,7 @@ Rules can be scoped to specific files using YAML frontmatter with the `paths` fi
     - Use the standard error response format
     - Include OpenAPI documentation comments
 
-A path-scoped rule loads when Claude uses the Read, Write, or Edit tool on a matching file. It also loads when Claude views a matching file with a Bash command that [counts as a read](</docs/en/tools-reference#edit-tool-behavior>), such as `cat` or `head` on a single file. Each pattern is relative to the rule’s base directory:
+A path-scoped rule loads when Claude uses the Read, Write, or Edit tool on a matching file. It also loads when Claude views a matching file with a Bash command that [counts as a read](</docs/en/tools-reference#edit-tool-behavior>), such as `cat` or `head` on a single file. If Claude changes a matching file with a shell command such as `sed -i`, the path-scoped rule doesn’t load. To give Claude the rule’s instructions for those changes too, put the instructions in a rule that loads when a session starts. Each pattern in `paths` is relative to the rule’s base directory:
 
   * **Project rules** : the directory that contains the rule’s `.claude` folder
   * **User-level rules** : the session’s [primary working directory](</docs/en/permissions#working-directories>)
@@ -502,7 +502,7 @@ Before v2.1.309, Claude Code didn’t apply this limit to files that load on dem
 
 ### Instructions seem lost after `/compact`
 
-Project-root CLAUDE.md survives compaction: after `/compact`, Claude re-reads it from disk and re-injects it into the session. Nested CLAUDE.md files in subdirectories and rules with `paths:` frontmatter load again on demand. If an instruction disappeared after compaction, it was given only in conversation, lives in a nested CLAUDE.md that hasn’t reloaded yet, or is a path-scoped rule that hasn’t matched a file since. Add conversation-only instructions to CLAUDE.md to make them persist. See [What survives compaction](</docs/en/context-window#what-survives-compaction>) for the full breakdown. See Write effective instructions for guidance on size, structure, and specificity.
+Project-root CLAUDE.md survives compaction: after `/compact`, Claude re-reads it from disk and re-injects it into the session. Rules with `paths:` frontmatter load again on demand, and so do a subdirectory’s CLAUDE.md and `.claude/rules/` files. If an instruction disappeared after compaction, it was given only in conversation or is in a file that loads on demand and hasn’t loaded again yet. Add conversation-only instructions to CLAUDE.md to make them persist. See [What survives compaction](</docs/en/context-window#what-survives-compaction>). See Write effective instructions for guidance on size, structure, and specificity.
 
 ## Related resources
 

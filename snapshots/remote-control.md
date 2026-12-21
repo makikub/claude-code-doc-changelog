@@ -148,7 +148,7 @@ A connected device shows the conversation in your terminal as it happens. These 
   * **Switching conversations with`/resume`**: the connected device doesn’t receive the switched-to conversation’s title or earlier history, but new messages in both directions go to and from whichever conversation is open in your terminal. To work on the original conversation from the device again, run `/resume` in your terminal and switch back to it.
   * **Pulling a session with`/teleport`**: when you pull a [cloud session](</docs/en/claude-code-on-the-web#from-cloud-to-terminal>) into your terminal with `/teleport`, the connected device doesn’t receive the pulled conversation’s earlier history. New messages in both directions go to and from the pulled conversation, which is now the one open in your terminal.
   * **Messages from your other sessions** : with [cross-session messaging](</docs/en/cross-session-messaging>), the same connection carries messages between your own sessions on different machines.
-  * **Diff of your changes** : when the session’s directory is in a git repository, a connected device’s diff pane shows your changes. On a branch that has commits ahead of the repository’s default branch, the pane shows the changes since the branch split from it, including your uncommitted edits. On the default branch itself, or on a branch that isn’t ahead of it, the pane shows only your uncommitted changes.
+  * **Diff of your changes** : when the session’s directory is in a git repository, a connected device’s diff pane shows your changes. On a branch that split from the repository’s default branch and has commits ahead of it, the pane shows the changes since the split, including your uncommitted edits. On the default branch itself, or on a branch that isn’t ahead of it, the pane shows only your uncommitted changes.
   * **Model** : when you pick a [model](</docs/en/model-config>) from a connected device, Claude Code runs the session on that model. Requires Claude Code v2.1.238 or later. A model you pick from the device’s model control applies to the current session only. When you send `/model <name>` from the device to an interactive session, Claude Code also sets your default for new sessions.
   * **Effort level** : when you set the [effort level](</docs/en/model-config#adjust-effort-level>) from a connected device, with `/effort` or the device’s effort control, Claude Code applies it to the session on your machine. If you pinned a level with `CLAUDE_CODE_EFFORT_LEVEL`, the session keeps that level. Picking a level from the effort control requires Claude Code v2.1.234 or later on your machine.
   * **Reconnecting after a connection failure** : run `/remote-control` to reconnect. If compaction rewrote the conversation or you switched conversations with `/resume` in the meantime, Claude Code archives the server session it was using. You can still find that session among your [archived sessions](</docs/en/claude-code-on-the-web#find-an-archived-session>) at claude.ai/code.
@@ -232,25 +232,12 @@ Biometric checks run on the device through the operating system or browser, the 
 
 ### Enable Trusted Devices for a Team or Enterprise organization
 
-An Owner enables the setting from the claude.ai organization settings.
+An Owner can require trusted devices for every member of a Team or Enterprise organization with the **Require trusted devices** toggle. Before you turn it on, tell members how it affects their Remote Control sessions:
 
-1
+  * **New sessions** : members need an enrolled browser, phone, or desktop app to connect to a session that starts after the toggle is on.
+  * **Running sessions** : sessions that were already running aren’t fully protected, and they can disconnect from Remote Control. Members who see the `Trusted devices now required` message start a new Remote Control session.
 
-Go to the Capabilities page
-
-Go to [**Organization settings > Capabilities > Remote sessions**](<https://claude.ai/admin-settings/capabilities>).
-
-2
-
-Turn on Require trusted devices
-
-The setting applies to every member of the organization and to Remote Control sessions started after you enable it. Sessions that were already running before the toggle was turned on are not retroactively protected. Per-team or per-project scoping is not available.
-
-3
-
-Tell members what to expect
-
-Members can be prompted to enroll a browser, phone, or desktop app the first time they use it to view or steer a new Remote Control session. Letting them know ahead of time avoids confusion.
+After you tell members, go to [**Organization settings > Capabilities > Remote sessions**](<https://claude.ai/admin-settings/capabilities>) and turn on the **Require trusted devices** toggle.
 
 ### What members see
 
@@ -288,6 +275,7 @@ Remote Control and [cloud sessions](</docs/en/claude-code-on-the-web>) both use 
 [Remote Control](</docs/en/remote-control>)| Start or drive a session from [claude.ai/code](<https://claude.ai/code>) or the Claude mobile app| Your machine (CLI, Desktop, or VS Code)| Run [`claude remote-control` or `/remote-control`](</docs/en/remote-control#start-a-remote-control-session>)| Steering in-progress work from another device
 [Channels](</docs/en/channels>)| Push events from a chat app like Telegram or Discord, or your own server| Your machine (CLI)| [Install a channel plugin](</docs/en/channels#quickstart>) or [build your own](</docs/en/channels-reference>)| Reacting to external events like CI failures or chat messages
 [Self-hosted environments](</docs/en/self-hosted-environments>)| Start a [cloud session](</docs/en/claude-code-on-the-web>) and pick your organization’s environment| Your organization’s infrastructure| [Deploy runners](</docs/en/self-hosted-environments-quickstart>), on Team and Enterprise plans| Cloud sessions that must run inside your network
+[SSH sessions](</docs/en/desktop-ssh>)| Start a session from the **Code** tab in [Claude Desktop](</docs/en/desktop>) and pick your remote machine| A machine that you can log in to with `ssh`, such as a dev box or a cloud VM| [Add an SSH connection](</docs/en/desktop-ssh#connect-to-a-remote-machine-and-start-a-session>)| Code on a remote machine, or tasks that [can keep running](</docs/en/desktop-ssh#leave-a-task-running>) after you close your laptop
 [Scheduled tasks](</docs/en/scheduled-tasks>)| Set a schedule| [CLI](</docs/en/scheduled-tasks>), [Desktop](</docs/en/desktop-scheduled-tasks>), or [cloud](</docs/en/routines>)| Pick a frequency| Recurring automation like daily reviews
 
 ## Mobile push notifications
@@ -350,6 +338,9 @@ While you type in the connected terminal, Claude Code skips mobile push notifica
     * `/advisor`, from v2.1.260: pass the model as an argument, for example `/advisor opus`, or pass `off` to turn the advisor off. Both forms apply to the current session only and leave your saved default unchanged. With no argument, it prints the current advisor as text instead of opening the picker.
     * `/output-style`, from v2.1.269: pass the style name as an argument, for example `/output-style concise`, or run it with no argument to list the styles. From mobile and web, you can list and select only [built-in styles](</docs/en/output-styles#built-in-output-styles>). To use a [custom style](</docs/en/output-styles#create-a-custom-output-style>), select it in the session itself.
     * `/focus`, from v2.1.281: pass `on` or `off` as an argument, for example `/focus on`, or run it with no argument to toggle the [focus view](</docs/en/commands#all-commands>). Both forms apply to the current session only and leave your saved selection unchanged.
+    * `/plan` and `/subtask`, from v2.1.345 with [feature-flag fetching](</docs/en/env-vars#features-that-need-feature-flag-fetching>) on: pass the task as an argument, for example `/plan fix the auth bug`.
+    * [`/autofix-pr`](</docs/en/claude-code-on-the-web#auto-fix-pull-requests>), from v2.1.345 with feature-flag fetching on: select **Start auto-fix** when the app asks, then give your instructions in the cloud session that starts.
+    * [`/ultrareview`](</docs/en/ultrareview>) in the mobile app only, from v2.1.345 with feature-flag fetching on: select **Run ultrareview** when the app asks.
 
 ## Authorize a connector again from your shell
 

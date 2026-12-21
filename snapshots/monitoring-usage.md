@@ -572,7 +572,7 @@ Each metric includes the standard attributes listed above. Metrics with addition
 
 #### Session counter
 
-Incremented at the start of each session. To count people instead, see Usage monitoring. **Attributes** :
+Incremented at the start of each session. To count active users instead, see Usage monitoring. **Attributes** :
 
   * All standard attributes
   * `start_type`: How the session was started. One of `"fresh"`, `"resume"`, `"continue"`, or `"agents_view"`. The `"agents_view"` value identifies the `claude agents` dashboard process, a user-launched local UI rather than a conversational session. Filter on this value to separate UI process launches from conversational sessions in your dashboards.
@@ -1293,7 +1293,12 @@ In an interactive session in a folder you haven’t [trusted](</docs/en/permissi
     * `"gateway_rejected"`: a [Claude apps gateway](</docs/en/claude-apps-gateway>) answered the managed settings load with HTTP 403
     * `"version_below_minimum"`: this version of Claude Code is below [`requiredMinimumVersion`](</docs/en/settings-reference#requiredminimumversion>) or above [`requiredMaximumVersion`](</docs/en/settings-reference#requiredmaximumversion>)
     * `"_OTHER"`: a cause that has no dedicated value, such as a gateway settings load that failed for another reason
-  * `managed_settings.sources`: every managed source that delivers at least one [policy key](</docs/en/managed-settings#how-claude-code-combines-managed-sources>), highest priority first, including sources whose keys don’t take effect under `first-wins`. Values are `"remote"`, `"plist"` or `"hklm"` for the MDM or OS-level policy, `"file"` for managed settings files and drop-ins, `"parent"` when an [embedding host](</docs/en/managed-settings#let-an-embedding-host-add-policy>) supplies settings, and `"hkcu"` for the [Windows HKCU registry value](</docs/en/managed-settings#where-each-mechanism-stores-the-policy>) when Claude Code [reads it](</docs/en/managed-settings#how-claude-code-combines-managed-sources>). A source that carries only control keys, or that Claude Code couldn’t read, isn’t listed. Emitted as an array of strings, empty when no managed source delivers a policy key
+  * `managed_settings.sources`: every managed source that delivers at least one [policy key](</docs/en/managed-settings#how-claude-code-combines-managed-sources>), highest priority first, including sources whose keys don’t take effect under `first-wins`. A source that carries only control keys, or that Claude Code couldn’t read, isn’t listed. Emitted as an array of strings, empty when no managed source delivers a policy key. The values are:
+    * `"remote"`: server-managed or gateway-delivered settings
+    * `"plist"` or `"hklm"`: the MDM or OS-level policy
+    * `"file"`: managed settings files and drop-ins
+    * `"parent"`: settings an [embedding host](</docs/en/managed-settings#let-an-embedding-host-add-policy>) supplies
+    * `"hkcu"`: the [Windows HKCU registry value](</docs/en/managed-settings#where-each-mechanism-stores-the-policy>), when Claude Code [selects it](</docs/en/managed-settings#how-claude-code-combines-managed-sources>)
   * `managed_settings.source_behavior`: the [`managedSourcesBehavior`](</docs/en/settings-reference#managedsourcesbehavior>) value Claude Code read, `"first-wins"` or `"merge"`. `"first-wins"` when no source sets the key
   * `managed_settings.helper.state`: state of the policy helper that the selected MDM or file source configures:
     * `"ok"`: the helper’s output serves as the managed settings

@@ -351,7 +351,7 @@ Parameter| Description| Required
 ---|---|---
 `prompt`| Instructions for Claude, as plain text or a [skill](</docs/en/skills>) invocation. When omitted, Claude responds to the trigger phrase instead| No
 `claude_args`| CLI arguments passed to Claude Code| No
-`anthropic_api_key`| Claude API key| For the Claude API, unless you use `claude_code_oauth_token` or workload identity federation. Not used for Bedrock, Agent Platform, or Foundry
+`anthropic_api_key`| Claude API key| For the Claude API, unless you use `claude_code_oauth_token` or workload identity federation. Not used for Bedrock, Agent Platform, or Foundry. For an [LLM gateway](</docs/en/llm-gateway-connect#github-actions>), set the credential in the step’s `env` block
 `claude_code_oauth_token`| OAuth token for authenticating with a Claude subscription, generated with `claude setup-token`| No
 `github_token`| Token for GitHub operations. When omitted, the Claude Code GitHub Action authenticates as the Claude GitHub App| No
 `plugin_marketplaces`| Newline-separated list of plugin marketplace Git URLs| No
