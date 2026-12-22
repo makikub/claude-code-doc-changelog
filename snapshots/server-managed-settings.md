@@ -33,7 +33,7 @@ In the claude.ai console, go to [**Organization settings > Claude Code > Managed
 
 Define your settings
 
-Add your configuration as JSON. All [settings available in `settings.json`](</docs/en/settings-reference#all-settings>) are supported except those restricted to OS-level policy delivery; see Current limitations for that short list. This includes [hooks](</docs/en/hooks>), [environment variables](</docs/en/env-vars>), and [managed-only settings](</docs/en/managed-settings#managed-only-settings>) like `allowManagedPermissionRulesOnly`.This example enforces a permission deny list, prevents users from bypassing permissions, and restricts permission rules to those defined in managed settings. The `Bash(curl *)` rule matches `curl` [as Claude writes it](</docs/en/permissions#bash-rule-limits>), not `/usr/bin/curl` or `sh -c 'curl …'`; for network enforcement that doesn’t depend on the command text, add a [`sandbox` block with `allowManagedDomainsOnly`](</docs/en/sandboxing#configure-the-sandbox-for-your-organization>).
+Add your configuration as JSON. All [settings available in `settings.json`](</docs/en/settings-reference#all-settings>) are supported except those restricted to OS-level policy delivery; see Current limitations for that short list. This includes [hooks](</docs/en/hooks>), [environment variables](</docs/en/env-vars>), and [managed-only settings](</docs/en/managed-settings#managed-only-settings>) like `allowManagedPermissionRulesOnly`.This example enforces a permission deny list, turns off `bypassPermissions` mode, and limits which [permission rules](</docs/en/settings-reference#allowmanagedpermissionrulesonly>) from developers’ settings apply:
 
     {
       "permissions": {
@@ -48,7 +48,7 @@ Add your configuration as JSON. All [settings available in `settings.json`](</do
       "allowManagedPermissionRulesOnly": true
     }
 
-Hooks use the same format as in `settings.json`.This example runs an audit script after `Edit` and `Write` tool calls across the organization:
+The first deny rule matches `curl` [as Claude writes it](</docs/en/permissions#bash-rule-limits>) and misses `sh -c 'curl …'`. For network enforcement that doesn’t depend on the command text, add a [sandbox block with `allowManagedDomainsOnly`](</docs/en/sandbox-admin-config>).Hooks use the same format as in `settings.json`.This example runs an audit script after `Edit` and `Write` tool calls across the organization:
 
     {
       "hooks": {

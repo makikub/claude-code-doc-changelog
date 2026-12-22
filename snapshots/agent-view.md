@@ -438,10 +438,9 @@ Outside a git repository, sessions write to the working directory directly and a
 
   * **Commit and push** : Claude commits without asking, and pushes the branch when the repository has a remote.
   * **Draft pull request** : Claude opens one when the task calls for it, and the `#N` label appears on the row.
-  * **Never** : pushing to `main` or `master`, force-pushing, and merging.
   * **Your git instructions take precedence** : if the task, `CLAUDE.md`, or [memory](</docs/en/memory>) says you handle committing or pushing yourself, Claude leaves git to you.
 
-A session editing a checkout it didn’t isolate itself still asks before committing or switching branches. This applies when isolation is set to `"none"`, when the worktree move failed, or when the session started inside a worktree that already existed. Whatever the task, Claude ends the job with a report saying what it did and where the work is: a path, a branch, a pull request, or the answer itself.
+Whatever the task, Claude ends the job with a report saying what it did and where the work is: a path, a branch, a pull request, or the answer itself.
 
 #### What deleting a session removes
 
@@ -582,7 +581,12 @@ Command| Purpose
 
 ### List sessions as JSON
 
-`claude agents --json` prints active sessions as a JSON array and exits: every live session, plus background sessions that are still working or blocked even when their process has exited. Add `--all` to also include completed background sessions, and `--cwd <path>` to limit the list to sessions started under that directory. Each entry describes one session:
+`claude agents --json` prints these sessions as a JSON array and exits:
+
+  * Sessions with a running process. If you share `~/.claude` between several machines or containers, a running session [can be missing](</docs/en/claude-directory#cleaned-up-automatically>).
+  * Background sessions in the `working` or `blocked` state that have no running process.
+
+Add `--all` to also include completed background sessions, and `--cwd <path>` to limit the list to sessions started under that directory. Each entry describes one session:
 
 Field| Present| Description
 ---|---|---
@@ -688,7 +692,7 @@ When [transcript cleanup](</docs/en/settings-reference#cleanupperioddays>) has r
 
 These messages mean another Claude Code process on this machine has the stopped session’s saved conversation open, so agent view and `claude attach` won’t open the session:
 
-  * `Can't open — this session is running in another terminal`: another process has the conversation open, such as a `claude -p` run or a terminal where you resumed it. Continue in that terminal, or exit that process or let it finish, then open the session again.
+  * `Can't open — this session is running in`: another process has the conversation open, such as a `claude -p` run or a terminal where you resumed it. Continue the conversation where it’s running. Otherwise, exit that process or let it finish, then open the session again.
   * `This conversation is already open in another running Claude session`: another background session has the conversation open. Use that session, or stop it and open this session again.
 
 Claude Code saves a reply you typed with the refused attempt, except one prefixed with `!` or `/`, and sends it the next time the session starts.

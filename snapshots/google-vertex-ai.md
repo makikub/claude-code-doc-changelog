@@ -73,6 +73,13 @@ Request access to Claude models in Google Cloud’s Agent Platform:
   3. Request access to desired Claude models (for example, Claude Sonnet 4.6)
   4. Wait for approval (may take 24-48 hours)
 
+#### Data sharing on Agent Platform
+
+Claude Opus 5.6, the default Opus model, is a [Covered Model](<https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements>). Unless Anthropic or Google has confirmed that your project can use it with zero data retention, you must share its prompts and responses with Anthropic. Shared prompts and responses are retained for at least 30 days. If your project isn’t confirmed, Agent Platform rejects requests to this model until you turn on data sharing, with a 403 error that says it `requires data sharing`. You can resolve the error in the following ways:
+
+  * **Switch to Claude Opus 5.5** : if you need zero data retention, [set your model](</docs/en/model-config#setting-your-model>) to `claude-opus-5-5`. Keep it there until your Google Cloud or Anthropic account team confirms that your project can use Claude Opus 5.6 with zero data retention.
+  * **Turn on data sharing** : open the Claude Opus 5.6 page from [Anthropic’s Claude on Google Cloud models](<https://docs.cloud.google.com/gemini/platform/models/partner-models/claude>) and follow its data sharing step for each location you use.
+
 ### 3\. Configure GCP credentials
 
 Claude Code uses standard [Google Cloud authentication](<https://cloud.google.com/docs/authentication>). Claude Code supports [X.509 certificate-based Workload Identity Federation](<https://cloud.google.com/iam/docs/workload-identity-federation-with-x509-certificates>) through the same Application Default Credentials chain. Set `GOOGLE_APPLICATION_CREDENTIALS` to the path of your credential configuration file.
@@ -110,7 +117,7 @@ Set the following environment variables:
 
 Most model versions have a corresponding `VERTEX_REGION_CLAUDE_*` variable, listed in the [environment variables reference](</docs/en/env-vars#variables>). Check [Google Cloud’s Agent Platform Model Garden](<https://console.cloud.google.com/vertex-ai/model-garden>) to determine which models support global endpoints versus regional only. If a region value isn’t shaped like a region or location name, such as a value with a slash, dot, or space, Claude Code treats it as unset. Each variable then falls back to a different source:
 
-  * `VERTEX_REGION_CLAUDE_*`: falls back to `CLOUD_ML_REGION`
+  * `VERTEX_REGION_CLAUDE_*`: falls back to the variable that its [reference row](</docs/en/env-vars#variables>) names, if any, then to `CLOUD_ML_REGION`
   * `CLOUD_ML_REGION`: falls back to `us-east5`
 
 [Prompt caching](</docs/en/prompt-caching>) is enabled automatically. To disable it, set `DISABLE_PROMPT_CACHING=1`. To request a 1-hour cache TTL instead of the 5-minute default, set `ENABLE_PROMPT_CACHING_1H=1`; cache writes with a 1-hour TTL are billed at a higher rate. To set different TTLs for your main conversation and for the requests Claude Code makes outside it, [choose the TTL yourself](</docs/en/prompt-caching#choose-the-ttl-yourself>). To raise your rate limits, contact Google Cloud support. When using Google Cloud’s Agent Platform, the `/logout` command is unavailable since authentication is handled through Google Cloud credentials. Claude Code decides between [MCP tool search](</docs/en/mcp#scale-with-mcp-tool-search>) and upfront loading by model generation:
@@ -122,7 +129,7 @@ Most model versions have a corresponding `VERTEX_REGION_CLAUDE_*` variable, list
 
 Pin specific model versions when deploying to multiple users. Without pinning, model aliases such as `sonnet` and `opus` resolve to Claude Code’s built-in default for Google Cloud’s Agent Platform, which can lag the newest release and may not yet be enabled in your project. Claude Code falls back to an earlier or lower-tier model at startup when the default is unavailable, but pinning lets you control when your users move to a new model.
 
-Set these environment variables to specific Google Cloud’s Agent Platform model IDs. Without `ANTHROPIC_DEFAULT_OPUS_MODEL`, the `opus` alias on Google Cloud’s Agent Platform resolves to Opus 5.5, and without `ANTHROPIC_DEFAULT_SONNET_MODEL`, the `sonnet` alias resolves to Sonnet 5.5. Without `ANTHROPIC_DEFAULT_HAIKU_MODEL`, the `haiku` alias resolves to Haiku 4.5. To use Haiku 5.5, run `claude --model claude-haiku-5-5` from your shell on v2.1.293 or later. This example pins each alias to a specific version:
+To pin a model version, set the `ANTHROPIC_DEFAULT_*_MODEL` environment variables to specific Agent Platform model IDs. For each alias’s default version on Google Cloud’s Agent Platform, see [Model aliases](</docs/en/model-config#model-aliases>). To use Haiku 5.5, run `claude --model claude-haiku-5-5` from your shell on v2.1.293 or later. This example pins each alias to a specific version:
 
     export ANTHROPIC_DEFAULT_OPUS_MODEL='claude-opus-4-8'
     export ANTHROPIC_DEFAULT_SONNET_MODEL='claude-sonnet-5'
@@ -132,10 +139,10 @@ For current and legacy model IDs, see [Models overview](<https://platform.claude
 
 Model type| Default value
 ---|---
-Primary model| `claude-opus-5-5`
-Small/fast model| `claude-sonnet-5-5`
+Primary model| `claude-opus-5-6`
+Small/fast model| `claude-sonnet-5-6`
 
-Before v2.1.280, the primary model on Google Cloud’s Agent Platform defaulted to Opus 5 and the `opus` alias resolved to Opus 5 from v2.1.219. Before v2.1.332, the `sonnet` alias and the small/fast model on Google Cloud’s Agent Platform were Sonnet 4.5. Background tasks such as session title generation use the small/fast model, normally a Haiku-class model. On Google Cloud’s Agent Platform, Claude Code uses the default Sonnet model for background tasks because Haiku may not be enabled in every project or region. Two selections change which model carries them:
+Before v2.1.332, the `sonnet` alias and the small/fast model on Google Cloud’s Agent Platform were Sonnet 4.5. Background tasks such as session title generation use the small/fast model, normally a Haiku-class model. On Google Cloud’s Agent Platform, Claude Code uses the default Sonnet model for background tasks because Haiku may not be enabled in every project or region. Two selections change which model carries them:
 
   * When you select a primary model with `--model`, `ANTHROPIC_MODEL`, or the `model` setting, background tasks use that model. When Claude Code starts the session on the model you set with [`ANTHROPIC_DEFAULT_MODEL`](</docs/en/model-config#set-a-default-model-for-new-sessions>), background tasks use that model too. Setting `ANTHROPIC_DEFAULT_OPUS_MODEL` without `ANTHROPIC_DEFAULT_SONNET_MODEL` also counts as a selection, because the built-in Sonnet model may not be enabled in a project that steers its own Opus.
   * To use Haiku for background tasks, set `ANTHROPIC_DEFAULT_HAIKU_MODEL` to a model ID that is available in your project.
@@ -153,20 +160,25 @@ Start Claude Code and run `/status` to confirm the setup. The `API provider` lin
 
 ## Startup model checks
 
-When Claude Code starts with Google Cloud’s Agent Platform configured, it verifies that the models it intends to use are accessible in your project. You may have pinned a model version that is older than the current Claude Code default. If your project can invoke the newer version, Claude Code prompts you to update the pin:
+At startup, Claude Code checks that your project can use the models it plans to run. The result depends on whether you pinned a model version:
 
-  * **If you accept** : Claude Code writes the new model ID to your [user settings file](</docs/en/settings>) and restarts
-  * **If you decline** : Claude Code remembers your choice until the next default version change
+  * **You pinned an older model version** : if your project can invoke the newer version, Claude Code prompts you to update the pin. If you accept, Claude Code writes the new model ID to your [user settings file](</docs/en/settings>) and restarts.
+  * **You didn’t pin, and the default model isn’t available** : Claude Code shows a notice and uses an earlier model version for that session, or a Sonnet model if no Opus version is available. To stop the notice, enable the model that it names or pin a version of that model.
+  * **You didn’t pin, and you have no quota for the default model** : requests can fail until you raise the quota or pin a model version.
 
-For a pin in the `env` block of [managed settings](</docs/en/managed-settings>), Claude Code runs no check and shows no prompt. If the update prompt still appears for this pin, update Claude Code to v2.1.314 or later. Before v2.1.314, the managed pin stayed in effect after you accepted, so the prompt came back at the next start. If you have not pinned a model and the current default is unavailable in your project, Claude Code falls back for the current session and shows a notice. It tries earlier versions of the default model first and, when the default is an Opus model and no Opus version is available, falls back to the default Sonnet model. The fallback is not persisted. Enable the newer model in [Model Garden](<https://console.cloud.google.com/vertex-ai/model-garden>) or pin a version to make the choice permanent.
+Claude Code doesn’t prompt you to update these pins:
+
+  * A pin in the `env` block of [managed settings](</docs/en/managed-settings>)
+  * On v2.1.354 or later, a pin in the `env` block of project settings, local settings, or settings that you pass with `--settings`
+  * On v2.1.354 or later, a pin whose `VERTEX_REGION_CLAUDE_*` variable names a region other than `global`, your default region, or the newer version’s region
 
 ### Start a session on a specific model
 
-When you start the session on a specific Sonnet or Opus version, for example with `--model`, `ANTHROPIC_MODEL`, or the [`model` setting](</docs/en/settings-reference#model>), that version acts as the session’s pinned default for the matching `sonnet` or `opus` alias. Claude Code skips the availability check for the built-in default your model replaces and starts on the model you configured, with no fallback notice. When you start a session on a model alias such as `opus` or on a model ID Claude Code doesn’t recognize, that value doesn’t act as a pin.
+If you [start a session](</docs/en/model-config#setting-your-model>) on a specific Sonnet or Opus version, such as with `--model`, Claude Code pins the matching alias to that version for the session. It also skips the startup check for the default that your model replaces. An alias that you already pinned keeps its version. When you start a session on a model alias such as `opus` or on a model ID Claude Code doesn’t recognize, that value doesn’t act as a pin.
 
 ### Remembered model refusals
 
-When the startup model checks find a model your project can’t invoke, Claude Code can remember the refusal on this machine for up to a day. Once ten minutes have passed since the last check, Claude Code checks a remembered refusal of a current default model again at launch. A default your administrator re-enables then comes back. To turn the memory off, set [`CLAUDE_CODE_SKIP_MODEL_ACCESS_MEMORY=1`](</docs/en/env-vars>).
+When the startup model checks find a model your project can’t invoke, Claude Code can remember the refusal on this machine for up to a day. If your administrator re-enables a current default model, start Claude Code at least ten minutes after the last check to use the model again. To stop Claude Code from remembering refusals, set [`CLAUDE_CODE_SKIP_MODEL_ACCESS_MEMORY=1`](</docs/en/env-vars>).
 
 ### When your organization enforces a model allowlist
 

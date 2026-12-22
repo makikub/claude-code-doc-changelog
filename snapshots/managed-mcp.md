@@ -204,7 +204,7 @@ With [gateway sign-in](</docs/en/claude-apps-gateway-config#precedence-with-othe
 
 The `allowedMcpServers` and `deniedMcpServers` lists filter which configured servers can load. Some servers skip the allowlist. Both lists also filter servers a user passes with the [`--mcp-config`](</docs/en/cli-reference#cli-flags>) flag, other than in-process `type: "sdk"` entries. The `--strict-mcp-config` flag doesn’t bypass either list. To make the allowlist authoritative, set `allowedMcpServers` and `allowManagedMcpServersOnly: true` together in a [managed settings source](</docs/en/admin-setup#decide-how-settings-reach-devices>). If you leave the `allowManagedMcpServersOnly` setting off, users can broaden your allowlist from any settings file, including `~/.claude/settings.json`. See Restrict the allowlist to managed settings only.
 
-`allowManagedMcpServersOnly` is separate from `allowManagedPermissionRulesOnly`, which locks down [permission rules](</docs/en/permissions#managed-settings>) only. Setting that flag does not enforce the MCP allowlist.
+Setting the `allowManagedPermissionRulesOnly` key, which governs [permission rules](</docs/en/permissions#managed-settings>), doesn’t enforce the MCP allowlist.
 
 ### Match servers by URL, command, or name
 

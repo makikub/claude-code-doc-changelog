@@ -274,7 +274,7 @@ A cloud session can’t reach a domain| An Owner sets which domains cloud sessio
 `claude --cloud` refuses to upload a local repository| Uploading a local repository is off. To start the session from GitHub, the developer [connects GitHub](</docs/en/web-quickstart#connect-github>) if they haven’t, which needs an Owner to turn GitHub on. Then have the Claude GitHub App installed on the repository and push the branch
 `/web-setup` is unavailable| Quick setup is off. Developers connect GitHub in the browser instead
 The WebFetch tool is unavailable| WebFetch is off in cloud sessions too
-[Code Review](</docs/en/code-review>), [ultrareview](</docs/en/ultrareview>), and [self-hosted environments](</docs/en/self-hosted-environments>) are unavailable| No setting turns them on
+[`/big-bets`](</docs/en/claude-code-on-the-web#big-bets>), [Code Review](</docs/en/code-review>), [ultrareview](</docs/en/ultrareview>), and [self-hosted environments](</docs/en/self-hosted-environments>) are unavailable| No setting turns them on
 A cloud session can’t be shared| Session sharing is off until an Owner turns on **Share cloud sessions** at [**Organization settings > Data and privacy**](<https://claude.ai/admin-settings/data-privacy-controls>)
 
 ## What developers see in Claude Code
@@ -287,7 +287,6 @@ The WebFetch tool is unavailable| WebFetch is off. Web search still works
 `--cloud`, `/teleport`, and [Remote Control](</docs/en/remote-control>) are refused| [Cloud sessions](</docs/en/claude-code-on-the-web>) and Remote Control are off. An Owner can turn them on once the unified HIPAA configuration is applied
 `/feedback` and `/bug` are unavailable| Feedback submission is off
 Claude can’t publish an [artifact](</docs/en/artifacts>)| Artifact publishing is off
-MCP tools load into context upfront| [MCP tool search](</docs/en/mcp#configure-tool-search>) is off. Neither `ENABLE_TOOL_SEARCH` nor managed settings turns it back on
 An MCP server or hook that reads `ANTHROPIC_API_KEY` stops authenticating| Claude Code removes Anthropic credentials from the processes it starts
 Restrictions remain after `/login` to a different organization| The HIPAA status lasts until Claude Code restarts
 

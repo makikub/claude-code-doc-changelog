@@ -338,9 +338,13 @@ For a task that runs in your organization’s self-hosted environment, see [Perm
 When a run starts a new session on Anthropic’s cloud, that session begins in [auto mode](</docs/en/permission-modes#eliminate-prompts-with-auto-mode>) unless auto mode is unavailable. In auto mode, a classifier model allows or blocks actions that would otherwise wait for your approval. A run still stops and waits for an answer in cases such as these:
 
   * **Actions that prompt even in auto mode** : for example, an action that matches an [ask rule](</docs/en/permissions#manage-permissions>). See [How auto mode evaluates actions](</docs/en/permission-modes#how-auto-mode-evaluates-actions>)
-  * **Repeated blocks** : one block doesn’t end the run. Once blocks reach auto mode’s [repeated-block thresholds](</docs/en/permission-modes#repeated-block-thresholds>), a permission prompt appears in the run’s session and waits until someone answers it
+  * **Repeated blocks** : once blocks reach auto mode’s [repeated-block thresholds](</docs/en/permission-modes#repeated-block-thresholds>), a permission prompt appears in the run’s session and waits until someone answers it
 
-If auto mode is unavailable, such as when your organization turned it off or the task’s model doesn’t support it, the run keeps the permission mode it launched in. To answer a waiting prompt, open the run from the task’s detail page. In a [project](</docs/en/claude-projects>), a run can continue a thread rather than start a new session. That run keeps whatever permission mode the thread is in at the time. When that thread was made, it started in auto mode unless auto mode was unavailable. To answer a prompt waiting in that thread, see [Unblock a thread waiting on approval](</docs/en/claude-projects#unblock-a-thread-waiting-on-approval>).
+If auto mode is unavailable, such as when your organization turned it off or the task’s model doesn’t support it, the run keeps the permission mode it launched in. To answer a waiting prompt, open the run from the task’s detail page.
+
+If your organization [set a connector tool to `ask`](</docs/en/mcp#organization-controls-on-connector-tools>), a scheduled task can run without that tool instead of waiting for your approval. If the task needs the tool, ask an [Owner](</docs/en/server-managed-settings#access-control>) to remove the `ask` restriction.
+
+In a [project](</docs/en/claude-projects>), a run can continue a thread rather than start a new session. That run keeps whatever permission mode the thread is in at the time. To answer a permission prompt waiting in that thread, see [Unblock a thread waiting on approval](</docs/en/claude-projects#unblock-a-thread-waiting-on-approval>).
 
 ### When a run publishes an artifact without asking
 

@@ -11,7 +11,7 @@ Claude apps gateway is Anthropic’s own [gateway](</docs/en/gateways>), tested 
   * **Telemetry** : each configured destination receives [OpenTelemetry Protocol (OTLP) metrics](</docs/en/monitoring-usage>) with token counts, model, and user identity by default, with logs and traces as per-destination opt-ins.
   * **Upstream routing** : clients speak the Anthropic Messages API to the gateway, and the gateway translates for each upstream, with failover between them. An upstream can be Amazon Bedrock, [Claude Platform on AWS](</docs/en/claude-platform-on-aws>), [Claude Models on Google Cloud (Anthropic managed)](</docs/en/claude-apps-gateway-config#claude-models-on-google-cloud-anthropic-managed>), Google Cloud’s Agent Platform, Microsoft Foundry, or the Anthropic API. You can change regions, providers, or failover order without developers noticing or reconfiguring.
 
-The gateway’s own data plane sends nothing to Anthropic infrastructure unless the Anthropic API is a configured upstream. You control where telemetry, audit logs, managed settings, and your developers’ IdP identity go, and the gateway sends none of them to Anthropic. For the remaining traffic the CLI process can send and how to close it, see [Compliance posture](</docs/en/claude-apps-gateway-deploy#compliance-posture>).
+To see which data reaches Anthropic, see [Data flow](</docs/en/claude-apps-gateway-deploy#data-flow>).
 
 ### Other gateway implementations
 
@@ -93,12 +93,11 @@ gateway.yaml
                                                # (IRSA, EC2/ECS task role, env vars, ~/.aws)
 
     # Models are translated per upstream automatically. The built-in catalog
-    # maps claude-opus-4-8 to us.anthropic.claude-opus-4-8 and so on for every
-    # Bedrock-supported Claude model. Set false and add a `models:` list to
-    # expose only specific models.
+    # maps claude-opus-4-8 to us.anthropic.claude-opus-4-8, for example.
+    # Set false and add a `models:` list to expose only specific models.
     auto_include_builtin_models: true
 
-The gateway reads secrets through `${ENV_VAR}` expansion, so you can keep this file in version control. For provisioned-throughput ARNs or non-US regions, add a [`models`](</docs/en/claude-apps-gateway-config#models>) block.
+The gateway reads secrets through `${ENV_VAR}` expansion, so you can keep this file in version control. For provisioned-throughput ARNs, non-US regions, or [Opus 5.6 and Sonnet 5.6](</docs/en/claude-apps-gateway-config#offer-a-later-opus-or-sonnet>), add a [`models`](</docs/en/claude-apps-gateway-config#models>) block.
 
 The Amazon Bedrock upstream needs an AWS principal with `bedrock:InvokeModel` and `bedrock:InvokeModelWithResponseStream` on both the `inference-profile/us.anthropic.*` ARNs and the underlying `foundation-model/anthropic.*` ARNs. It also needs Anthropic’s one-time use case form submitted for the account from the Bedrock console’s Model catalog.Supply the credential with IRSA on EKS, an ECS task role, or an EC2 instance profile rather than static keys. See [Amazon Bedrock](</docs/en/claude-apps-gateway-config#amazon-bedrock>) for the IAM details.
 
@@ -307,7 +306,12 @@ Claude Desktop runs its tabs on embedded Claude Code sessions and sends their mo
 
 #### Which machines need the opt-in
 
-Machines that only run Claude Desktop need it. Claude Desktop applies the model list and the disabled-tools list to embedded sessions itself, but the egress allowlist reaches them only as parent settings, in the form of `WebFetch` domain rules and sandbox network rules. Without the opt-in, those sessions run without the egress restriction, and nothing warns you. The gateway still rejects inference requests for models the policy doesn’t grant. A plugin marketplace allowlist also reaches embedded sessions only as parent settings. When you turn user-added plugin marketplaces off in Claude Desktop’s managed configuration, Claude Desktop 2.16120.0 or later hides marketplaces your organization didn’t provision and refuses installs from them. To stop embedded sessions from loading plugins already installed from those marketplaces, it sends them a `strictKnownMarketplaces` list as parent settings. Without the opt-in, Claude Code ignores that list, and those plugins keep loading. On a machine with client-side managed settings, the opt-in depends on the session type:
+Machines that only run Claude Desktop need the `parentSettingsBehavior: "merge"` opt-in. A Code tab session under a [`cli` policy](</docs/en/claude-apps-gateway-config#choose-cli-or-code>) can get the [egress allowlist](</docs/en/claude-apps-gateway-config#claude-desktop-overlay>) only as [parent settings](</docs/en/managed-settings#let-an-embedding-host-add-policy>), in two forms:
+
+  * `WebFetch` domain rules, which allow listed hosts and don’t block others
+  * Sandbox network rules, which limit shell commands where the [sandbox](</docs/en/sandboxing>) runs
+
+When Claude Code ignores parent settings, a Code tab session under a `cli` policy loses both kinds of rules. Claude Desktop still applies the model list and the disabled-tools list to embedded sessions. The gateway still rejects inference requests for models the policy doesn’t grant. A plugin marketplace allowlist also reaches embedded sessions only as parent settings. When you turn user-added plugin marketplaces off in Claude Desktop’s managed configuration, Claude Desktop 2.16120.0 or later hides marketplaces your organization didn’t provision and refuses installs from them. To stop embedded sessions from loading plugins already installed from those marketplaces, it sends them a `strictKnownMarketplaces` list as parent settings. Without the opt-in, Claude Code ignores that list, and those plugins keep loading. On a machine with client-side managed settings, the opt-in depends on the session type:
 
   * **Cowork sessions, and Code tab sessions under a[`cli` policy](</docs/en/claude-apps-gateway-config#choose-cli-or-code>)**: set the opt-in. For a Code tab session over SSH, set it on the remote host.
   * **Sessions that developers sign in to through`/login`**: each one fetches its policy from the gateway without the opt-in.
@@ -374,7 +378,7 @@ If you use an OS policy, such as an HKLM registry policy or a managed-preference
 
 #### Lock behavior across sources
 
-Setting one lock doesn’t restrict the others; each key is documented in the [settings reference](</docs/en/settings-reference#all-settings>). From an admin source below the winner, the two sandbox locks still apply, and `allowManagedPermissionRulesOnly` still blocks parent-supplied allow rules and `additionalDirectories`. On Claude Code v2.1.273 or later, the MCP server lock also applies from a source below the winner, and while it is on, the managed `allowedMcpServers` list comes from the highest-priority admin source that sets one. The hooks lock and `allowManagedPermissionRulesOnly`’s effect on the developer’s own rules need the winning source by default; under the `managedSourcesBehavior` merge opt-in in [how Claude Code combines managed sources](</docs/en/managed-settings#how-claude-code-combines-managed-sources>), Claude Code applies the strictest value any source sets for every lock. On [`policyHelper`](</docs/en/settings-reference#policyhelper>) fleets, Claude Code reads the locks from the helper’s output alone. Each lock makes Claude Code ignore the developer’s own entries for that setting, so include your organization’s allowlists next to the locks:
+Setting one lock doesn’t restrict the others; each key is documented in the [settings reference](</docs/en/settings-reference#all-settings>). From an admin source below the winner, the two sandbox locks still apply, and `allowManagedPermissionRulesOnly` still blocks parent-supplied allow rules and `additionalDirectories`. On Claude Code v2.1.273 or later, the MCP server lock also applies from a source below the winner, and while it is on, the managed `allowedMcpServers` list comes from the highest-priority admin source that sets one. The hooks lock and `allowManagedPermissionRulesOnly`’s effect on the developer’s own rules need the winning source by default; under the `managedSourcesBehavior` merge opt-in in [how Claude Code combines managed sources](</docs/en/managed-settings#how-claude-code-combines-managed-sources>), Claude Code applies the strictest value any source sets for every lock. On [`policyHelper`](</docs/en/settings-reference#policyhelper>) fleets, Claude Code reads the locks from the helper’s output alone. Include your organization’s allowlists next to the locks:
 
   * **Network domains** : locking with an empty managed domain list blocks all sandboxed outbound traffic.
   * **MCP servers** : the lock blocks servers only when a managed source or the parent-supplied settings include an `allowedMcpServers` list.

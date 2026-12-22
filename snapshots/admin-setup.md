@@ -61,7 +61,7 @@ Managed settings can lock down tools, turn on sandboxing, restrict MCP servers a
 Control| What it does| Key settings
 ---|---|---
 [Permission rules](</docs/en/permissions>)| Allow, ask, or deny specific tools and commands| `permissions.allow`, `permissions.deny`
-[Permission lockdown](</docs/en/permissions#managed-only-settings>)| Make managed settings the [only settings source of permission rules](</docs/en/settings-reference#allowmanagedpermissionrulesonly>). Disable `--dangerously-skip-permissions`| `allowManagedPermissionRulesOnly`, `permissions.disableBypassPermissionsMode`
+[Permission lockdown](</docs/en/permissions#managed-only-settings>)| Limit which [permission rules](</docs/en/settings-reference#allowmanagedpermissionrulesonly>) from developers’ settings apply. Disable `--dangerously-skip-permissions`| `allowManagedPermissionRulesOnly`, `permissions.disableBypassPermissionsMode`
 [Starting permission mode](</docs/en/permission-modes#which-mode-a-session-starts-in>)| Choose the permission mode your developers’ terminal sessions start in instead of the built-in starting permission mode, or remove auto mode. [Switch permission modes](</docs/en/permission-modes#switch-permission-modes>) lists when the VS Code extension reads a `defaultMode` you set| `permissions.defaultMode`, `permissions.disableAutoMode`
 [Sandboxing](</docs/en/sandboxing>)| OS-level filesystem and network isolation with domain allowlists| `sandbox.enabled`, `sandbox.network.allowedDomains`
 [Managed policy CLAUDE.md](</docs/en/memory#deploy-organization-wide-claude-md>)| Organization-wide behavioral guidance for Claude rather than a client-enforced rule| File at the managed policy path
@@ -99,21 +99,21 @@ Permission rules and sandboxing cover different layers. Denying WebFetch blocks 
 
 ### Connected GitHub accounts
 
-On Team and Enterprise plans, the GitHub section of [**Organization settings > Git providers**](<https://claude.ai/admin-settings/source-control>) shows which GitHub organizations are linked to your Claude organization through the [Claude GitHub App](<https://github.com/apps/claude>). Claude Code, [Claude Tag](<https://claude.com/docs/claude-tag/admins/configure-github>), and Claude Security share these links. To open the page, you need an [Owner role](</docs/en/server-managed-settings#access-control>) or the [Claude Ship Admin permission](</docs/en/claude-ship#delegate-claude-ship-administration>) in your Claude organization. On Enterprise plans, the [Compliance API](<https://platform.claude.com/docs/en/api/compliance/activities/list>) activity types for linking and unlinking are `github_app_installation_linked` and `github_app_installation_unlinked`.
+On Team and Enterprise plans, [**Organization settings > Git providers**](<https://claude.ai/admin-settings/source-control>) shows which GitHub organizations are linked through the [Claude GitHub App](<https://github.com/apps/claude>). Claude Code, [Claude Tag](<https://claude.com/docs/claude-tag/admins/configure-github>), and Claude Security share these links. To open the page, you need an [Owner role](</docs/en/server-managed-settings#access-control>) or the [Claude Ship Admin permission](</docs/en/claude-ship#delegate-claude-ship-administration>) in your Claude organization. On Enterprise plans, the [Compliance API](<https://platform.claude.com/docs/en/api/compliance/activities/list>) activity types for linking and unlinking are `github_app_installation_linked` and `github_app_installation_unlinked`.
 
 #### Link a GitHub account
 
 By default, someone can link an account from the [Git providers page](<https://claude.ai/admin-settings/source-control>) or by connecting GitHub to Claude:
 
-  * **Owner connection** : an Owner or [Claude Ship admin](</docs/en/claude-ship#delegate-claude-ship-administration>) clicks the **Connect** or **Add organization** button in the GitHub section, then installs the Claude GitHub App on a GitHub organization that they own.
-  * **Member connection** : when a member [signs in with GitHub](</docs/en/web-quickstart#connect-github>), Claude can link the GitHub accounts that member owns where the Claude GitHub App is already installed. That can include their personal account and GitHub organizations.
+  * **Owner connection** : an Owner or [Claude Ship admin](</docs/en/claude-ship#delegate-claude-ship-administration>) clicks the **Connect** or **Add organization** button in the GitHub section, then installs the app on an organization that they own.
+  * **Member connection** : when a member [signs in with GitHub](</docs/en/web-quickstart#connect-github>), Claude can link the accounts that they own where the app is already installed, including their personal account.
 
 #### End a link to a GitHub account
 
-With an [Owner role](</docs/en/server-managed-settings#access-control>), you can end a link to a GitHub organization or a personal account:
+With an [Owner role](</docs/en/server-managed-settings#access-control>), you can end these links:
 
-  * **GitHub organization** : on the [Git providers page](<https://claude.ai/admin-settings/source-control>), open the organization’s row menu and select the **Unlink from this workspace** option. The Claude GitHub App stays installed on GitHub. To keep the organization from being linked again, limit which accounts can be linked or uninstall the app from it on GitHub.
-  * **Personal account** : to end the link, have the account’s owner uninstall the Claude GitHub App from it on GitHub. If you limit which accounts can be linked, you can see linked personal accounts on the Git providers page and unlink them yourself.
+  * **GitHub organization** : on the [Git providers page](<https://claude.ai/admin-settings/source-control>), open the organization’s row menu and select the **Unlink from this workspace** option. The Claude GitHub App stays installed. To keep the organization from being linked again, limit which accounts can be linked or uninstall the app from it on GitHub.
+  * **Personal account** : have the account’s owner uninstall the app from it. If you limit which accounts can be linked, you can see linked personal accounts on the Git providers page and unlink them yourself.
 
 #### Limit which GitHub accounts can be linked
 

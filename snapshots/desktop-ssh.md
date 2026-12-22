@@ -26,7 +26,7 @@ To connect and start a session, follow these steps:
 
 Open the Add SSH connection dialog
 
-In Desktop’s **Code** tab, open the [environment selector](</docs/en/desktop#start-a-session>), whose tooltip reads **Runs on** or **Environment**.Select **Add SSH connection**. If you don’t see it, open the **Other machines** submenu first.
+In Desktop’s **Code** tab, open the [environment selector](</docs/en/desktop#start-a-session>), whose tooltip reads **Runs on** or **Environment**. If the selector is hidden, open the folder menu, the first control under the prompt box, then the **Environments** submenu.Select **Add SSH connection**. If you don’t see it, open the **Other machines** submenu first.
 
 2
 

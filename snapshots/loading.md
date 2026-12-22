@@ -321,7 +321,7 @@ To decide whether a marketplace auto-updates, Claude Code uses the first of thes
 
 If you set the [environment variable](</docs/en/env-vars>) `DISABLE_UPDATES=1`, `DISABLE_AUTOUPDATER=1`, or `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1`, auto-update is off for every marketplace and the auto-update toggle is hidden, unless you also set `FORCE_AUTOUPDATE_PLUGINS=1`. Auto-update also skips a plugin whose marketplace entry declares a `headersHelper` command. See [when the `/plugin` **Errors** tab lists such a plugin](</docs/en/plugins/host-marketplace#installs-and-updates-that-refuse-the-command-instead-of-asking>).
 
-If a plugin you installed stays at an old version in the desktop app, [update it from a terminal](</docs/en/plugins/troubleshooting#a-plugin-doesnt-update-in-the-desktop-app>).
+If a plugin you installed from a marketplace stays at an old version in the desktop app, see [A plugin doesn’t update in the desktop app](</docs/en/plugins/troubleshooting#a-plugin-doesnt-update-in-the-desktop-app>).
 
 #### Updates during a running session
 

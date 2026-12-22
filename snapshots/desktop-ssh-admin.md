@@ -246,6 +246,15 @@ On its connection to the remote machine, Claude Desktop leaves the `ForwardAgent
 
 To find out who connected to a remote machine, read the SSH server’s log on that machine, where a login from Claude Desktop looks like one from a terminal. While a task still runs on a machine that refuses the user’s key, Desktop keeps trying to log in. Each try is a failed login in the server’s log. If the SSH server’s log shows connections that close before any login, they can be Desktop’s tests of the SSH port. Desktop opens a connection to the port and closes it without sending anything.
 
+### Record which files a session reads or writes
+
+To record which files a session reads or writes, audit file access on the remote machine itself, for example with `auditd` on Linux. The SSH server’s SFTP log misses files that don’t go through the server’s SFTP service, for example:
+
+  * Files that Claude Code reads and edits directly on the machine
+  * Some files that Claude Desktop reads, saves, and transfers
+
+File access outside the server’s SFTP service bypasses `Subsystem sftp` options, such as `-R` for read-only access.
+
 ### Windows remote machines
 
 On a Windows remote machine, use Microsoft’s OpenSSH Server. The shell that the SSH server starts can be `cmd.exe`, Windows PowerShell 5.1, or Git Bash. Claude Code and the helper program that Claude Desktop installs with it by default work differently than on a Linux or macOS remote machine, including in these areas:

@@ -39,7 +39,7 @@ The evaluator judges your condition against what Claude has surfaced in the conv
   * **A stated check** : how Claude should prove it, such as “`npm test` exits 0” or “`git status` is clean”
   * **Constraints that matter** : anything that must not change on the way there, such as “no other test file is modified”
 
-The condition can be up to 4,000 characters. To bound how long a goal runs, include a turn or time clause in the condition, such as `or stop after 20 turns`. Claude reports progress against that clause each turn and the evaluator judges it from the conversation.
+The condition can be up to 4,000 characters. To bound how long a goal runs, include a turn or time clause in the condition, such as `or stop after 20 turns`.
 
 ### Check status
 
@@ -55,7 +55,7 @@ If a goal is active, the status shows:
   * The current token spend
   * The evaluator’s most recent reason
 
-The turn count and the most recent reason appear after the first evaluation has run. If no goal is active but one was achieved earlier in the session, the status shows the achieved condition along with its duration, turn count, and token spend.
+The turn count and the most recent reason appear after the first evaluation has run. If no goal is active but one was achieved or ended by its own stop rule earlier in the session, the status in your terminal shows that goal’s condition. You also see how it ended and its duration, turn count, and output tokens.
 
 ### Clear a goal
 
@@ -82,10 +82,14 @@ With the default text output, Claude’s final response prints when the loop end
 `/goal` is a wrapper around a session-scoped [prompt-based Stop hook](</docs/en/hooks#prompt-based-hooks>). Each time Claude finishes a turn, Claude Code sends the condition and the conversation so far to your configured [small fast model](</docs/en/model-config>). The model returns one of three verdicts, each with a short reason:
 
   * **Not yet met** : Claude keeps working and takes the reason as guidance for the next turn.
-  * **Met** : Claude Code clears the goal and records an achieved entry in the transcript.
+  * **Met** : Claude Code clears the goal and records in the transcript that the goal was achieved or that it ended at a limit in its condition.
   * **Impossible** : the evaluator judged that the condition can never be satisfied. Claude Code clears the goal and records a failed entry in the transcript along with the reason. You don’t need to clear it yourself.
 
 If Claude answers the evaluator several turns in a row without using a tool, Claude Code stops the loop and returns control to you with the goal still set. Evaluation resumes after your next prompt. The [hooks guide](</docs/en/hooks-guide#stop-hook-hits-the-block-cap>) explains the underlying mechanism.
+
+### When a goal ends at a limit in its condition
+
+If you see `Goal ended by its own stop rule` in your terminal, the goal reached a limit or exit in its condition, such as `or stop after 20 turns`. The work may be unfinished, so read the reason under the message to see what’s left. To have Claude continue, set the goal again with a new limit.
 
 ### When a turn fails
 

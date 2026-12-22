@@ -18,7 +18,7 @@ Key| Description| Topic| Scope
 `allowedProviders`| Limit which [API providers](</docs/en/third-party-integrations>) a machine may use| Authentication and providers| Managed
 `allowManagedHooksOnly`| Run only the [hooks](</docs/en/hooks>) your organization deploys| Hooks and automation| Managed
 `allowManagedMcpServersOnly`| Make the managed [MCP](</docs/en/mcp>) allowlist the only one that applies| MCP| Managed
-`allowManagedPermissionRulesOnly`| Make [managed settings](</docs/en/managed-settings>) the only settings source of [permission rules](</docs/en/permissions#managed-settings>)| Permission settings| Managed
+`allowManagedPermissionRulesOnly`| Limit which [permission rules](</docs/en/permissions#managed-settings>) from developers’ settings apply| Permission settings| Managed
 `allowMobileSimulatorToolsOutsideSandbox`| Let Claude use the [desktop](</docs/en/desktop>) iOS Simulator pane where managed settings require the sandbox| Tools| Managed
 `allowNestedModelAccessUnderForceLogin`| Allow [`--nested-model-access`](</docs/en/self-hosted-environments-reference#runner-cli-flags>) on a self-hosted runner host that restricts login| Authentication and providers| Managed
 `alwaysThinkingEnabled`| Turn [extended thinking](</docs/en/model-config#extended-thinking>) off for every session| Model and responses| Any file
@@ -197,6 +197,7 @@ Key| Description| Topic| Scope
 `sandbox.filesystem.allowManagedReadPathsOnly`| Honor `allowRead` entries only from [managed settings](</docs/en/sandbox-admin-config#keep-developers-from-widening-the-policy>)| Sandbox settings| Managed
 `sandbox.filesystem.allowRead`| Re-open reading inside a region that `denyRead` blocks or that’s hidden by default| Sandbox settings| Any file
 `sandbox.filesystem.allowWrite`| Add paths [sandboxed](</docs/en/sandboxing>) commands can write to| Sandbox settings| Any file
+`sandbox.filesystem.ask`| List paths to approve before [sandboxed](</docs/en/sandboxing>) commands use them| Sandbox settings| Any file
 `sandbox.filesystem.denyRead`| Block [sandboxed](</docs/en/sandboxing>) commands from reading specific paths| Sandbox settings| Any file
 `sandbox.filesystem.denyWrite`| Block [sandboxed](</docs/en/sandboxing>) commands from writing to specific paths| Sandbox settings| Any file
 `sandbox.filesystem.disabled`| Turn off filesystem isolation while keeping network isolation| Sandbox settings| User or managed
@@ -398,7 +399,7 @@ The `/model` picker has a **Default** option, and [`default` model setting](</do
 
   * **Scope** : `Any file`
   * **Type** : Boolean
-    * `true`: when **Default** would resolve to a model outside `availableModels`, Claude Code resolves it to the first available model in the list
+    * `true`: a non-empty `availableModels` list [applies to **Default** too](</docs/en/model-config#enforce-the-allowlist-for-the-default-model>)
     * `false`: this key doesn’t change how **Default** resolves
   * **Default** : `false`
 
@@ -776,7 +777,7 @@ Decide what Claude can do without asking, the default permission mode for new se
 
 ### `allowManagedPermissionRulesOnly`
 
-Make managed settings the only settings source of permission rules. Claude Code then ignores `allow`, `ask`, and `deny` rules in user, project, local, and `--settings` files, ignores `--allowedTools`, hides the always-allow choices in permission prompts, and stops saving new rules. When [parent settings from an embedding host](</docs/en/managed-settings#let-an-embedding-host-add-policy>) apply, Claude Code treats them as part of the managed tier. It drops their `allow` rules and `additionalDirectories`, and keeps their `deny` and `ask` rules except `Read` and `Edit` rules whose pattern starts with `!`. A host can’t carve paths out of the managed rules with a `!` rule, whether or not you set this key. `--disallowedTools` rules and the current session’s `deny` and `ask` rules still apply, including after Claude Code reloads settings mid-session. They only restrict, so they can’t widen what the managed rules grant. Before v2.1.257, Claude Code dropped those command-line and session rules at the first settings reload. For what a `!` pattern in a `--disallowedTools` or session rule can carve out, see [Read and Edit rules](</docs/en/permissions#read-and-edit>). When you set this key, Claude Code v2.1.282 or later also ignores the [`allowed-tools`](</docs/en/skills#pre-approve-tools-for-a-skill>) frontmatter in skills and `.claude/commands/` files from these sources:
+Limit which permission rules apply from user, project, local, and `--settings` files and from `--allowedTools`. The key covers allow, ask, and deny rules, so move the ones you rely on into managed settings. When the sandbox is on, a developer’s `Edit` and `WebFetch(domain:...)` allow rules in those files can still widen what shell commands can write to and connect to. For the settings you can lock, see [Limit which sandbox settings developers can change](</docs/en/sandbox-admin-config#keep-developers-from-widening-the-policy>). When [parent settings from an embedding host](</docs/en/managed-settings#let-an-embedding-host-add-policy>) apply, Claude Code treats them as part of the managed tier. It drops their `allow` rules and `additionalDirectories`, and keeps their `deny` and `ask` rules except `Read` and `Edit` rules whose pattern starts with `!`. A host can’t carve paths out of the managed rules with a `!` rule, whether or not you set this key. `--disallowedTools` rules and the current session’s `deny` and `ask` rules still apply, including after Claude Code reloads settings mid-session. They only restrict, so they can’t widen what the managed rules grant. Before v2.1.257, Claude Code dropped those command-line and session rules at the first settings reload. For what a `!` pattern in a `--disallowedTools` or session rule can carve out, see [Read and Edit rules](</docs/en/permissions#read-and-edit>). When you set this key, Claude Code v2.1.282 or later also ignores the [`allowed-tools`](</docs/en/skills#pre-approve-tools-for-a-skill>) frontmatter in skills and `.claude/commands/` files from these sources:
 
   * A repository’s `.claude/` directory
   * Your `~/.claude/skills/` and `~/.claude/commands/` directories, including [skills synced from claude.ai](</docs/en/skills#where-synced-skills-load>)
@@ -792,7 +793,7 @@ Skills from managed settings and bundled skills keep their `allowed-tools`. `@in
 
   * **Scope** : `Managed`
   * **Type** : Boolean
-    * `true`: managed settings become the only settings source of permission rules
+    * `true`: Claude Code limits which permission rules from user, project, local, and `--settings` files apply
     * `false`: Claude Code applies permission rules from user, project, local, and `--settings` files in addition to the managed ones
   * **Default** : unset, so Claude Code applies permission rules from user, project, and local settings and from `--settings`, in addition to the managed ones
 
@@ -950,7 +951,7 @@ settings.json
 
 ### `permissions.deny`
 
-List the tool uses Claude Code blocks. Use it for files that hold API keys, secrets, or environment values: Claude Code excludes matching files from file discovery and search results, denies reads of them, and blocks the [Edit and Write tools](</docs/en/permissions#read-and-edit>) on the matching paths. Read and Edit deny rules apply to Claude’s built-in file tools and to [some Bash commands](</docs/en/permissions#what-read-and-edit-rules-cover>), such as `cat .env`. These rules aren’t a complete block. For example, they don’t apply to a script that opens files itself or to a command that reads files without naming them, such as `grep -r pattern .`. For OS-level enforcement, [enable the sandbox](</docs/en/sandboxing>).
+List the tool uses Claude Code blocks. Use it for files that hold API keys, secrets, or environment values: Claude Code excludes matching files from file discovery and search results, denies reads of them, and blocks the [Edit and Write tools](</docs/en/permissions#read-and-edit>) on the matching paths. Read and Edit deny rules apply to Claude’s built-in file tools and to [some Bash commands](</docs/en/permissions#what-read-and-edit-rules-cover>), such as `cat .env`. Other commands can still reach matching files unless the sandbox blocks them. These include a script that opens files itself and a command that reads files without naming them, such as `grep -r pattern .`. For OS-level enforcement, [enable the sandbox](</docs/en/sandboxing>).
 
   * **Scope** : `Any file`
   * **Type** : array of permission rule strings
@@ -1351,10 +1352,10 @@ Control which paths sandboxed commands can read and write. By default they can r
   * Directories you add with `--add-dir`, `/add-dir`, or `permissions.additionalDirectories`
   * `/tmp/claude` and `~/.npm/_logs`
 
-Widen or narrow that access with the four path lists, or switch the filesystem layer off with `disabled`.
+Widen or narrow that access with the arrays of paths under **Type** , or turn filesystem isolation off with the `disabled` key.
 
   * **Scope** : `Any file`
-  * **Type** : object with `allowWrite`, `denyWrite`, `denyRead`, and `allowRead` arrays, plus the `allowManagedReadPathsOnly` and `disabled` Booleans
+  * **Type** : object with `allowWrite`, `denyWrite`, `denyRead`, `allowRead`, and `ask` arrays, plus the `allowManagedReadPathsOnly` and `disabled` Booleans
   * **Default** : unset, so the default read and write limits apply
 
 This example lets sandboxed commands write to a build directory and your kubeconfig, and hides your PostgreSQL password file:
@@ -1380,7 +1381,7 @@ When you edit a list during a session, Claude Code [applies the change to the ru
 
 #### Sandbox path prefixes
 
-Paths in `allowWrite`, `denyWrite`, `denyRead`, `allowRead`, and `credentials.files` resolve by their prefix:
+Paths in the `sandbox.filesystem` lists and in `credentials.files` resolve by their prefix:
 
 Prefix| Meaning| Example
 ---|---|---
@@ -1392,12 +1393,12 @@ The `//path` prefix for absolute paths also works. If you use single-slash `/pat
 
 ##### Where wildcards work in sandbox paths
 
-The wildcards `*`, `?`, and `**` work in all four `sandbox.filesystem` path lists on macOS and in fewer places on Linux and WSL2:
+The wildcards `*`, `?`, and `**` work in the following path lists on macOS and in fewer places on Linux and WSL2:
 
 `sandbox.filesystem` list| What works on Linux and WSL2| Example that doesn’t work on Linux and WSL2| What to write instead
 ---|---|---|---
-`denyRead`, `allowRead`| A trailing `/**` works, so `~/build/**` covers the same directory as `~/build`. Any other wildcard works only after the first directory name of the entry’s full path.| `/**/*.pem` in `denyRead` covers nothing, so it blocks no reads| `/srv/**/*.pem`, with one entry for each top-level directory
-`allowWrite`, `denyWrite`| Only a trailing `/**` works, so `~/build/**` covers the same directory as `~/build`| `./src/*` covers only a file or directory in `src` that is itself named `*`, and nothing when there is none| `./src`, which covers everything under `src`, or one entry for each path
+`denyRead`, `allowRead`, and `ask` for reads| A trailing `/**` works, so `~/build/**` covers the same directory as `~/build`. Any other wildcard works only after the first directory name of the entry’s full path.| `/**/*.pem` in `denyRead` covers nothing, so it blocks no reads| `/srv/**/*.pem`, with one entry for each top-level directory
+`allowWrite`, `denyWrite`, and `ask` for writes| Only a trailing `/**` works, so `~/build/**` covers the same directory as `~/build`| `./src/*` covers only a file or directory in `src` that is itself named `*`, and nothing when there is none| `./src`, which covers everything under `src`, or one entry for each path
 
 In `~/keys/*.pem`, the wildcard comes after the first directory name, which is `home` for a home directory of `/home/alice`:
 
@@ -1483,7 +1484,7 @@ settings.json
       }
     }
 
-Claude Code merges entries across every settings scope the session loads. When `filesystem.disabled` is `true`, Claude Code doesn’t enforce these entries.
+Claude Code merges entries across every settings scope the session loads. When `filesystem.disabled` is `true`, Claude Code doesn’t enforce these entries. On Linux and WSL2, your working directory and the paths you grant write access to stay readable if they’re at or inside a listed path.
 
 ### `sandbox.filesystem.allowRead`
 
@@ -1506,7 +1507,48 @@ settings.json
       }
     }
 
-Claude Code resolves a `.` entry to the project root in project settings and to `~/.claude` in user settings. Claude Code merges entries across the settings files the session loads unless `allowManagedReadPathsOnly` is set, and excludes entries from repository settings while the `permissions.blockReadsOutsideWorkingDirectories` setting is on. If managed settings or `--settings` include [certain keys](</docs/en/sandbox-admin-config#repository-settings-under-an-admin-required-sandbox>) or a read deny, such as a `denyRead` entry, Claude Code can also exclude a repository’s `allowRead` entries.
+Claude Code resolves a `.` entry to the project root in project settings and to `~/.claude` in user settings. Claude Code merges entries across the settings files the session loads unless `allowManagedReadPathsOnly` is set, and excludes entries from repository settings while the `permissions.blockReadsOutsideWorkingDirectories` setting is on. Claude Code can also exclude a repository’s `allowRead` entries in these cases:
+
+  * Managed settings or `--settings` include [certain keys](</docs/en/sandbox-admin-config#repository-settings-under-an-admin-required-sandbox>) or a read deny, such as a `denyRead` entry.
+  * An `ask` entry in your user settings blocks reads. Claude Code then excludes some entries, such as those at or inside the blocked path.
+
+### `sandbox.filesystem.ask`
+
+List paths that you want to approve before sandboxed commands use them. If a blocked command’s error names the path, you see a permission prompt after Claude finishes responding. Requires Claude Code v2.1.354 or later.
+
+  * **Scope** : `Any file`
+  * **Type** : array of path strings, using the sandbox path prefixes, or objects with a `path` field and these optional fields:
+    * `access`: `"write"` to block only writes
+    * `reason`: text to show in the permission prompt, ignored in project and local settings
+    * `yesLasts`: `"session"` to remove the choice to save your approval for later sessions
+  * **Default** : unset
+
+This example for your user settings blocks access to `~/Notes` and write access to `~/Reports` until you allow each path:
+
+settings.json
+
+    {
+      "sandbox": {
+        "filesystem": {
+          "ask": [
+            "~/Notes",
+            { "path": "~/Reports", "access": "write", "yesLasts": "session" }
+          ]
+        }
+      }
+    }
+
+Your approval lasts for the current session. If the permission prompt offers **always** , choose it to save an allow rule that you can delete in [`/permissions`](</docs/en/permissions#manage-permissions>). What your approval allows depends on where the entry is:
+
+  * **User settings, managed settings, or`--settings`**: reads, plus writes as with `allowWrite`
+  * **Project or local settings** : the access that commands would have without the entry
+
+Access to a listed path doesn’t depend on your approval in these cases:
+
+  * **Not blocked** : cases include Claude’s [file tools](</docs/en/permissions#read-and-edit>), [commands outside the sandbox](</docs/en/sandbox-reference#what-runs-outside-the-sandbox>), and reads that an applied `allowRead` entry at or inside the path allows
+  * **Readable on Linux and WSL2** : the session’s starting folder or an added [working directory](</docs/en/permissions#working-directories>), if it’s at or inside the path
+  * **Still blocked after you approve** : access that `denyRead` and `denyWrite` entries or `Read` and `Edit` deny rules block
+  * **Blocked with no permission prompt** : cases include `claude -p` runs and entries from the [Enterprise Admin Console](<https://claude.com/docs/third-party/claude-desktop/admin-console-claude-code>) or [parent settings](</docs/en/managed-settings#let-an-embedding-host-add-policy>)
 
 ### `sandbox.filesystem.allowManagedReadPathsOnly`
 
@@ -1562,7 +1604,13 @@ settings.json
       }
     }
 
-With the layer off, Claude Code doesn’t enforce `denyRead` entries, `credentials.files` `deny` entries, `mask` entries that fell back to `deny`, or the list of [locations hidden by default](</docs/en/sandbox-reference#credentials-hidden-by-default>). `credentials.envVars` entries and applied `mask` entries keep working.
+With filesystem isolation off, Claude Code doesn’t enforce the following limits:
+
+  * `denyRead`, `denyWrite`, and `ask` entries
+  * Deny entries in `credentials.files`, including `mask` entries that fell back to denying
+  * The list of [locations hidden by default](</docs/en/sandbox-reference#credentials-hidden-by-default>)
+
+`credentials.envVars` entries and applied `mask` entries keep working.
 
 ### `sandbox.ignoreViolations`
 
@@ -2179,11 +2227,11 @@ In-process tools such as `WebFetch` still follow their [permission rules](</docs
 
 ### `sandbox.network.allowManagedDomainsOnly`
 
-Lock the network allowlist to what managed settings define. Claude Code then honors only `allowedDomains` and `WebFetch(domain:...)` allow rules from managed settings, ignores domains from user, project, local, and `--settings` settings, and blocks a non-allowed domain automatically instead of prompting.
+Lock the network allowlist to what managed settings define. The sandbox then honors only managed allow entries, such as `allowedDomains` and `WebFetch(domain:...)` allow rules, and blocks a non-allowed domain automatically. By default, the `WebFetch` tool doesn’t read this key, so its own [permission rules](</docs/en/permissions#webfetch>) still apply.
 
   * **Scope** : `Managed`
   * **Type** : Boolean
-    * `true`: Claude Code honors only `allowedDomains` and `WebFetch(domain:...)` allow rules from managed settings and blocks a non-allowed domain instead of prompting
+    * `true`: the sandbox honors only managed allow entries and blocks a non-allowed domain automatically
     * `false`: domains from other settings files can merge into the allowlist
   * **Default** : `false`
 

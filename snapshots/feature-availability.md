@@ -59,7 +59,7 @@ Desktop is the partial exception: [gateway routing can be configured in the app 
 These features work in the local CLI but depend on a server-side capability that not every provider exposes. Feature| Claude subscription| Anthropic Console| Amazon Bedrock| Claude Platform on AWS| Google Cloud (Anthropic managed)| Google Cloud (Google managed)| Microsoft Foundry
 ---|---|---|---|---|---|---|---
 [Web search](</docs/en/tools-reference#websearch-tool-behavior>)| ✓| ✓| ✗| ✓| ✓| See note 1| ✓
-[Fast mode](</docs/en/fast-mode>)| ✓ ([Owner-enabled](</docs/en/fast-mode#enable-fast-mode-for-your-organization>) on Team and Enterprise)| ✓ (Opus 5 needs provisioning)| ✗| ✗| ✓ ([With conditions](</docs/en/fast-mode#use-fast-mode-on-claude-models-on-google-cloud-anthropic-managed>))| ✓ ([Fable 5.2, with conditions](</docs/en/fast-mode#use-fast-mode-on-agent-platform>))| ✗
+[Fast mode](</docs/en/fast-mode>)| ✓ ([Owner-enabled](</docs/en/fast-mode#enable-fast-mode-for-your-organization>) on Team and Enterprise)| ✓ (Opus 5 needs provisioning)| ✗| ✗| ✓ ([With conditions](</docs/en/fast-mode#use-fast-mode-on-claude-models-on-google-cloud-anthropic-managed>))| ✓ ([With conditions](</docs/en/fast-mode#use-fast-mode-on-agent-platform>))| ✗
 [Auto mode](</docs/en/auto-mode-config>)| ✓| ✓| ✓ 2| ✓| ✓| ✓ 2| ✓ 2
 [Advisor](</docs/en/advisor>) (deprecated): turns off starting in January 2027| ✓| ✓| ✗| ✓ (Claude Code v2.1.300 or later)| ✓ (Claude Code v2.1.300 or later)| ✗| ✗
 [Code Mode](</docs/en/code-mode>)| ✓ (experimental, [requirements apply](</docs/en/code-mode#requirements>))| ✓ (experimental, [requirements apply](</docs/en/code-mode#requirements>))| ✓ (experimental, [requirements apply](</docs/en/code-mode#requirements>))| ✓ (experimental, [requirements apply](</docs/en/code-mode#requirements>))| ✓ (experimental, [requirements apply](</docs/en/code-mode#requirements>))| ✓ (experimental, [requirements apply](</docs/en/code-mode#requirements>))| ✓ (experimental, [requirements apply](</docs/en/code-mode#requirements>))
@@ -118,7 +118,7 @@ Each tab lists what is unavailable or partially supported on that provider, with
 **Not available:** all features that require a Claude subscription, plus [Channels](</docs/en/channels>), [GitHub Actions](</docs/en/github-actions>), the [analytics dashboard](</docs/en/analytics>), [server-managed settings](</docs/en/server-managed-settings>), and the [`/design-sync` and `/import` commands](</docs/en/commands#all-commands>).**Available here, not on Google Cloud (Google managed):** the [Advisor](</docs/en/advisor>) in Claude Code v2.1.300 or later.**Partial support:**
 
   * [Desktop](</docs/en/desktop>): via [Claude Desktop on 3P](<https://claude.com/docs/third-party/claude-desktop/configuration#inferenceprovider>). Requires Claude Desktop v19.9903.0 or later
-  * [Fast mode](</docs/en/fast-mode#use-fast-mode-on-claude-models-on-google-cloud-anthropic-managed>): Opus 5.5 and Fable 5.2 in Claude Code v2.1.352 or later
+  * [Fast mode](</docs/en/fast-mode#use-fast-mode-on-claude-models-on-google-cloud-anthropic-managed>): Opus 5.5 and later, and Fable 5.2
   * [Cross-session messaging](</docs/en/cross-session-messaging>): between your sessions on this machine only 5
   * [Zero Data Retention](<https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed#data-retention>): available on request. Contact your Anthropic account representative
 
@@ -128,7 +128,7 @@ If you set `CLAUDE_CODE_USE_VERTEX` to use Claude Code with Google Cloud’s Age
 
   * [Desktop](</docs/en/desktop>): via [Claude Desktop on 3P](<https://claude.com/docs/third-party/claude-desktop/overview>)
   * [Web search](</docs/en/tools-reference#websearch-tool-behavior>): Opus 4, Sonnet 4, Haiku 4.5, and later models
-  * [Fast mode](</docs/en/fast-mode#use-fast-mode-on-agent-platform>): Fable 5.2 in the `global`, `us`, and `eu` regions, or standard speed if Agent Platform refuses fast mode
+  * [Fast mode](</docs/en/fast-mode#use-fast-mode-on-agent-platform>): Opus 5.6 and Fable 5.2 in the global region and the US and EU multi-regions, or standard speed if Agent Platform refuses fast mode
   * [Auto mode](</docs/en/permission-modes#enable-auto-mode-on-bedrock-agent-platform-or-foundry>): Opus 4.6 and Sonnet 4.6 require Claude Code v2.1.328 or later, and Haiku 5.5 requires v2.1.293 or later
   * [Cross-session messaging](</docs/en/cross-session-messaging>): between your sessions on this machine only 5
   * [Zero Data Retention](</docs/en/zero-data-retention>): subject to your Google Cloud agreement
@@ -156,8 +156,9 @@ Feature| Pro| Max| Ultra| Team| Enterprise
 ---|---|---|---|---|---
 [Cloud sessions](</docs/en/claude-code-on-the-web>)| ✓| ✓| ✓| ✓| ✓ 6
 [Cloud scheduled tasks](</docs/en/routines>)| ✓| ✓| ✓| ✓| ✓
+[`/big-bets`](</docs/en/claude-code-on-the-web#big-bets>)| ✗| ✓| ✓| [Premium seats](<https://support.claude.com/en/articles/9266767-what-is-the-team-plan>)| Owner-enabled 6
 [Remote Control](</docs/en/remote-control>)| ✓| ✓| ✓| Owner-enabled| Owner-enabled
-Voice calls ([Desktop and claude.ai/code](</docs/en/desktop#talk-to-claude-in-a-voice-call>))| ✓| ✓| ✓| ✓| ✗
+Voice calls in [Desktop, claude.ai/code](</docs/en/desktop#talk-to-claude-in-a-voice-call>), and [mobile cloud sessions](</docs/en/mobile#start-and-monitor-cloud-sessions>)| ✓| ✓| ✓| ✓| ✗
 [Channels](</docs/en/channels>)| ✓| ✓| ✓| Admin-enabled| Admin-enabled
 [Skills from MCP servers](</docs/en/mcp#requirements-for-skills-from-mcp-servers>)| ✓| ✓| ✓| Admin-enabled| Admin-enabled
 [MCP events](</docs/en/mcp#mcp-events>)| ✓| ✓| ✓| ✗| ✗
