@@ -22,7 +22,7 @@ Comment commands, drafts, and pull requests from forks adjust those counts:
   * **`@claude review`** : runs a single review without subscribing to future pushes
   * **Drafts and pull requests from forks** : [automatic reviews skip both](</docs/en/code-review-pull-requests#review-drafts-and-pull-requests-from-forks>), so pushes to them don’t add reviews
 
-In a repository with a [Claude Approvals](</docs/en/approvals-setup#what-approvals-costs>) policy file, reviews can start that the **Review runs** setting wouldn’t start, and [automatic ones can stop](</docs/en/approvals-policy#advisory>).
+In a repository with a [Claude Approvals](</docs/en/approvals-setup#what-approvals-costs>) policy file, reviews can start that the **Review runs** setting wouldn’t start, and [automatic ones can stop](</docs/en/approvals-policy#advisory>). To pay for fewer reviews where [PR Steward](</docs/en/pr-steward>) pushes fixes, you can [skip Code Review on its pushes](</docs/en/pr-steward-setup#skip-code-review-on-pr-steward%E2%80%99s-pushes>).
 
 ## Estimate your spend
 

@@ -1,5 +1,17 @@
 This page is generated from the [CHANGELOG.md on GitHub](<https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md>). Longer releases are grouped by type of change, with long lists of improvements and bug fixes collapsed. Run `claude --version` to check your installed version.
 
+2.1.357
+
+December 23, 2026
+
+  * Bug fixes and reliability improvements
+
+2.1.356
+
+December 22, 2026
+
+  * Bug fixes and reliability improvements
+
 2.1.355
 
 December 22, 2026
