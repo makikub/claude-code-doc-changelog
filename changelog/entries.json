@@ -135638,5 +135638,145 @@
       ]
     },
     "diff": "--- a/troubleshoot-install.md\n+++ b/troubleshoot-install.md\n@@ -904,7 +904,7 @@\n \n ### Not logged in or token expired\n \n-If Claude Code prompts you to log in again after a session, your OAuth token may have expired. Run `/login` to re-authenticate. If this happens frequently, check that your system clock is accurate, as token validation depends on correct timestamps. If you keep seeing `Login expired · Please run /login`, check what else uses your saved login:\n+If Claude Code prompts you to log in again after a session, your OAuth token may have expired. Run `/login` to re-authenticate. If this happens frequently, check that your system clock is accurate, as token validation depends on correct timestamps. If you keep seeing `Login expired`, check what else uses your saved login:\n \n   * **Copied login** : if you copied your saved login, such as the [`.credentials.json` file](</docs/en/authentication#credential-management>), to another machine, run `/login` on each machine and don’t copy it again.\n   * **Another program** : if you run a program other than Claude Code that can use your saved login, such as a tool that shows your usage, quit it and run `/login`. If the logouts stop, keep that program from starting again.\n"
+  },
+  {
+    "date": "2026-12-24",
+    "slug": "auto-mode-config",
+    "title": "Configure auto mode",
+    "change_type": "modified",
+    "summary": {
+      "lines_added": 4,
+      "lines_removed": 4,
+      "sections_changed": [
+        "Review denials"
+      ]
+    },
+    "diff": "--- a/auto-mode-config.md\n+++ b/auto-mode-config.md\n@@ -290,9 +290,9 @@\n \n If Claude stops and you see a prompt that says `Blocked by auto mode` for an action you intended, allow the action from that prompt so Claude can retry it. If you choose **Always allow** for a shell command, Claude Code can also add a [permission rule](</docs/en/permissions#manage-permissions>) for that exact command.\n \n-In the desktop app, `/permissions` has no **Recently blocked** tab. If you don’t see a prompt in the app for a blocked action you intended, [name the action and its specifics](</docs/en/permission-modes#approvals-you-state-in-conversation>) in your next message to let Claude retry it.\n-\n-If you don’t see the `Blocked by auto mode` prompt in the terminal, or the prompt offers no way to allow the action, use the **Recently blocked** tab in `/permissions`:\n+In the [desktop app](</docs/en/desktop>), you can also [name the action and its specifics](</docs/en/permission-modes#approvals-you-state-in-conversation>) in your next message to let Claude retry it.\n+\n+In the terminal, you can also approve a blocked action from the **Recently blocked** tab in `/permissions`:\n \n 1\n \n@@ -333,7 +333,7 @@\n \n Notices read like `bash blocked by auto mode · /permissions · Auto mode: [Data Exfiltration]`. To read the command or URL behind one, use the **Recently blocked** tab, a hook, or the conversation:\n \n-  * **Recently blocked tab** : highlight the action’s row. In [screen reader mode](</docs/en/accessibility>), every command and input appears before the list.\n+  * **Recently blocked tab** : in the terminal, highlight the action’s row. In [screen reader mode](</docs/en/accessibility>), every command and input appears before the list.\n   * **Hook** : to capture the exact input of denials programmatically, add a [`PermissionDenied` hook](</docs/en/hooks#permissiondenied>), which receives it as `tool_input`. If your hook reads `reason`, expect no `Auto mode:` prefix, and text such as `Blocked by classifier` instead of `No reason provided`.\n   * **Conversation** : find the tool call. If the call appears shortened or folded into a summary line, press `Ctrl+O` to open the [transcript viewer](</docs/en/interactive-mode#transcript-viewer>).\n \n"
+  },
+  {
+    "date": "2026-12-24",
+    "slug": "changelog",
+    "title": "Claude Code changelog",
+    "change_type": "modified",
+    "summary": {
+      "lines_added": 6,
+      "lines_removed": 0,
+      "sections_changed": [
+        "(top)"
+      ]
+    },
+    "diff": "--- a/changelog.md\n+++ b/changelog.md\n@@ -1,4 +1,10 @@\n This page is generated from the [CHANGELOG.md on GitHub](<https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md>). Longer releases are grouped by type of change, with long lists of improvements and bug fixes collapsed. Run `claude --version` to check your installed version.\n+\n+2.1.358\n+\n+December 24, 2026\n+\n+  * Windows: Improved auto mode to check an `rm` in Git Bash whose target isn’t written out, such as `cd out && rm -rf *`, instead of asking or refusing\n \n 2.1.357\n \n"
+  },
+  {
+    "date": "2026-12-24",
+    "slug": "claude-projects",
+    "title": "Let Claude coordinate ongoing work with Projects",
+    "change_type": "modified",
+    "summary": {
+      "lines_added": 1,
+      "lines_removed": 1,
+      "sections_changed": [
+        "Create a project"
+      ]
+    },
+    "diff": "--- a/claude-projects.md\n+++ b/claude-projects.md\n@@ -118,7 +118,7 @@\n A session on your own machine gets the same sidebar menu at claude.ai/code once you connect it through [Remote Control](</docs/en/remote-control#start-a-remote-control-session>). From a project, Claude can’t read the transcript of a session that connected while the [**Require trusted devices**](</docs/en/remote-control#trusted-devices>) setting was on for your account. If that setting is off:\n \n   1. If the session isn’t connected yet, run `/remote-control` in it. If it connected while that setting was on, disconnect it and connect it again first.\n-  2. In a browser, find the session’s row in the sidebar at [claude.ai/code](<https://claude.ai/code>), open its menu, and pick from the **Continue in project** submenu.\n+  2. In a browser, find the session’s row in the sidebar at [claude.ai/code](<https://claude.ai/code>), open its menu, and pick from the **Move > Continue in project** submenu.\n \n #### Bring a session’s work into a project yourself\n \n"
+  },
+  {
+    "date": "2026-12-24",
+    "slug": "cli-reference",
+    "title": "CLI reference",
+    "change_type": "modified",
+    "summary": {
+      "lines_added": 1,
+      "lines_removed": 1,
+      "sections_changed": [
+        "CLI flags"
+      ]
+    },
+    "diff": "--- a/cli-reference.md\n+++ b/cli-reference.md\n@@ -127,7 +127,7 @@\n `--session-id`| Use a specific session ID for the conversation (must be a valid UUID)| `claude --session-id \"550e8400-e29b-41d4-a716-446655440000\"`\n `--setting-sources`| Comma-separated list of setting sources to load (`user`, `project`, `local`). See [agent view](</docs/en/agent-view#what-carries-over-when-you-background>) and [agent teams](</docs/en/agent-teams#context-and-communication>) for the sessions you start from this one that inherit the list| `claude --setting-sources user,project`\n `--settings`| Path to a settings JSON file or an inline JSON string. Values you set here override the same keys in your `settings.json` files for this session, but [most lists merge](</docs/en/settings#lists-merge-instead-of-overriding>) with theirs. Keys you omit keep their file-based values. The file must be a regular file no larger than 2 MiB. See [settings precedence](</docs/en/settings#settings-precedence>)| `claude --settings ./settings.json`\n-`--strict-mcp-config`| Skip the MCP servers configured in places such as `.mcp.json`, `~/.claude.json`, or a plugin, and load the ones you pass with `--mcp-config`. See [Exclusive control with managed-mcp.json](</docs/en/managed-mcp#exclusive-control-with-managed-mcp-json>) for what the flag does under a managed MCP file| `claude --strict-mcp-config --mcp-config ./mcp.json`\n+`--strict-mcp-config`| Skip the MCP servers configured in places such as `.mcp.json`, `~/.claude.json`, or a plugin, and load the ones you pass with `--mcp-config`. Claude Code can still load the built-in `claude-artifacts` server that Claude uses to publish [artifacts](</docs/en/artifacts>), unless [artifacts are turned off](</docs/en/artifacts#disable-artifacts>) for the session. See [Exclusive control with managed-mcp.json](</docs/en/managed-mcp#exclusive-control-with-managed-mcp-json>) for what the flag does under a managed MCP file| `claude --strict-mcp-config --mcp-config ./mcp.json`\n `--system-prompt`| Replace the entire system prompt with custom text| `claude --system-prompt \"You are a Python expert\"`\n `--system-prompt-file`| Load system prompt from a file, replacing the default prompt| `claude --system-prompt-file ./custom-prompt.txt`\n `--system-prompt-snapshot`| Pass `off` to rebuild the system prompt on every request instead of reusing the prompt recorded on the conversation’s first request, for example while you iterate on `--append-system-prompt` text across `--continue` runs. Requires Claude Code v2.1.257 or later| `claude --system-prompt-snapshot off`\n"
+  },
+  {
+    "date": "2026-12-24",
+    "slug": "desktop-ios-simulator",
+    "title": "Test iOS apps in the simulator",
+    "change_type": "modified",
+    "summary": {
+      "lines_added": 1,
+      "lines_removed": 1,
+      "sections_changed": [
+        "Grant Claude access to a device"
+      ]
+    },
+    "diff": "--- a/desktop-ios-simulator.md\n+++ b/desktop-ios-simulator.md\n@@ -110,7 +110,7 @@\n \n ## Grant Claude access to a device\n \n-Claude asks for your consent before it controls a device, while building or launching the app or opening a URL on it follows your session’s permission mode. To remove Claude’s access entirely, turn off simulator access.\n+Claude asks for your consent before it controls a device, while building or launching the app or opening a URL on it follows your session’s permission mode. To remove Claude’s access entirely, turn off simulator access. When you give Claude access to a device, Claude can receive screenshots of it and app debugging data, such as the text of the elements on its screen.\n \n ### Allow a device the first time\n \n"
+  },
+  {
+    "date": "2026-12-24",
+    "slug": "github-actions",
+    "title": "Claude Code GitHub Actions",
+    "change_type": "modified",
+    "summary": {
+      "lines_added": 1,
+      "lines_removed": 1,
+      "sections_changed": [
+        "Setup"
+      ]
+    },
+    "diff": "--- a/github-actions.md\n+++ b/github-actions.md\n@@ -111,7 +111,7 @@\n   * Store the authentication secret as an organization-level Actions secret so each repository doesn’t need its own copy\n   * Add the workflow file to each repository that should run the Claude Code GitHub Action, or define the job once as a [reusable workflow](<https://docs.github.com/en/actions/using-workflows/reusing-workflows>) that each repository calls\n \n-For a secret shared across repositories, authenticate with an API key from the [Claude Console](<https://platform.claude.com>) rather than an OAuth token, since an OAuth token is tied to the subscription of the person who ran `claude setup-token`. To avoid storing a long-lived secret entirely, authenticate through workload identity federation, where the Claude Code GitHub Action exchanges the workflow’s GitHub OpenID Connect (OIDC) token for Claude API access through a Claude Console service account. Set these inputs:\n+For a secret shared across repositories, use a Claude Console API key that keeps working after its creator leaves, such as a [service account key](<https://platform.claude.com/docs/en/manage-claude/api-keys#key-types>) scoped to one [Console workspace](<https://platform.claude.com/docs/en/manage-claude/workspaces>). Avoid an OAuth token, which is tied to the subscription of the person who ran `claude setup-token`. To avoid storing a long-lived secret entirely, authenticate through workload identity federation, where the Claude Code GitHub Action exchanges the workflow’s GitHub OpenID Connect (OIDC) token for Claude API access through a Claude Console service account. Set these inputs:\n \n   * `anthropic_federation_rule_id`: the federation rule ID, `fdrl_...`\n   * `anthropic_organization_id`: your Anthropic organization ID\n"
+  },
+  {
+    "date": "2026-12-24",
+    "slug": "headless",
+    "title": "Run Claude Code programmatically",
+    "change_type": "modified",
+    "summary": {
+      "lines_added": 2,
+      "lines_removed": 2,
+      "sections_changed": [
+        "Basic usage"
+      ]
+    },
+    "diff": "--- a/headless.md\n+++ b/headless.md\n@@ -50,12 +50,12 @@\n \n ### Background tasks at exit\n \n-After Claude finishes its turn and stdin has closed, a `claude -p` run can stay open to wait for background work that Claude started. Unless a background command that the main conversation started is still running, Claude Code stops whatever is still running after 10 minutes of continuous idle waiting by default and drops its partial result. To change the 10-minute cap, set [`CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS`](</docs/en/env-vars>), or set it to `0` to wait without one. The run waits for background work such as background commands, subagents and workflows, Monitor watches, and pending `/loop` wakeups:\n+After Claude finishes its turn and stdin has closed, a `claude -p` run can stay open to wait for background work that Claude started. By default, Claude Code stops background work 10 minutes after Claude’s most recent turn and discards that work’s partial results. Work can continue past this 10-minute cap while a [self-paced `/loop` wakeup](</docs/en/scheduled-tasks#let-claude-choose-the-interval>) is pending or a [background command](</docs/en/tools-reference#background-commands>) from the main conversation is running. To change the cap, set [`CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS`](</docs/en/env-vars>) in milliseconds, or to `0` for no cap. The run waits for background work such as background commands, subagents and workflows, Monitor watches, and pending `/loop` wakeups:\n \n   * **[Background commands](</docs/en/tools-reference#background-commands>)** : for a command that the main conversation started, for example a dev server or a watch build, the run waits until the command exits or reaches its [time limit](</docs/en/tools-reference#time-limit-for-background-commands>). Claude then takes one more turn with the outcome. While the command runs, the 10-minute cap doesn’t end the wait.\n   * **Background[subagents](</docs/en/sub-agents>) and workflows**: the run stays open until each one finishes or the 10-minute cap ends the wait.\n   * **[Monitor](</docs/en/tools-reference#monitor-tool>) watches**: the run waits until the watch times out or the 10-minute cap ends the wait, whichever comes first. While it waits, Claude keeps responding to what the watch reports. By default, a watch times out five minutes after Claude starts it.\n-  * **Pending wakeups** : in a run whose prompt you passed as text rather than with `--input-format stream-json`, when Claude has scheduled a [self-paced `/loop` wakeup](</docs/en/scheduled-tasks#let-claude-choose-the-interval>), the run waits for each wakeup to fire and runs its iteration until the [loop ends](</docs/en/scheduled-tasks#stop-a-loop>), even past the 10-minute cap.\n+  * **Pending wakeups** : if you use the default `--input-format text`, Claude Code waits for each [self-paced `/loop` wakeup](</docs/en/scheduled-tasks#let-claude-choose-the-interval>) that Claude schedules. Wakeups continue until the [loop ends](</docs/en/scheduled-tasks#stop-a-loop>), even past the 10-minute cap. To cap other background work while a wakeup is pending, set `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS` explicitly, for example to `600000` for 10 minutes.\n \n When stderr is a terminal and the run has waited five seconds, Claude Code prints a line to stderr that starts with `Waiting for background work to finish` and names the work. With `json` or `stream-json` output, the line prints only when stdout isn’t a terminal, so the JSON your script reads never carries it. Background work can stop before it finishes or times out, for example:\n \n"
+  },
+  {
+    "date": "2026-12-24",
+    "slug": "managed-mcp",
+    "title": "Control MCP server access for your organization",
+    "change_type": "modified",
+    "summary": {
+      "lines_added": 1,
+      "lines_removed": 1,
+      "sections_changed": [
+        "Policy-based control with allowlists and denylists"
+      ]
+    },
+    "diff": "--- a/managed-mcp.md\n+++ b/managed-mcp.md\n@@ -310,7 +310,7 @@\n   * A [Claude Tag](</docs/en/claude-tag>) session’s Slack tools: the servers it uses to read the thread and post its replies load without an allowlist entry.\n   * On a self-hosted runner, the `claude-code-remote` server, which loads with [only its repository tools](</docs/en/self-hosted-environments-configuration#turn-off-built-in-session-tools>) when no entry matches it.\n \n-On v2.1.337 or later, the `claude-artifacts` server that Claude uses to publish [artifacts](</docs/en/artifacts>) also loads without an allowlist entry. If you add that server to the denylist, Claude might still publish with the built-in [`Artifact` tool](</docs/en/tools-reference>). To stop Claude from publishing artifacts, [turn them off for your organization](</docs/en/artifacts#enable-or-disable-artifacts>). For the versions that changed which `managed-mcp.json` servers are checked, and how to keep one from loading, see How allowlists and denylists apply to the managed set.\n+On v2.1.337 or later, the `claude-artifacts` server that Claude uses to publish [artifacts](</docs/en/artifacts>) can also load without an allowlist entry. If you add that server to the denylist, Claude might still publish with the built-in [`Artifact` tool](</docs/en/tools-reference>). To stop Claude from publishing artifacts, [turn them off for your organization](</docs/en/artifacts#enable-or-disable-artifacts>). For the versions that changed which `managed-mcp.json` servers are checked, and how to keep one from loading, see How allowlists and denylists apply to the managed set.\n \n ### Example configuration\n \n"
+  },
+  {
+    "date": "2026-12-24",
+    "slug": "remote-control",
+    "title": "Continue local sessions from any device with Remote Control",
+    "change_type": "modified",
+    "summary": {
+      "lines_added": 1,
+      "lines_removed": 1,
+      "sections_changed": [
+        "Limitations"
+      ]
+    },
+    "diff": "--- a/remote-control.md\n+++ b/remote-control.md\n@@ -340,7 +340,7 @@\n     * `/focus`, from v2.1.281: pass `on` or `off` as an argument, for example `/focus on`, or run it with no argument to toggle the [focus view](</docs/en/commands#all-commands>). Both forms apply to the current session only and leave your saved selection unchanged.\n     * `/plan` and `/subtask`, from v2.1.345 with [feature-flag fetching](</docs/en/env-vars#features-that-need-feature-flag-fetching>) on: pass the task as an argument, for example `/plan fix the auth bug`.\n     * [`/autofix-pr`](</docs/en/claude-code-on-the-web#auto-fix-pull-requests>), from v2.1.345 with feature-flag fetching on: select **Start auto-fix** when the app asks, then give your instructions in the cloud session that starts.\n-    * [`/ultrareview`](</docs/en/ultrareview>) in the mobile app only, from v2.1.345 with feature-flag fetching on: select **Run ultrareview** when the app asks.\n+    * [`/ultrareview`](</docs/en/ultrareview>), from v2.1.345 with feature-flag fetching on: select **Run ultrareview** when Claude Code asks.\n \n ## Authorize a connector again from your shell\n \n"
+  },
+  {
+    "date": "2026-12-24",
+    "slug": "routines",
+    "title": "Automate work with scheduled tasks",
+    "change_type": "modified",
+    "summary": {
+      "lines_added": 2,
+      "lines_removed": 2,
+      "sections_changed": [
+        "Manage scheduled tasks"
+      ]
+    },
+    "diff": "--- a/routines.md\n+++ b/routines.md\n@@ -335,10 +335,10 @@\n \n For a task that runs in your organization’s self-hosted environment, see [Permissions and tool approval](</docs/en/self-hosted-environments-configuration#permissions-and-tool-approval>).\n \n-When a run starts a new session on Anthropic’s cloud, that session begins in [auto mode](</docs/en/permission-modes#eliminate-prompts-with-auto-mode>) unless auto mode is unavailable. In auto mode, a classifier model allows or blocks actions that would otherwise wait for your approval. A run still stops and waits for an answer in cases such as these:\n+When a run starts a new session on Anthropic’s cloud, that session begins in [auto mode](</docs/en/permission-modes#eliminate-prompts-with-auto-mode>) unless auto mode is unavailable. In auto mode, a classifier model allows or blocks actions that would otherwise wait for your approval. A run can still stop and wait for you to answer a permission prompt, for example:\n \n   * **Actions that prompt even in auto mode** : for example, an action that matches an [ask rule](</docs/en/permissions#manage-permissions>). See [How auto mode evaluates actions](</docs/en/permission-modes#how-auto-mode-evaluates-actions>)\n-  * **Repeated blocks** : once blocks reach auto mode’s [repeated-block thresholds](</docs/en/permission-modes#repeated-block-thresholds>), a permission prompt appears in the run’s session and waits until someone answers it\n+  * **Repeated blocks** : once blocks reach auto mode’s [repeated-block thresholds](</docs/en/permission-modes#repeated-block-thresholds>), a permission prompt can appear in the run’s session\n \n If auto mode is unavailable, such as when your organization turned it off or the task’s model doesn’t support it, the run keeps the permission mode it launched in. To answer a waiting prompt, open the run from the task’s detail page.\n \n"
   }
 ]

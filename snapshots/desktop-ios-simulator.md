@@ -110,7 +110,7 @@ If Device Hub or Apple’s Simulator app is running at any of these times, Claud
 
 ## Grant Claude access to a device
 
-Claude asks for your consent before it controls a device, while building or launching the app or opening a URL on it follows your session’s permission mode. To remove Claude’s access entirely, turn off simulator access.
+Claude asks for your consent before it controls a device, while building or launching the app or opening a URL on it follows your session’s permission mode. To remove Claude’s access entirely, turn off simulator access. When you give Claude access to a device, Claude can receive screenshots of it and app debugging data, such as the text of the elements on its screen.
 
 ### Allow a device the first time
 

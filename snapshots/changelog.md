@@ -1,5 +1,11 @@
 This page is generated from the [CHANGELOG.md on GitHub](<https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md>). Longer releases are grouped by type of change, with long lists of improvements and bug fixes collapsed. Run `claude --version` to check your installed version.
 
+2.1.358
+
+December 24, 2026
+
+  * Windows: Improved auto mode to check an `rm` in Git Bash whose target isn’t written out, such as `cd out && rm -rf *`, instead of asking or refusing
+
 2.1.357
 
 December 23, 2026
