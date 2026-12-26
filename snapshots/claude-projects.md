@@ -316,7 +316,15 @@ If Claude in the other project replies, the reply appears in the conversation yo
 
 #### Stop messages between projects
 
-At claude.ai/code or in the desktop app, open **Project settings > General** and turn off **Let this project and other projects message each other**. This also clears the project’s **Always allow** choices.
+At claude.ai/code or in the desktop app, open **Project settings > General** and turn off **Let this project and other projects message each other**. This also clears the project’s **Always allow** choices for messages.
+
+### Let Claude read another project
+
+If you turn on access to one of your projects, Claude in all your other projects can read its project conversation, threads, files, and instructions. In some cases it can also read the project memory. Claude can stop, rename, archive, or restore the project’s threads too. Access is available on Pro, Max, and Ultra plans and is off for each project by default. To have Claude read another project, name it in the project conversation and say what you need, such as “Check my Payments API project for how it handles retries”. Claude then asks for access. If you select **Always allow** , you turn on that project’s **Let Claude access this project from elsewhere** setting. Claude in all your other projects can then access that project until you turn the setting off.
+
+#### Turn Claude’s access to a project on or off
+
+At claude.ai/code or in the desktop app, open **Project settings > General** in the project you want Claude to read, and turn **Let Claude access this project from elsewhere** on or off. When it’s on, [Claude Duet](<https://support.claude.com/en/articles/17631495-get-started-with-claude-duet>) can access the project too. If you allow access to a project in Claude Duet, Claude in your other projects can access it too, unless you turned that project’s setting off. If you turn on **Access all my projects** in Claude Duet’s settings, all your projects open to each other, except any whose setting you turned off. If you turn that switch off later, the projects it opened stay open.
 
 ## Give a project standing context
 
@@ -422,6 +430,7 @@ Cloud environment| Environment| The cloud environment new cloud threads run in
 Usage| Usage| Token use by thread
 Memory| Memory| The project’s memory files
 Continue threads automatically when usage limits reset| General| Whether a thread or the project conversation that stops at a usage limit continues on its own when the limit resets. On by default.
+Let Claude access this project from elsewhere| General| Whether Claude in your other projects can read this project and manage its threads. Off by default, unless you allowed access in Claude Duet.
 Let this project and other projects message each other| General| Whether this project can message your other projects and receive messages from them. On by default.
 Restart Claude| Advanced| Restarts the project conversation when Claude stops responding there
 Pause| Advanced| Pauses the project; see Pause, archive, or delete a project
